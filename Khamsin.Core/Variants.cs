@@ -150,7 +150,10 @@ public sealed class VariantRegistry
         else
             map.Add("dark", new VariantDefinition("dark", 55, VariantKind.Prefix, SelectorPrefix: theme.DarkSelector + " "));
 
-        var breakpointWeight = 10;
+        // Breakpoints cascade above every state variant (Tailwind order): responsive rules come
+        // last so `hover:bg-a md:bg-b` and `dark:hidden md:flex` resolve to the md class at md+.
+        // Weights step by 10 in ascending width order.
+        var breakpointWeight = 100;
         foreach (var breakpoint in OrderedBreakpoints(theme))
         {
             map.Add(breakpoint.Key, new VariantDefinition(breakpoint.Key, breakpointWeight, VariantKind.Media, Media: "(min-width: " + breakpoint.Value + ")"));
@@ -388,7 +391,9 @@ public sealed class VariantRegistry
             comparison = isMax ? "max-width" : "min-width";
         }
         var container = label is null ? string.Empty : " " + label;
-        definition = new VariantDefinition(name, 20, VariantKind.AtRule, Media: "@container" + container + " (" + comparison + ":" + width + ")");
+
+        // Container queries cascade above viewport breakpoints (Tailwind v4 order).
+        definition = new VariantDefinition(name, 200, VariantKind.AtRule, Media: "@container" + container + " (" + comparison + ":" + width + ")");
         return true;
     }
 

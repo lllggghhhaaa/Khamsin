@@ -27,6 +27,14 @@ internal static class UtilityCss
                 suffix = suffix.Substring(0, suffix.Length - 1);
             }
 
+            // A bare number needs no calc: -order-1 is simply order:-1. Unit-bearing templates keep
+            // the calc form so the unit stays inside the negation.
+            if (suffix.Length == 0 && IsDigits(value.Value))
+            {
+                declarations = prefix + (value.Value == "0" ? "0" : "-" + value.Value) + trailing;
+                return true;
+            }
+
             declarations = prefix + "calc(" + value.Value + suffix + " * -1)" + trailing;
             return true;
         }
@@ -127,6 +135,12 @@ internal static class UtilityCss
                 {
                     if (!TryUnwrapArbitrary(value.Value, out raw))
                         return false;
+                }
+                else if (entry.AcceptsNumber && entry.Template != null && IsDigits(value.Value))
+                {
+                    // Bare numeric values (order-13) substitute straight into the base template.
+                    declarations = entry.Template.Replace("{v}", value.Value);
+                    return true;
                 }
                 else
                 {
@@ -328,6 +342,18 @@ internal static class UtilityCss
         }
 
         return depth == 0;
+    }
+
+    private static bool IsDigits(string value)
+    {
+        if (value.Length == 0)
+            return false;
+
+        foreach (var c in value)
+            if (c < '0' || c > '9')
+                return false;
+
+        return true;
     }
 
     internal static string ApplyImportant(string declarations, bool important)

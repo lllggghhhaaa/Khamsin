@@ -88,7 +88,7 @@ internal static class BuiltInUtilities
             new UtilityEntry("content", UtilityKind.Enum, "content", 270, template: "content:{v}", values: ToDictionary(("none", "content:none")), arbitraryTemplate: "--khamsin-content:{v};content:var(--khamsin-content)"),
             Enum("content", "align-content", 280, "align-content:{v}", ("start", "align-content:flex-start"), ("end", "align-content:flex-end"), ("center", "align-content:center"), ("between", "align-content:space-between"), ("around", "align-content:space-around"), ("evenly", "align-content:space-evenly"), ("baseline", "align-content:baseline"), ("stretch", "align-content:stretch")),
             Enum("self", "align-self", 290, "align-self:{v}", ("auto", "align-self:auto"), ("start", "align-self:flex-start"), ("end", "align-self:flex-end"), ("center", "align-self:center"), ("stretch", "align-self:stretch"), ("baseline", "align-self:baseline")),
-            Enum("order", "order", 300, "order:{v}", BuildOrderValues()),
+            new UtilityEntry("order", UtilityKind.Enum, "order", 300, template: "order:{v}", values: ToDictionary(BuildOrderValues()), allowNegative: true, acceptsNumber: true),
 
             // Grid
             GridTrackEntry("grid-cols", "grid-template-columns", 320, 12),

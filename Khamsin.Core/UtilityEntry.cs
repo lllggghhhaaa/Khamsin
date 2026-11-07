@@ -24,6 +24,7 @@ public sealed class UtilityEntry
         Dictionary<string, string>? values = null,
         Dictionary<string, string>? keywords = null,
         bool allowNegative = false,
+        bool acceptsNumber = false,
         bool acceptsArbitrary = true,
         bool acceptsFraction = false,
         string? childSelector = null,
@@ -38,6 +39,7 @@ public sealed class UtilityEntry
         Values = values;
         Keywords = keywords;
         AllowNegative = allowNegative;
+        AcceptsNumber = acceptsNumber;
         AcceptsArbitrary = acceptsArbitrary;
         AcceptsFraction = acceptsFraction;
         ChildSelector = childSelector;
@@ -66,6 +68,9 @@ public sealed class UtilityEntry
     public IReadOnlyDictionary<string, string>? Keywords { get; }
 
     public bool AllowNegative { get; }
+
+    /// <summary>Accepts any bare integer value (for example <c>order-13</c>) beyond the fixed value map.</summary>
+    public bool AcceptsNumber { get; }
 
     public bool AcceptsArbitrary { get; }
 
@@ -133,7 +138,10 @@ public sealed class UtilityEntry
 
             case UtilityKind.Enum:
                 if (Values is null || !Values.ContainsKey(remainder))
-                    return false;
+                {
+                    if (!AcceptsNumber || Template is null || !IsCanonicalNumber(remainder))
+                        return false;
+                }
 
                 if (negative && !AllowNegative)
                     return false;
@@ -193,6 +201,22 @@ public sealed class UtilityEntry
 
         foreach (var c in label)
             if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+                return false;
+
+        return true;
+    }
+
+    /// <summary>A bare canonical non-negative integer such as <c>0</c>, <c>13</c> or <c>99</c>; no sign, leading zeros or separators.</summary>
+    private static bool IsCanonicalNumber(string value)
+    {
+        if (value.Length == 0 || value.Length > 9)
+            return false;
+
+        if (value[0] == '0' && value.Length > 1)
+            return false;
+
+        foreach (var c in value)
+            if (c < '0' || c > '9')
                 return false;
 
         return true;

@@ -486,10 +486,66 @@ public static class CssEmitter
                 groupKey,
                 wrapperKey,
                 weight,
-                parsed.Entry.Order));
+                parsed.Entry.Order,
+                ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
         }
 
         return rules;
+    }
+
+    /// <summary>
+    /// Within one utility family every value shares the entry's Order, so the value's scale
+    /// position decides the cascade (Tailwind: text-2xl beats text-xs, p-10 beats p-2 and
+    /// font-black beats font-bold). Named values rank by their declared position, bare numbers by
+    /// magnitude, keywords after numbers and arbitrary values last; negatives trail the positive
+    /// form. Dictionary enumeration preserves the declaration order of the registry arrays.
+    /// </summary>
+    private static int ComputeRank(UtilityEntry entry, string value, bool arbitrary, bool cssVariable, bool negative)
+    {
+        int rank;
+        if (arbitrary || cssVariable)
+        {
+            rank = 800_000_000;
+        }
+        else if (entry.Values is not null && TryIndexOf(entry.Values.Keys, value, out var index))
+        {
+            rank = index;
+        }
+        else if (entry.Keywords is not null && TryIndexOf(entry.Keywords.Keys, value, out index))
+        {
+            rank = 2_000_000 + index;
+        }
+        else if (TryParseLeadingNumber(value, out var number))
+        {
+            rank = 1_000_000 + (int)Math.Min(number, 100_000);
+        }
+        else
+        {
+            rank = 1_500_000;
+        }
+
+        return rank * 2 + (negative ? 1 : 0);
+    }
+
+    private static bool TryIndexOf(IEnumerable<string> keys, string value, out int index)
+    {
+        index = 0;
+        foreach (var key in keys)
+        {
+            if (string.Equals(key, value, StringComparison.Ordinal))
+                return true;
+
+            index++;
+        }
+
+        return false;
+    }
+
+    private static bool TryParseLeadingNumber(string value, out double number)
+    {
+        var slash = value.IndexOf('/');
+        var head = slash < 0 ? value : value.Substring(0, slash);
+        return double.TryParse(head, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number);
     }
 
     private static bool NeedsGeneratedContent(IReadOnlyList<string> variants) =>
@@ -508,7 +564,11 @@ public static class CssEmitter
             return byWrapper;
 
         var byOrder = left.Order.CompareTo(right.Order);
-        return byOrder != 0 ? byOrder : string.CompareOrdinal(left.Raw, right.Raw);
+        if (byOrder != 0)
+            return byOrder;
+
+        var byRank = left.Rank.CompareTo(right.Rank);
+        return byRank != 0 ? byRank : string.CompareOrdinal(left.Raw, right.Raw);
     }
 
     private sealed record CssRule(
@@ -519,5 +579,6 @@ public static class CssEmitter
         string GroupKey,
         string SortKey,
         int Weight,
-        int Order);
+        int Order,
+        int Rank);
 }
