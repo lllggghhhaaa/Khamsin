@@ -11,21 +11,7 @@ public enum ClassParseErrorKind
 }
 
 /// <summary>Diagnostic information for a class token the engine cannot understand.</summary>
-public sealed class ClassParseError
-{
-    public ClassParseError(ClassParseErrorKind kind, string token, string message)
-    {
-        Kind = kind;
-        Token = token ?? string.Empty;
-        Message = message ?? string.Empty;
-    }
-
-    public ClassParseErrorKind Kind { get; }
-
-    public string Token { get; }
-
-    public string Message { get; }
-}
+public sealed record ClassParseError(ClassParseErrorKind Kind, string Token, string Message);
 
 /// <summary>
 /// A parsed utility class. Variants are resolved against the registry, which also decides how the
@@ -102,7 +88,8 @@ public static class ClassParser
         var segments = SplitVariants(raw);
         if (segments is null)
         {
-            error = new ClassParseError(ClassParseErrorKind.Malformed, raw, "Class '" + raw + "' has unbalanced brackets or an empty segment.");
+            error = new ClassParseError(ClassParseErrorKind.Malformed, raw,
+                $"Class '{raw}' has unbalanced brackets or an empty segment.");
             return false;
         }
 
@@ -113,7 +100,8 @@ public static class ClassParser
             var variant = segments[i];
             if (!registry.Variants.TryGet(variant, out var definition))
             {
-                error = new ClassParseError(ClassParseErrorKind.UnknownVariant, raw, "Unknown variant '" + variant + "' in class '" + raw + "'.");
+                error = new ClassParseError(ClassParseErrorKind.UnknownVariant, raw,
+                    $"Unknown variant '{variant}' in class '{raw}'.");
                 return false;
             }
 
@@ -136,7 +124,6 @@ public static class ClassParser
             body = body.Substring(1);
         }
 
-        // The v3 important form trails the utility (p-2!); the v4 leading form was handled above.
         if (body.Length > 0 && body[body.Length - 1] == '!')
         {
             important = true;
@@ -145,7 +132,7 @@ public static class ClassParser
 
         if (body.Length == 0)
         {
-            error = new ClassParseError(ClassParseErrorKind.Malformed, raw, "Class '" + raw + "' has no utility.");
+            error = new ClassParseError(ClassParseErrorKind.Malformed, raw, $"Class '{raw}' has no utility.");
             return false;
         }
 
@@ -167,7 +154,7 @@ public static class ClassParser
                 return true;
             }
 
-            error = new ClassParseError(ClassParseErrorKind.UnknownUtility, raw, "Unknown utility class '" + raw + "'.");
+            error = new ClassParseError(ClassParseErrorKind.UnknownUtility, raw, $"Unknown utility class '{raw}'.");
             return false;
         }
 
@@ -185,46 +172,13 @@ public static class ClassParser
         return true;
     }
 
-    /// <summary>Splits on top-level colons, honouring <c>[...]</c> and <c>(...)</c> payloads.</summary>
+    /// <summary>Splits on top-level colons, honouring delimiter pairs, quotes and escapes.</summary>
     internal static List<string>? SplitVariants(string raw)
     {
-        var segments = new List<string>();
-        var depth = 0;
-        var start = 0;
-        for (var i = 0; i < raw.Length; i++)
-        {
-            var c = raw[i];
-            switch (c)
-            {
-                case '[':
-                case '(':
-                    depth++;
-                    break;
-                case ']':
-                case ')':
-                    depth--;
-                    if (depth < 0)
-                    {
-                        return null;
-                    }
-
-                    break;
-                case ':':
-                    if (depth == 0)
-                    {
-                        segments.Add(raw.Substring(start, i - start));
-                        start = i + 1;
-                    }
-
-                    break;
-            }
-        }
-
-        if (depth != 0)
+        var segments = CssSyntax.SplitTopLevel(raw, ':');
+        if (segments is null)
             return null;
 
-        segments.Add(raw.Substring(start));
-        
         return segments.Any(t => t.Length == 0 || HasWhitespace(t)) ? null : segments;
     }
 
@@ -249,15 +203,15 @@ public static class ClassParser
         if (!IsValidPropertyName(property) || value.Length == 0)
             return false;
 
-        if (!UtilityCss.TryUnwrapArbitrary("[" + value + "]", out var raw))
+        if (!UtilityCss.TryUnwrapArbitrary($"[{value}]", out var raw))
             return false;
 
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            [string.Empty] = property + ":" + raw,
+            [string.Empty] = $"{property}:{raw}"
         };
 
-        entry = new UtilityEntry(body, UtilityKind.Static, "arbitrary/" + property, 1200, values: values);
+        entry = new UtilityEntry(body, UtilityKind.Static, $"arbitrary/{property}", 1200, values: values);
         return true;
     }
 

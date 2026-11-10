@@ -215,13 +215,25 @@ internal sealed class BuildFixture : IDisposable
             </section>
 
             @code {
-                private static readonly KhamsinClass Defaults = "rounded-lg border border-ink-200 bg-white p-4";
-
                 [Parameter]
                 public string Title { get; set; } = "Card";
 
                 [Parameter]
                 public RenderFragment? ChildContent { get; set; }
+            }
+            """);
+
+        File.WriteAllText(Path.Combine(components, "Card.razor.cs"), """
+            using Khamsin;
+            using Microsoft.AspNetCore.Components;
+
+            namespace SampleLib.Components
+            {
+                public partial class Card : KhamsinComponentBase
+                {
+                    [KhamsinClasses]
+                    private const string Defaults = "rounded-lg border border-ink-200 bg-white p-4";
+                }
             }
             """);
 
@@ -238,10 +250,23 @@ internal sealed class BuildFixture : IDisposable
             </section>
 
             @code {
-                private static readonly KhamsinClass Defaults = "bg-violet-700 text-white";
-
                 [Parameter]
                 public TValue Value { get; set; } = default!;
+            }
+            """);
+
+        File.WriteAllText(Path.Combine(components, "Picker.razor.cs"), """
+            using Khamsin;
+            using Microsoft.AspNetCore.Components;
+
+            namespace SampleLib.Components
+            {
+                public partial class Picker<TValue> : KhamsinComponentBase
+                    where TValue : class
+                {
+                    [KhamsinClasses]
+                    private const string Defaults = "bg-violet-700 text-white";
+                }
             }
             """);
 

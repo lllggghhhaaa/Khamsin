@@ -62,6 +62,24 @@ internal static class Diagnostics
         isEnabledByDefault: true,
         description: "The manifest cannot list this component under Uses, so Khamsin cannot include its classes when the component is used.");
 
+    internal static readonly DiagnosticDescriptor UnknownUtilityShapedClass = new(
+        id: "KHM007",
+        title: "Unknown utility-shaped Khamsin class",
+        messageFormat: "'{0}' looks like a Khamsin utility class but is not known and will not be emitted",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "Class attributes accept any author class name, but this token is shaped like one of Khamsin's utilities and cannot be bound — usually a typo of a real utility or a value outside the theme. Check docs/utilities.md for the supported set.");
+
+    internal static readonly DiagnosticDescriptor DynamicClasses = new(
+        id: "KHM008",
+        title: "KhamsinClasses value must be statically known",
+        messageFormat: "'{0}' cannot be evaluated at build time; the annotated member contributes no classes",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A [KhamsinClasses] member is a closed class set. Use literals, verbatim or raw strings, constant interpolation, concatenation, ternaries, null-coalescing, or references to other annotated or constant members. Dynamic values are rejected so the stylesheet never contains invented partial classes.");
+
     internal static Location CreateLocation(string path, string text, int offset, int length)
     {
         if (offset < 0) offset = 0;

@@ -19,8 +19,8 @@ public class ParserTests
         Assert.Equal("bg", parsed.Utility);
         Assert.Equal("ocean-600", parsed.Value);
         Assert.Equal("50", parsed.Modifier);
-        // Weight is the maximum across the variants; breakpoints sit above state variants (110).
-        Assert.Equal(110, parsed.VariantWeight);
+        // Weight is the maximum across the variants; dark is ordered after the breakpoints in v4.
+        Assert.Equal(200, parsed.VariantWeight);
         Assert.False(parsed.Negative);
     }
 

@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Khamsin.Extraction;
 using Microsoft.Build.Framework;
 using Task = Microsoft.Build.Utilities.Task;
 
@@ -19,15 +18,13 @@ public sealed class KhamsinEmitCss : Task
     [Required]
     public string AssemblyPath { get; set; } = string.Empty;
 
-    public ITaskItem[] ReferenceAssemblies { get; set; } = Array.Empty<ITaskItem>();
+    public ITaskItem[] ReferenceAssemblies { get; set; } = [];
 
     /// <summary>
     /// Copy-local implementation assemblies. Reference assemblies preserve manifests but strip the
     /// IL bodies that reveal <c>OpenComponent&lt;T&gt;</c> usage, so these are scanned for usage too.
     /// </summary>
-    public ITaskItem[] ImplementationAssemblies { get; set; } = Array.Empty<ITaskItem>();
-
-    public ITaskItem[] SourceFiles { get; set; } = Array.Empty<ITaskItem>();
+    public ITaskItem[] ImplementationAssemblies { get; set; } = [];
 
     [Required]
     public string OutputPath { get; set; } = string.Empty;
@@ -151,50 +148,6 @@ public sealed class KhamsinEmitCss : Task
         var scannedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.GetFullPath(AssemblyPath) };
         var scannedAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { consumer.AssemblyName };
 
-        void AddScan(string path, bool scanUsage)
-        {
-            if (string.IsNullOrEmpty(path) || !File.Exists(path) || !IsAssemblyFile(path))
-                return;
-
-            var fullPath = Path.GetFullPath(path);
-            if (!scannedPaths.Add(fullPath))
-                return;
-
-            AssemblyScanResult scan;
-            try
-            {
-                scan = ScanCached(fullPath, scanUsage);
-            }
-            catch (Exception exception) when (exception is BadImageFormatException or IOException or UnauthorizedAccessException)
-            {
-                return;
-            }
-
-            if (scan.AssemblyName.Length == 0 || !scannedAssemblies.Add(scan.AssemblyName))
-                return;
-
-            foreach (var manifest in scan.Manifests)
-                if (manifests.TryAdd(manifest.Key, manifest.Value))
-                    manifestOwners[manifest.Key] = scan.AssemblyName;
-
-            foreach (var pair in scan.TypeUsages)
-                AddUsages(typeUsages, pair.Key, pair.Value);
-
-            if (scan.AssemblyManifests.Count > 0)
-            {
-                if (!assemblyManifests.TryGetValue(scan.AssemblyName, out var assembly))
-                {
-                    assembly = [];
-                    assemblyManifests.Add(scan.AssemblyName, assembly);
-                }
-
-                assembly.AddRange(scan.AssemblyManifests);
-            }
-
-            foreach (var config in scan.Configs)
-                referencedConfigs[config.AssemblyName] = config;
-        }
-
         foreach (var implementation in ImplementationAssemblies)
             AddScan(implementation.GetMetadata("FullPath"), scanUsage: true);
 
@@ -250,34 +203,6 @@ public sealed class KhamsinEmitCss : Task
         foreach (var manifest in consumer.Manifests.Values) 
             AddClasses(classes, manifest.Classes);
 
-        foreach (var file in SourceFiles)
-        {
-            var path = file.GetMetadata("FullPath");
-            if (string.IsNullOrEmpty(path) || !File.Exists(path) || IsIntermediate(path))
-                continue;
-
-            var text = File.ReadAllText(path);
-            var extension = Path.GetExtension(path);
-            if (string.Equals(extension, ".razor", StringComparison.OrdinalIgnoreCase))
-            {
-                var scan = RazorSourceScanner.Scan(text);
-                foreach (var literal in scan.Literals) AddClasses(classes, literal.Value);
-
-                foreach (var literal in scan.AuthorLiterals)
-                    if (engine.TryParse(literal.Value, out _, out _)) AddClasses(classes, literal.Value);
-
-                foreach (var literal in CSharpSourceScanner.FindClassCompositionLiterals(text, token => engine.TryParse(token, out _, out _)))
-                    AddClasses(classes, literal.Value);
-            }
-            else if (string.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase))
-            {
-                foreach (var literal in CSharpSourceScanner.FindKxLiterals(text)) AddClasses(classes, literal.Value);
-                foreach (var literal in CSharpSourceScanner.FindKhamsinClassLiterals(text)) AddClasses(classes, literal.Value);
-                foreach (var literal in CSharpSourceScanner.FindClassCompositionLiterals(text, token => engine.TryParse(token, out _, out _)))
-                    AddClasses(classes, literal.Value);
-            }
-        }
-
         var customCss = CollectCustomCss(consumer, referencedConfigs.Values);
         var result = engine.Generate(classes, Minify, customCss);
         foreach (var unknown in result.UnknownClasses) 
@@ -285,6 +210,51 @@ public sealed class KhamsinEmitCss : Task
 
         Write(result.Css);
         Log.LogMessage(MessageImportance.Low, "Khamsin: {0} classes -> {1} bytes at '{2}'.", classes.Count, result.Css.Length, OutputPath);
+        return;
+
+        void AddScan(string path, bool scanUsage)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path) || !IsAssemblyFile(path))
+                return;
+
+            var fullPath = Path.GetFullPath(path);
+            if (!scannedPaths.Add(fullPath))
+                return;
+
+            AssemblyScanResult scan;
+            try
+            {
+                scan = ScanCached(fullPath, scanUsage);
+            }
+            catch (Exception exception) when (exception is BadImageFormatException or IOException or UnauthorizedAccessException)
+            {
+                return;
+            }
+
+            if (scan.AssemblyName.Length == 0 || !scannedAssemblies.Add(scan.AssemblyName))
+                return;
+
+            foreach (var manifest in scan.Manifests)
+                if (manifests.TryAdd(manifest.Key, manifest.Value))
+                    manifestOwners[manifest.Key] = scan.AssemblyName;
+
+            foreach (var pair in scan.TypeUsages)
+                AddUsages(typeUsages, pair.Key, pair.Value);
+
+            if (scan.AssemblyManifests.Count > 0)
+            {
+                if (!assemblyManifests.TryGetValue(scan.AssemblyName, out var assembly))
+                {
+                    assembly = [];
+                    assemblyManifests.Add(scan.AssemblyName, assembly);
+                }
+
+                assembly.AddRange(scan.AssemblyManifests);
+            }
+
+            foreach (var config in scan.Configs)
+                referencedConfigs[config.AssemblyName] = config;
+        }
     }
 
     /// <summary>Collects custom CSS from the app config and referenced library configs.</summary>
@@ -358,12 +328,6 @@ public sealed class KhamsinEmitCss : Task
     {
         foreach (var token in KhamsinEngine.Tokenize(classList))
             if (!classes.Contains(token)) classes.Add(token);
-    }
-
-    private static bool IsIntermediate(string path)
-    {
-        var normalized = path.Replace('\\', '/');
-        return normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase);
     }
 
     private sealed record CachedScan(long Stamp, long Length, AssemblyScanResult Scan);

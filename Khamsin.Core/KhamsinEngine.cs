@@ -32,6 +32,12 @@ public sealed class KhamsinEngine(Theme theme)
     public bool TryParse(string raw, out ParsedClass parsed, out ClassParseError? error)
         => Registry.TryParse(raw, out parsed, out error);
 
+    /// <summary>
+    /// True when a token looks like one of this theme's utilities but the registry cannot bind it —
+    /// almost always a typo of a real utility rather than an author class name.
+    /// </summary>
+    public bool IsUtilityShaped(string token) => Registry.IsUtilityShaped(token);
+
     public CssGenerationResult Generate(IEnumerable<string> classNames, bool minify = true, string customCss = "")
     {
         if (classNames is null)

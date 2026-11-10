@@ -151,7 +151,7 @@ public class V4Tests
         Assert.Contains(".not-\\[data-open\\]\\:hidden:not([data-open]){", css);
         // Negation composes with media variants.
         var stacked = Css("md:not-active:hidden");
-        Assert.Contains("@media (min-width: 48rem){.md\\:not-active\\:hidden:not(:active)", stacked);
+        Assert.Contains("@media (min-width:48rem){.md\\:not-active\\:hidden:not(:active)", stacked);
     }
 
     [Fact]
@@ -177,8 +177,8 @@ public class V4Tests
     {
         var css = Css("supports-[display:grid]:grid", "min-[600px]:flex", "max-[800px]:hidden");
         Assert.Contains("@supports(display:grid){.supports-\\[display\\:grid\\]\\:grid{display:grid}}", css);
-        Assert.Contains("@media(min-width:600px){.min-\\[600px\\]\\:flex{display:flex}}", css);
-        Assert.Contains("@media(max-width:800px){.max-\\[800px\\]\\:hidden{display:none}}", css);
+        Assert.Contains("@media (min-width:600px){.min-\\[600px\\]\\:flex{display:flex}}", css);
+        Assert.Contains("@media not all and (min-width:800px){.max-\\[800px\\]\\:hidden{display:none}}", css);
     }
 
     // Container queries

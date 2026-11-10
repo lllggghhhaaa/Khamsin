@@ -59,9 +59,9 @@ public class TailwindApiTests
     }
 
     [Fact]
-    public void Responsive_max_variants_use_max_width_queries()
+    public void Responsive_max_variants_use_not_all_min_width_queries()
     {
-        Assert.Contains("@media (max-width: 48rem){.max-md\\:flex{display:flex}}", Css("max-md:flex"));
+        Assert.Contains("@media not all and (min-width:48rem){.max-md\\:flex{display:flex}}", Css("max-md:flex"));
     }
 
     [Fact]

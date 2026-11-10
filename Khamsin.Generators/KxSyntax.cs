@@ -1,4 +1,3 @@
-using Khamsin.Extraction;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -88,22 +87,6 @@ internal static class KxSyntax
         nonLiterals.Add(expression);
     }
 
-    internal static bool IsClassLiteralCandidate(SyntaxNode node)
-    {
-        var initializer = Initializer(node);
-        return initializer is not null && MayCarryClasses(initializer);
-    }
-
-    private static bool MayCarryClasses(ExpressionSyntax expression) =>
-        expression is LiteralExpressionSyntax
-            or InterpolatedStringExpressionSyntax
-            or BinaryExpressionSyntax
-            or ConditionalExpressionSyntax
-            or ParenthesizedExpressionSyntax
-            or ObjectCreationExpressionSyntax
-            or ImplicitObjectCreationExpressionSyntax
-            or CastExpressionSyntax;
-
     internal static ExpressionSyntax? Initializer(SyntaxNode node)
     {
         switch (node)
@@ -119,58 +102,6 @@ internal static class KxSyntax
         }
     }
 
-    internal static KxManifest? ExtractClassLiteral(GeneratorSyntaxContext context, CancellationToken cancellationToken)
-    {
-        var node = context.Node;
-        var initializer = Initializer(node);
-        if (initializer is null)
-            return null;
-
-        var declared = context.SemanticModel.GetDeclaredSymbol(node, cancellationToken);
-        INamedTypeSymbol? type;
-        switch (declared)
-        {
-            case IFieldSymbol field:
-                type = field.Type as INamedTypeSymbol;
-                break;
-            case IPropertySymbol property:
-                type = property.Type as INamedTypeSymbol;
-                break;
-            case ILocalSymbol local:
-                type = local.Type as INamedTypeSymbol;
-                break;
-            case IMethodSymbol method:
-                type = method.ReturnType as INamedTypeSymbol;
-                break;
-            default:
-                return null;
-        }
-
-        if (type is null)
-            return null;
-
-        var isStrict = string.Equals(type.ToDisplayString(), "Khamsin.KhamsinClass", StringComparison.Ordinal);
-        if (!isStrict && type.SpecialType != SpecialType.System_String)
-            return null;
-
-        var values = new List<string>();
-        CollectClassStrings(initializer, values);
-        if (values.Count == 0)
-            return null;
-
-        var containing = declared!.ContainingType;
-        if (containing is null)
-            return null;
-
-        return new KxManifest(
-            ToFullName(containing),
-            AccessibilityOf(containing),
-            IsComponent(containing),
-            CanBeExtended(containing),
-            [.. values.SelectMany(KhamsinEngine.Tokenize)],
-            isStrict);
-    }
-
     internal static LiteralExpressionSyntax? UnwrapInitializerLiteral(ExpressionSyntax expression) =>
         expression switch
         {
@@ -183,58 +114,6 @@ internal static class KxSyntax
                 UnwrapInitializerLiteral(implicitCreation.ArgumentList.Arguments[0].Expression),
             _ => null
         };
-
-    /// <summary>
-    /// Collects every literal that can contribute classes to one initializer: plain and interpolated
-    /// strings, concatenation operands, ternary branches and single-argument constructions.
-    /// </summary>
-    private static void CollectClassStrings(ExpressionSyntax expression, List<string> values)
-    {
-        switch (expression)
-        {
-            case LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.StringLiteralExpression):
-                values.Add(literal.Token.ValueText);
-                return;
-
-            case InterpolatedStringExpressionSyntax interpolated:
-                foreach (var fragment in CSharpSourceScanner.FindClassCompositionLiterals(interpolated.ToString(), static _ => true))
-                    values.Add(fragment.Value);
-
-                return;
-
-            case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.AddExpression):
-                CollectClassStrings(binary.Left, values);
-                CollectClassStrings(binary.Right, values);
-                return;
-
-            case ConditionalExpressionSyntax conditional:
-                CollectClassStrings(conditional.WhenTrue, values);
-                CollectClassStrings(conditional.WhenFalse, values);
-                return;
-
-            case ParenthesizedExpressionSyntax parenthesized:
-                CollectClassStrings(parenthesized.Expression, values);
-                return;
-
-            case CastExpressionSyntax cast:
-                CollectClassStrings(cast.Expression, values);
-                return;
-
-            case ObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } creation:
-                CollectClassStrings(creation.ArgumentList.Arguments[0].Expression, values);
-                return;
-
-            case ImplicitObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 1 } implicitCreation:
-                CollectClassStrings(implicitCreation.ArgumentList.Arguments[0].Expression, values);
-                return;
-
-            case InvocationExpressionSyntax invocation:
-                foreach (var argument in invocation.ArgumentList.Arguments)
-                    CollectClassStrings(argument.Expression, values);
-
-                return;
-        }
-    }
 
     internal static KxManifest? Extract(GeneratorSyntaxContext context, CancellationToken cancellationToken)
     {

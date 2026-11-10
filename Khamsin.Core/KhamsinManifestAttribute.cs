@@ -14,3 +14,12 @@ public sealed class KhamsinManifestAttribute : Attribute
     /// <summary>Components this component renders, used for transitive tree-shaking.</summary>
     public Type[] Uses { get; set; } = Type.EmptyTypes;
 }
+
+/// <summary>
+/// Marks a field or property whose value is a closed, compile-time class list. The source generator
+/// evaluates literals, verbatim/raw strings, constant interpolation, concatenation, ternaries,
+/// null-coalescing and references to other annotated or constant members. Dynamic values are
+/// reported as KHM008 and never contribute partial classes.
+/// </summary>
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+public sealed class KhamsinClassesAttribute : Attribute;

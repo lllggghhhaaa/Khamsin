@@ -163,7 +163,7 @@ internal static class CnSyntax
 
         var text = expression.ToString();
         if (text.Length > 60)
-            text = text.Substring(0, 60) + "...";
+            text = $"{text.Substring(0, 60)}...";
 
         nonLiterals.Add((text, expression.GetLocation()));
     }

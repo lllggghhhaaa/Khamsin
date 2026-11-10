@@ -79,6 +79,10 @@ namespace Khamsin
         public string Classes { get; set; } = """";
         public System.Type[] Uses { get; set; } = System.Array.Empty<System.Type>();
     }
+
+    public sealed class KhamsinClassesAttribute : System.Attribute
+    {
+    }
 }
 
 namespace Microsoft.AspNetCore.Components

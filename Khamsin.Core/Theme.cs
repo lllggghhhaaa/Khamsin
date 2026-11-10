@@ -115,24 +115,24 @@ public sealed class Theme
 
     private List<KeyValuePair<string, string>> BuildVariables()
     {
-        var variables = new List<KeyValuePair<string, string>>
-        {
+        List<KeyValuePair<string, string>> variables =
+        [
             new("--spacing", Spacing),
-        };
-        variables.AddRange(_colors.Select(pair => new KeyValuePair<string, string>("--color-" + pair.Key, pair.Value)));
-        variables.AddRange(_radius.Select(pair => new KeyValuePair<string, string>("--radius-" + pair.Key, pair.Value)));
-        variables.AddRange(_shadows.Select(pair => new KeyValuePair<string, string>("--shadow-" + pair.Key, pair.Value)));
+            .. _colors.Select(pair => new KeyValuePair<string, string>($"--color-{pair.Key}", pair.Value)),
+            .. _radius.Select(pair => new KeyValuePair<string, string>($"--radius-{pair.Key}", pair.Value)),
+            .. _shadows.Select(pair => new KeyValuePair<string, string>($"--shadow-{pair.Key}", pair.Value))
+        ];
 
         foreach (var pair in _textSizes)
         {
-            variables.Add(new KeyValuePair<string, string>("--text-" + pair.Key, pair.Value.Size));
-            variables.Add(new KeyValuePair<string, string>("--text-" + pair.Key + "--line-height", pair.Value.LineHeight));
+            variables.Add(new KeyValuePair<string, string>($"--text-{pair.Key}", pair.Value.Size));
+            variables.Add(new KeyValuePair<string, string>($"--text-{pair.Key}--line-height", pair.Value.LineHeight));
         }
 
-        variables.AddRange(_eases.Select(pair => new KeyValuePair<string, string>("--ease-" + pair.Key, pair.Value)));
-        variables.AddRange(_breakpoints.Select(pair => new KeyValuePair<string, string>("--breakpoint-" + pair.Key, pair.Value)));
-        variables.AddRange(_containers.Select(pair => new KeyValuePair<string, string>("--container-" + pair.Key, pair.Value)));
-        variables.AddRange(_fonts.Select(pair => new KeyValuePair<string, string>("--font-" + pair.Key, pair.Value)));
+        variables.AddRange(_eases.Select(pair => new KeyValuePair<string, string>($"--ease-{pair.Key}", pair.Value)));
+        variables.AddRange(_breakpoints.Select(pair => new KeyValuePair<string, string>($"--breakpoint-{pair.Key}", pair.Value)));
+        variables.AddRange(_containers.Select(pair => new KeyValuePair<string, string>($"--container-{pair.Key}", pair.Value)));
+        variables.AddRange(_fonts.Select(pair => new KeyValuePair<string, string>($"--font-{pair.Key}", pair.Value)));
 
         variables.Sort(static (left, right) => string.CompareOrdinal(left.Key, right.Key));
         return variables;

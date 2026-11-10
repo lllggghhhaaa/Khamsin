@@ -92,19 +92,6 @@ public static class RazorSourceScanner
         ScanClassAttributes(text, authorLiterals, references);
         ScanComponentTags(blanked, components);
 
-        var group = 1_000_000;
-        foreach (var literal in CSharpSourceScanner.FindKxLiterals(text))
-        {
-            group++;
-            AddClassTokens(literals, literal.Value, literal.Offset, group);
-        }
-
-        foreach (var literal in CSharpSourceScanner.FindKhamsinClassLiterals(text))
-        {
-            group++;
-            AddClassTokens(literals, literal.Value, literal.Offset, 3_000_000 + group % 100_000);
-        }
-
         var unresolved = ClassCompositionScanner.ResolveReferences(text, references, authorLiterals);
         return new RazorScanResult(
             namespaceOverride, imports, literals, authorLiterals, components, nonLiteral, typeParameters, unresolved);
@@ -269,9 +256,7 @@ public static class RazorSourceScanner
             }
 
             if (trimmed.Length == 0)
-            {
                 continue;
-            }
 
             AddClassTokens(literals, trimmed, valueStart + (value.Length - trimmed.Length), group);
         }
@@ -314,10 +299,7 @@ public static class RazorSourceScanner
                         continue;
                     }
 
-                    if (c == '"')
-                    {
-                        inString = false;
-                    }
+                    if (c == '"') inString = false;
                 }
 
                 index++;
@@ -378,77 +360,79 @@ public static class RazorSourceScanner
 
     private static bool TryExtractLiteralExpression(string value, int valueOffset, out string literal, out int literalOffset)
     {
-        literal = string.Empty;
-        literalOffset = valueOffset;
-
-        var index = 0;
-        while (index < value.Length && char.IsWhiteSpace(value[index])) index++;
-
-        if (index < value.Length && value[index] == '@')
+        while (true)
         {
-            index++;
+            literal = string.Empty;
+            literalOffset = valueOffset;
+
+            var index = 0;
             while (index < value.Length && char.IsWhiteSpace(value[index])) index++;
-        }
 
-        if (index < value.Length && value[index] == '(')
-        {
-            var close = value.Length - 1;
-            while (close > index && char.IsWhiteSpace(value[close])) close--;
-
-            if (close <= index || value[close] != ')')
-                return false;
-
-            return TryExtractLiteralExpression(value.Substring(index + 1, close - index - 1), valueOffset + index + 1, out literal, out literalOffset);
-        }
-
-        var verbatim = false;
-        if (index < value.Length && value[index] == '@')
-        {
-            verbatim = true;
-            index++;
-        }
-
-        if (index >= value.Length || value[index] != '"')
-            return false;
-
-        index++;
-        var contentStart = index;
-        var builder = new System.Text.StringBuilder();
-        while (index < value.Length)
-        {
-            var c = value[index];
-            if (c == '"')
+            if (index < value.Length && value[index] == '@')
             {
-                if (verbatim && index + 1 < value.Length && value[index + 1] == '"')
+                index++;
+                while (index < value.Length && char.IsWhiteSpace(value[index])) index++;
+            }
+
+            if (index < value.Length && value[index] == '(')
+            {
+                var close = value.Length - 1;
+                while (close > index && char.IsWhiteSpace(value[close])) close--;
+
+                if (close <= index || value[close] != ')') return false;
+
+                value = value.Substring(index + 1, close - index - 1);
+                valueOffset = valueOffset + index + 1;
+                continue;
+            }
+
+            var verbatim = false;
+            if (index < value.Length && value[index] == '@')
+            {
+                verbatim = true;
+                index++;
+            }
+
+            if (index >= value.Length || value[index] != '"') return false;
+
+            index++;
+            var contentStart = index;
+            var builder = new System.Text.StringBuilder();
+            while (index < value.Length)
+            {
+                var c = value[index];
+                if (c == '"')
                 {
-                    builder.Append('"');
+                    if (verbatim && index + 1 < value.Length && value[index + 1] == '"')
+                    {
+                        builder.Append('"');
+                        index += 2;
+                        continue;
+                    }
+
+                    var trailing = index + 1;
+                    while (trailing < value.Length && char.IsWhiteSpace(value[trailing])) trailing++;
+
+                    if (trailing != value.Length) return false;
+
+                    literal = builder.ToString();
+                    literalOffset = valueOffset + contentStart;
+                    return true;
+                }
+
+                if (!verbatim && c == '\\' && index + 1 < value.Length)
+                {
+                    builder.Append(value[index + 1]);
                     index += 2;
                     continue;
                 }
 
-                var trailing = index + 1;
-                while (trailing < value.Length && char.IsWhiteSpace(value[trailing])) trailing++;
-
-                if (trailing != value.Length)
-                    return false;
-
-                literal = builder.ToString();
-                literalOffset = valueOffset + contentStart;
-                return true;
+                builder.Append(c);
+                index++;
             }
 
-            if (!verbatim && c == '\\' && index + 1 < value.Length)
-            {
-                builder.Append(value[index + 1]);
-                index += 2;
-                continue;
-            }
-
-            builder.Append(c);
-            index++;
+            return false;
         }
-
-        return false;
     }
 
     private static void ScanClassAttributes(string text, List<RazorClassLiteral> literals, List<RazorClassReference> references)
@@ -612,18 +596,6 @@ public static class RazorSourceScanner
 
         index = text.Length;
         return true;
-    }
-
-    private static bool MatchesWordIgnoreCase(string text, int start, string word)
-    {
-        if (start + word.Length > text.Length)
-            return false;
-
-        if (string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) != 0)
-            return false;
-
-        var end = start + word.Length;
-        return end >= text.Length || !IsIdentifierChar(text[end]);
     }
 
     private static void AddClassTokens(List<RazorClassLiteral> literals, string value, int offset, int group)

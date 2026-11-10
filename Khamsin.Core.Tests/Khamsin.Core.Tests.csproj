@@ -13,4 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../Khamsin.Core/Khamsin.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="TailwindFixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

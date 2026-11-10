@@ -31,16 +31,6 @@
     <KhamsinResolveConfigCss ConfigPath="$(KhamsinConfigFullPath)">
       <Output TaskParameter="CssFiles" ItemName="_KhamsinCssInput" />
     </KhamsinResolveConfigCss>
-    <ItemGroup>
-      <!--
-        Generated sources in obj/ are rewritten by every build, so including them would make the
-        CSS target run even when nothing user-visible changed. Only real project sources count.
-      -->
-      <_KhamsinSource Include="@(Compile)"
-                      Exclude="$(BaseIntermediateOutputPath)**/*.cs;$(BaseOutputPath)**/*.cs;obj/**/*.cs;bin/**/*.cs" />
-      <_KhamsinSource Include="$(MSBuildProjectDirectory)/**/*.razor"
-                      Exclude="$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**" />
-    </ItemGroup>
   </Target>
 
   <!--
@@ -51,12 +41,11 @@
           AfterTargets="CoreCompile"
           DependsOnTargets="KhamsinPrepareSources"
           Condition="'$(KhamsinEmitCss)' == 'true' and '$(DesignTimeBuild)' != 'true'"
-          Inputs="$(IntermediateOutputPath)$(TargetFileName);$(_KhamsinSettingsPath);$(KhamsinConfigFullPath);@(_KhamsinSource);@(ReferencePath);@(_KhamsinCssInput);@(ReferenceCopyLocalPaths)"
+          Inputs="$(IntermediateOutputPath)$(TargetFileName);$(_KhamsinSettingsPath);$(KhamsinConfigFullPath);@(ReferencePath);@(_KhamsinCssInput);@(ReferenceCopyLocalPaths)"
           Outputs="$(KhamsinCssOutputPath)">
     <KhamsinEmitCss AssemblyPath="$(IntermediateOutputPath)$(TargetFileName)"
                     ReferenceAssemblies="@(ReferencePathWithRefAssemblies)"
                     ImplementationAssemblies="@(ReferenceCopyLocalPaths)"
-                    SourceFiles="@(_KhamsinSource)"
                     ProjectDirectory="$(MSBuildProjectDirectory)"
                     ConfigPath="$(KhamsinConfigFullPath)"
                     Minify="$(KhamsinMinify)"

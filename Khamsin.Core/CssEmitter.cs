@@ -1,15 +1,28 @@
+using System.Numerics;
 using System.Text;
 
 namespace Khamsin;
 
 /// <summary>
-/// Emits deterministic CSS for a set of parsed classes. Ordering is layer, variant weight, property
-/// order, then class name; identical input always produces identical bytes. Output is minified by
-/// default and can be written in an indented form for debugging.
+/// Emits deterministic CSS for a set of parsed classes. Ordering is layer, variant bitmask,
+/// property order, then class name; identical input always produces identical bytes. Output is
+/// minified by default and can be written in an indented form for debugging.
 /// </summary>
 public static class CssEmitter
 {
-    public static string Emit(IEnumerable<ParsedClass> classes, Theme theme, bool includeTheme = true, bool minify = true, string customCss = "")
+    /// <summary>
+    /// Emits deterministic CSS for a set of parsed classes.
+    /// </summary>
+    /// <param name="classes">The parsed utilities to emit.</param>
+    /// <param name="theme">The theme supplying tokens and breakpoints.</param>
+    /// <param name="includeTheme">Emit the <c>theme</c> layer, Preflight and property registrations.</param>
+    /// <param name="minify">Emit minified CSS; pass <c>false</c> for an indented form.</param>
+    /// <param name="customCss">Authored CSS appended unchanged after the utility layer.</param>
+    /// <param name="includePreflight">
+    /// Emit Tailwind v4-compatible Preflight. Pass <c>false</c> when the host application already
+    /// ships its own reset and you want to avoid duplicate global rules.
+    /// </param>
+    public static string Emit(IEnumerable<ParsedClass> classes, Theme theme, bool includeTheme = true, bool minify = true, string customCss = "", bool includePreflight = true)
     {
         if (classes is null)
             throw new ArgumentNullException(nameof(classes));
@@ -19,21 +32,26 @@ public static class CssEmitter
 
         var rules = BuildRules(classes, theme);
         rules.Sort(CompareRules);
+        rules = MergeAdjacent(rules);
         var animations = UsedAnimations(classes, theme);
 
         var builder = new StringBuilder(minify ? 4096 : 8192);
         var properties = includeTheme ? InternalProperties(theme) : [];
         if (minify)
-            EmitMinified(builder, rules, theme, includeTheme, properties);
+            EmitMinified(builder, rules, theme, includeTheme, properties, includePreflight);
         else
-            EmitReadable(builder, rules, theme, includeTheme, properties);
+            EmitReadable(builder, rules, theme, includeTheme, properties, includePreflight);
 
         AppendCustomCss(builder, customCss, minify);
         AppendKeyframes(builder, animations, theme, minify);
         return builder.ToString();
     }
 
-    /// <summary>Appends custom CSS from the library/app configuration in a base cascade layer.</summary>
+    /// <summary>
+    /// Appends custom CSS exactly as authored. A top-level <c>@layer theme/base/components/utilities</c>
+    /// block keeps its layer; unlayered rules stay unlayered (and therefore outrank the utility
+    /// layer), matching CSS cascade rules. Nothing is forced into <c>base</c>.
+    /// </summary>
     private static void AppendCustomCss(StringBuilder builder, string customCss, bool minify)
     {
         if (string.IsNullOrWhiteSpace(customCss))
@@ -41,11 +59,11 @@ public static class CssEmitter
 
         if (minify)
         {
-            builder.Append("@layer base{").Append(customCss.Trim()).Append('}');
+            builder.Append(customCss.Trim());
             return;
         }
 
-        builder.Append("\n@layer base {\n").Append(customCss.Trim()).Append("\n}\n");
+        builder.Append('\n').Append(customCss.Trim()).Append('\n');
     }
 
     /// <summary>
@@ -109,11 +127,11 @@ public static class CssEmitter
     }
 
     private static void EmitMinified(
-        StringBuilder builder, List<CssRule> rules, Theme theme, bool includeTheme, List<string> properties)
+        StringBuilder builder, List<CssRule> rules, Theme theme, bool includeTheme, List<string> properties, bool includePreflight)
     {
         if (includeTheme)
         {
-            builder.Append("@layer theme,base,utilities;");
+            builder.Append("@layer theme,base,components,utilities;");
             builder.Append("@layer theme{:root{");
             var variables = theme.CssVariables;
             for (var i = 0; i < variables.Count; i++)
@@ -124,22 +142,22 @@ public static class CssEmitter
             }
 
             builder.Append("}}");
-            AppendPreflightMinified(builder);
+            if (includePreflight) AppendPreflightMinified(builder);
             foreach (var property in properties)
                 builder.Append("@property ").Append(property).Append("{syntax:\"*\";inherits:false}");
         }
 
         builder.Append("@layer utilities{");
-        WriteRules(builder, rules);
+        WriteRules(builder, rules, minify: true);
         builder.Append('}');
     }
 
     private static void EmitReadable(
-        StringBuilder builder, List<CssRule> rules, Theme theme, bool includeTheme, List<string> properties)
+        StringBuilder builder, List<CssRule> rules, Theme theme, bool includeTheme, List<string> properties, bool includePreflight)
     {
         if (includeTheme)
         {
-            builder.Append("@layer theme, base, utilities;\n\n");
+            builder.Append("@layer theme, base, components, utilities;\n\n");
             builder.Append("@layer theme {\n");
             builder.Append("  :root {\n");
             var variables = theme.CssVariables;
@@ -148,7 +166,7 @@ public static class CssEmitter
 
             builder.Append("  }\n");
             builder.Append("}\n\n");
-            AppendPreflightReadable(builder);
+            if (includePreflight) AppendPreflightReadable(builder);
             AppendPropertiesReadable(builder, properties);
         }
 
@@ -206,11 +224,11 @@ public static class CssEmitter
     private static void CollectVariableNames(string? text, ISet<string> names)
     {
         const string prefix = "--khamsin-";
-        if (text is null || text.Length == 0)
+        if (string.IsNullOrWhiteSpace(text))
             return;
 
         var index = 0;
-        while (index < text.Length)
+        while (index < text!.Length)
         {
             var start = text.IndexOf(prefix, index, StringComparison.Ordinal);
             if (start < 0)
@@ -227,32 +245,38 @@ public static class CssEmitter
     }
 
     /// <summary>
-    /// Tailwind-compatible preflight. Components and application markup rely on the global reset
-    /// (border-box sizing, zeroed margins, form controls inheriting typography), so it is emitted
-    /// with the theme in the base layer. Utilities in the later layer still win.
+    /// Tailwind v4-compatible preflight. Components and application markup rely on the global
+    /// reset (border-box sizing, zeroed margins, form controls inheriting typography). Pass
+    /// <c>includePreflight: false</c> to <see cref="Emit"/> when a host application already ships
+    /// its own reset.
     /// </summary>
     private static readonly (string Selector, string Declarations)[] PreflightRules =
     [
-        ("*,::before,::after,::backdrop", "box-sizing:border-box;margin:0;padding:0;border:0 solid"),
-        ("::file-selector-button", "box-sizing:border-box;margin:0;padding:0;border:0 solid"),
-        ("html", "line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;-webkit-tap-highlight-color:transparent"),
-        ("body", "line-height:inherit"),
+        ("*,::after,::before,::backdrop", "box-sizing:border-box;border:0 solid;margin:0;padding:0"),
+        ("::file-selector-button", "box-sizing:border-box;border:0 solid;margin:0;padding:0"),
+        ("html,:host", "-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--font-sans,ui-sans-serif,system-ui,sans-serif);font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent"),
         ("hr", "height:0;color:inherit;border-top-width:1px"),
+        ("abbr:where([title])", "-webkit-text-decoration:underline dotted;text-decoration:underline dotted"),
         ("h1,h2,h3,h4,h5,h6", "font-size:inherit;font-weight:inherit"),
-        ("a", "color:inherit;text-decoration:inherit"),
+        ("a", "color:inherit;-webkit-text-decoration:inherit;text-decoration:inherit"),
         ("b,strong", "font-weight:bolder"),
-        ("code,kbd,samp,pre", "font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,\"Liberation Mono\",\"Courier New\",monospace;font-size:1em"),
+        ("code,kbd,samp,pre", "font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,\"Liberation Mono\",\"Courier New\",monospace);font-feature-settings:normal;font-variation-settings:normal;font-size:1em"),
         ("small", "font-size:80%"),
-        ("sub,sup", "font-size:75%;line-height:0;position:relative;vertical-align:baseline"),
-        ("sub", "bottom:-0.25em"),
-        ("sup", "top:-0.5em"),
+        ("sub,sup", "vertical-align:baseline;font-size:75%;line-height:0;position:relative"),
+        ("sub", "bottom:-.25em"),
+        ("sup", "top:-.5em"),
         ("table", "text-indent:0;border-color:inherit;border-collapse:collapse"),
+        (":-moz-focusring", "outline:auto"),
         ("progress", "vertical-align:baseline"),
         ("summary", "display:list-item"),
         ("ol,ul,menu", "list-style:none"),
-        ("img,svg,video,canvas,audio,iframe,embed,object", "display:block;vertical-align:middle"),
+        ("img,svg,video,canvas,audio,iframe,embed,object", "vertical-align:middle;display:block"),
         ("img,video", "max-width:100%;height:auto"),
-        ("button,input,select,optgroup,textarea", "font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:transparent;border-radius:0"),
+        ("button,input,select,optgroup,textarea", "font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0"),
+        ("::file-selector-button", "font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0"),
+        (":where(select:is([multiple],[size])) optgroup", "font-weight:bolder"),
+        (":where(select:is([multiple],[size])) optgroup option", "padding-inline-start:20px"),
+        ("::file-selector-button", "margin-inline-end:4px"),
         ("::placeholder", "opacity:1;color:color-mix(in oklab,currentcolor 50%,transparent)"),
         ("textarea", "resize:vertical"),
         ("::-webkit-search-decoration", "-webkit-appearance:none"),
@@ -261,9 +285,11 @@ public static class CssEmitter
         ("::-webkit-datetime-edit-fields-wrapper", "padding:0"),
         ("::-webkit-datetime-edit-year-field,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute-field,::-webkit-datetime-edit-second-field,::-webkit-datetime-edit-millisecond-field,::-webkit-datetime-edit-meridiem-field", "padding-block:0"),
         ("::-webkit-calendar-picker-indicator", "line-height:1"),
-        ("button,input:where([type='button'],[type='reset'],[type='submit'])", "appearance:button"),
+        (":-moz-ui-invalid", "box-shadow:none"),
+        ("button,input:where([type=button],[type=reset],[type=submit])", "appearance:button"),
+        ("::file-selector-button", "appearance:button"),
         ("::-webkit-inner-spin-button,::-webkit-outer-spin-button", "height:auto"),
-        ("[hidden]:where(:not([hidden='until-found']))", "display:none !important"),
+        ("[hidden]:where(:not([hidden=until-found]))", "display:none !important"),
     ];
 
     private static void AppendPreflightMinified(StringBuilder builder)
@@ -292,32 +318,42 @@ public static class CssEmitter
 
     private static void WriteReadableRules(StringBuilder builder, List<CssRule> rules)
     {
-        var index = 0;
-        while (index < rules.Count)
+        // Rules sit inside "@layer utilities {", so the first level is indented two spaces.
+        const int baseIndent = 2;
+        var open = new List<string>();
+        foreach (var rule in rules)
         {
-            var groupKey = rules[index].GroupKey;
-            var end = index;
-            while (end < rules.Count && string.Equals(rules[end].GroupKey, groupKey, StringComparison.Ordinal)) end++;
-
-            var wrappers = rules[index].Wrappers;
-            var indent = 2;
-            foreach (var w in wrappers)
+            var common = CommonPrefix(open, rule.Wrappers);
+            while (open.Count > common)
             {
-                builder.Append(' ', indent).Append(w).Append(" {\n");
-                indent += 2;
+                open.RemoveAt(open.Count - 1);
+                builder.Append(' ', open.Count * 2 + baseIndent).Append("}\n");
             }
 
-            for (var i = index; i < end; i++) 
-                AppendReadableRule(builder, rules[i], new string(' ', indent), new string(' ', indent + 2));
-
-            for (var w = wrappers.Count - 1; w >= 0; w--)
+            for (var i = common; i < rule.Wrappers.Count; i++)
             {
-                indent -= 2;
-                builder.Append(' ', indent).Append("}\n");
+                builder.Append(' ', i * 2 + baseIndent).Append(rule.Wrappers[i]).Append(" {\n");
+                open.Add(rule.Wrappers[i]);
             }
 
-            index = end;
+            var indent = new string(' ', open.Count * 2 + baseIndent);
+            AppendReadableRule(builder, rule, indent, $"{indent}  ");
         }
+
+        while (open.Count > 0)
+        {
+            open.RemoveAt(open.Count - 1);
+            builder.Append(' ', open.Count * 2 + baseIndent).Append("}\n");
+        }
+    }
+
+    private static int CommonPrefix(List<string> open, IReadOnlyList<string> wrappers)
+    {
+        var length = Math.Min(open.Count, wrappers.Count);
+        var index = 0;
+        while (index < length && string.Equals(open[index], wrappers[index], StringComparison.Ordinal)) index++;
+
+        return index;
     }
 
     private static void AppendReadableRule(StringBuilder builder, CssRule rule, string selectorIndent, string declarationIndent)
@@ -332,49 +368,17 @@ public static class CssEmitter
     /// <summary>Splits declaration text into one declaration per entry, honouring nested values.</summary>
     private static IEnumerable<string> SplitDeclarations(string declarations)
     {
-        var start = 0;
-        var depth = 0;
-        var quote = '\0';
-        for (var i = 0; i < declarations.Length; i++)
+        var parts = CssSyntax.SplitTopLevel(declarations, ';');
+        if (parts is null)
         {
-            var c = declarations[i];
-            if (quote != '\0')
-            {
-                if (c == '\\')
-                {
-                    i++;
-                    continue;
-                }
+            if (declarations.Length > 0) yield return declarations;
 
-                if (c == quote) quote = '\0';
-
-                continue;
-            }
-
-            switch (c)
-            {
-                case '"':
-                case '\'':
-                    quote = c;
-                    break;
-                case '(':
-                    depth++;
-                    break;
-                case ')':
-                    if (depth > 0) depth--;
-
-                    break;
-                case ';' when depth == 0:
-                    if (i > start)
-                        yield return declarations.Substring(start, i - start);
-
-                    start = i + 1;
-                    break;
-            }
+            yield break;
         }
 
-        if (declarations.Length > start)
-            yield return declarations.Substring(start);
+        foreach (var part in parts)
+            if (part.Length > 0)
+                yield return part;
     }
 
     private static string FormatDeclaration(string declaration)
@@ -382,34 +386,39 @@ public static class CssEmitter
         var colon = declaration.IndexOf(':');
         var text = colon < 0
             ? declaration
-            : declaration.Substring(0, colon) + ": " + declaration.Substring(colon + 1);
+            : $"{declaration.Substring(0, colon)}: {declaration.Substring(colon + 1)}";
 
         if (text.EndsWith("!important", StringComparison.Ordinal)) 
-            text = text.Substring(0, text.Length - "!important".Length) + " !important";
+            text = $"{text.Substring(0, text.Length - "!important".Length)} !important";
 
         return text;
     }
 
-    private static void WriteRules(StringBuilder builder, List<CssRule> rules)
+    private static void WriteRules(StringBuilder builder, List<CssRule> rules, bool minify)
     {
-        var index = 0;
-        var first = true;
-        while (index < rules.Count)
+        var open = new List<string>();
+        foreach (var rule in rules)
         {
-            var groupKey = rules[index].GroupKey;
-            var end = index;
-            while (end < rules.Count && string.Equals(rules[end].GroupKey, groupKey, StringComparison.Ordinal)) end++;
+            var common = CommonPrefix(open, rule.Wrappers);
+            while (open.Count > common)
+            {
+                open.RemoveAt(open.Count - 1);
+                builder.Append('}');
+            }
 
-            if (!first) builder.Append('\n');
+            for (var i = common; i < rule.Wrappers.Count; i++)
+            {
+                builder.Append(rule.Wrappers[i]).Append('{');
+                open.Add(rule.Wrappers[i]);
+            }
 
-            var wrappers = rules[index].Wrappers;
-            foreach (var w in wrappers) builder.Append(w).Append('{');
+            AppendRule(builder, rule);
+        }
 
-            for (var i = index; i < end; i++) AppendRule(builder, rules[i]);
-            for (var w = wrappers.Count - 1; w >= 0; w--) builder.Append('}');
-
-            first = false;
-            index = end;
+        while (open.Count > 0)
+        {
+            open.RemoveAt(open.Count - 1);
+            builder.Append('}');
         }
     }
 
@@ -418,6 +427,7 @@ public static class CssEmitter
     private static List<CssRule> BuildRules(IEnumerable<ParsedClass> classes, Theme theme)
     {
         var variants = VariantRegistry.Create(theme);
+        var variantOrder = BuildVariantOrder(classes, variants);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var rules = new List<CssRule>();
 
@@ -436,15 +446,16 @@ public static class CssEmitter
                 continue;
 
             var selector = "." + CssEscaper.Escape(parsed.Raw);
-            var wrappers = new List<string>(2);
-            var weight = 0;
+            var wrappers = new List<(string Text, int Weight, int Index)>(2);
+            var mask = BigInteger.Zero;
 
             foreach (var variantName in parsed.Variants)
             {
                 if (!variants.TryGet(variantName, out var variant))
                     continue;
 
-                if (variant.Weight > weight) weight = variant.Weight;
+                if (variantOrder.TryGetValue(variantName, out var order))
+                    mask |= BigInteger.One << order;
 
                 switch (variant.Kind)
                 {
@@ -455,18 +466,23 @@ public static class CssEmitter
                         selector += variant.Pseudo;
                         break;
                     case VariantKind.Media:
-                        wrappers.Add("@media " + variant.Media);
+                        wrappers.Add(("@media " + variant.Media, variant.Weight, order));
                         break;
                     case VariantKind.Supports:
-                        wrappers.Add("@supports " + variant.Media);
+                        wrappers.Add(("@supports " + variant.Media, variant.Weight, order));
                         break;
                     case VariantKind.AtRule:
-                        wrappers.Add(variant.Media!);
+                        wrappers.Add((variant.Media!, variant.Weight, order));
                         break;
                     case VariantKind.Selector:
                         selector = variant.SelectorPrefix!.Replace("&", selector);
                         break;
                 }
+
+                // Variants such as hover carry a media guard in addition to their selector.
+                if (variant.Media is not null &&
+                    variant.Kind is VariantKind.Prefix or VariantKind.Pseudo or VariantKind.Selector)
+                    wrappers.Add(("@media " + variant.Media, variant.Weight, order));
             }
 
             if (parsed.Entry.ChildSelector != null) selector += parsed.Entry.ChildSelector;
@@ -474,24 +490,64 @@ public static class CssEmitter
             if (NeedsGeneratedContent(parsed.Variants) &&
                 declarations.IndexOf("content:", StringComparison.Ordinal) < 0) declarations += ";content:var(--khamsin-content,\"\")";
 
-            var wrapperKey = wrappers.Count == 0 ? string.Empty : string.Join("|", wrappers);
-            var variantKey = parsed.Variants.Count == 0 ? string.Empty : string.Join("|", parsed.Variants);
-            var groupKey = wrapperKey.Length == 0 ? variantKey : wrapperKey + "#" + variantKey;
+            // Higher-order variants wrap lower-order ones, so md:hover nests hover inside md.
+            wrappers.Sort(static (left, right) =>
+            {
+                var byWeight = right.Weight.CompareTo(left.Weight);
+                return byWeight != 0 ? byWeight : left.Index.CompareTo(right.Index);
+            });
 
+            var wrapperText = new string[wrappers.Count];
+            for (var i = 0; i < wrappers.Count; i++) wrapperText[i] = wrappers[i].Text;
+
+            var wrapperKey = string.Join("|", wrapperText);
             rules.Add(new CssRule(
                 parsed.Raw,
                 selector,
                 UtilityCss.ApplyImportant(declarations, parsed.Important),
-                wrappers,
-                groupKey,
+                wrapperText,
                 wrapperKey,
-                weight,
-                parsed.Entry.Order,
+                mask,
+                PropertyOrder.Of(declarations, parsed.Entry.Order),
                 ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
         }
 
         return rules;
     }
+
+    /// <summary>
+    /// Tailwind orders variants with a bitmask: every distinct variant receives one bit, and a
+    /// class ORs the bits of its full variant sequence. Arbitrary selectors sort last; everything
+    /// else sorts by the variant's Tailwind order weight.
+    /// </summary>
+    private static Dictionary<string, int> BuildVariantOrder(IEnumerable<ParsedClass> classes, VariantRegistry variants)
+    {
+        var entries = new Dictionary<string, VariantDefinition>(StringComparer.Ordinal);
+        foreach (var parsed in classes)
+        foreach (var name in parsed.Variants)
+            if (!entries.ContainsKey(name) && variants.TryGet(name, out var definition))
+                entries.Add(name, definition);
+
+        var ordered = entries.ToList();
+        ordered.Sort(static (left, right) =>
+        {
+            var leftArbitrary = IsArbitrarySelector(left.Key, left.Value);
+            var rightArbitrary = IsArbitrarySelector(right.Key, right.Value);
+            if (leftArbitrary != rightArbitrary)
+                return leftArbitrary ? 1 : -1;
+
+            var byWeight = left.Value.Weight.CompareTo(right.Value.Weight);
+            return byWeight != 0 ? byWeight : string.CompareOrdinal(left.Key, right.Key);
+        });
+
+        var map = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var i = 0; i < ordered.Count; i++) map.Add(ordered[i].Key, i);
+        return map;
+    }
+
+    private static bool IsArbitrarySelector(string name, VariantDefinition definition)
+        => definition.Kind == VariantKind.Selector ||
+           (name.Length > 0 && name[0] == '[' && definition.Kind == VariantKind.AtRule);
 
     /// <summary>
     /// Within one utility family every value shares the entry's Order, so the value's scale
@@ -504,25 +560,15 @@ public static class CssEmitter
     {
         int rank;
         if (arbitrary || cssVariable)
-        {
             rank = 800_000_000;
-        }
         else if (entry.Values is not null && TryIndexOf(entry.Values.Keys, value, out var index))
-        {
             rank = index;
-        }
         else if (entry.Keywords is not null && TryIndexOf(entry.Keywords.Keys, value, out index))
-        {
             rank = 2_000_000 + index;
-        }
         else if (TryParseLeadingNumber(value, out var number))
-        {
             rank = 1_000_000 + (int)Math.Min(number, 100_000);
-        }
         else
-        {
             rank = 1_500_000;
-        }
 
         return rank * 2 + (negative ? 1 : 0);
     }
@@ -555,9 +601,9 @@ public static class CssEmitter
 
     private static int CompareRules(CssRule left, CssRule right)
     {
-        var byWeight = left.Weight.CompareTo(right.Weight);
-        if (byWeight != 0)
-            return byWeight;
+        var byMask = left.Mask.CompareTo(right.Mask);
+        if (byMask != 0)
+            return byMask;
 
         var byWrapper = string.CompareOrdinal(left.SortKey, right.SortKey);
         if (byWrapper != 0)
@@ -571,14 +617,54 @@ public static class CssEmitter
         return byRank != 0 ? byRank : string.CompareOrdinal(left.Raw, right.Raw);
     }
 
+    /// <summary>
+    /// Merges adjacent rules with identical wrappers and declarations into one selector list,
+    /// matching Tailwind's sibling-rule folding (first/last/odd/even and equal arbitrary variants).
+    /// </summary>
+    private static List<CssRule> MergeAdjacent(List<CssRule> rules)
+    {
+        if (rules.Count < 2)
+            return rules;
+
+        var merged = new List<CssRule>(rules.Count);
+        foreach (var rule in rules)
+        {
+            if (merged.Count > 0)
+            {
+                var previous = merged[merged.Count - 1];
+                if (string.Equals(previous.Declarations, rule.Declarations, StringComparison.Ordinal) &&
+                    WrappersEqual(previous.Wrappers, rule.Wrappers))
+                {
+                    merged[merged.Count - 1] = previous with { Selector = $"{previous.Selector},{rule.Selector}" };
+                    continue;
+                }
+            }
+
+            merged.Add(rule);
+        }
+
+        return merged;
+    }
+
+    private static bool WrappersEqual(IReadOnlyList<string> left, IReadOnlyList<string> right)
+    {
+        if (left.Count != right.Count)
+            return false;
+
+        for (var i = 0; i < left.Count; i++)
+            if (!string.Equals(left[i], right[i], StringComparison.Ordinal))
+                return false;
+
+        return true;
+    }
+
     private sealed record CssRule(
         string Raw,
         string Selector,
         string Declarations,
         IReadOnlyList<string> Wrappers,
-        string GroupKey,
         string SortKey,
-        int Weight,
+        BigInteger Mask,
         int Order,
         int Rank);
 }

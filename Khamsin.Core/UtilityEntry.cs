@@ -29,7 +29,11 @@ public sealed class UtilityEntry
         bool acceptsFraction = false,
         string? childSelector = null,
         string? arbitraryTemplate = null,
-        bool acceptsLabel = false)
+        bool acceptsLabel = false,
+        string[]? arbitraryTypes = null,
+        string[]? arbitraryInferenceTypes = null,
+        bool arbitraryFallback = false,
+        bool arbitraryNumberToLength = false)
     {
         Prefix = prefix ?? throw new ArgumentNullException(nameof(prefix));
         Kind = kind;
@@ -45,6 +49,10 @@ public sealed class UtilityEntry
         ChildSelector = childSelector;
         ArbitraryTemplate = arbitraryTemplate;
         AcceptsLabel = acceptsLabel;
+        ArbitraryTypes = arbitraryTypes;
+        ArbitraryInferenceTypes = arbitraryInferenceTypes ?? arbitraryTypes;
+        ArbitraryFallback = arbitraryFallback;
+        ArbitraryNumberToLength = arbitraryNumberToLength;
     }
 
     public string Prefix { get; }
@@ -82,6 +90,37 @@ public sealed class UtilityEntry
     /// <summary>Optional child selector used by space utilities, e.g. <c>&gt;*+*</c>.</summary>
     public string? ChildSelector { get; }
 
+    /// <summary>
+    /// Tailwind type hints this entry claims. When a candidate carries a hint from this list it is
+    /// selected over every other shape in the same family (for example <c>text-[length:2rem]</c>).
+    /// </summary>
+    public IReadOnlyList<string>? ArbitraryTypes { get; }
+
+    /// <summary>
+    /// Data types used to infer an unhinted arbitrary value. Usually the same as
+    /// <see cref="ArbitraryTypes"/>, but background length values infer as positions while the
+    /// explicit <c>length:</c> hint selects a background size.
+    /// </summary>
+    public IReadOnlyList<string>? ArbitraryInferenceTypes { get; }
+
+    /// <summary>Catch-all shape for unknown hints and values no inference predicate claims.</summary>
+    public bool ArbitraryFallback { get; }
+
+    /// <summary>Bare numbers are lengths and receive a <c>px</c> unit (stroke/outline widths).</summary>
+    public bool ArbitraryNumberToLength { get; }
+
+    internal bool HasArbitraryType(string type)
+    {
+        if (ArbitraryTypes is null)
+            return false;
+
+        foreach (var candidate in ArbitraryTypes)
+            if (string.Equals(candidate, type, StringComparison.Ordinal))
+                return true;
+
+        return false;
+    }
+
     internal bool TryBind(string remainder, bool negative, Theme theme, out BoundValue bound)
     {
         bound = default;
@@ -99,12 +138,28 @@ public sealed class UtilityEntry
             return true;
         }
 
-        if (TryReadArbitrary(remainder, out var arbitrary, out var isCssVariable))
+        if (TryReadArbitrary(remainder, out var arbitrary, out _))
         {
             if (!AcceptsArbitrary)
                 return false;
 
-            bound = new BoundValue(remainder, null, arbitrary, isCssVariable);
+            if (arbitrary)
+            {
+                if (!ArbitraryValue.TryParseToken(remainder, out var token))
+                    return false;
+
+                var priority = ArbitrationPriority(token, out var numberToLength);
+                if (priority <= 0)
+                    return false;
+
+                bound = new BoundValue(remainder, null, true, false, priority, numberToLength);
+                return true;
+            }
+
+            if (ArbitraryTypes is not null && !ArbitraryFallback)
+                return false;
+
+            bound = new BoundValue(remainder, null, false, true, 100, false);
             return true;
         }
 
@@ -173,11 +228,72 @@ public sealed class UtilityEntry
 
         var isArbitrary = token[0] == '[' && token[token.Length - 1] == ']';
         var isCssVariable = token[0] == '(' && token[token.Length - 1] == ')';
-        if (!isArbitrary && !isCssVariable && !theme.IsKnownColor(token))
+        if (isArbitrary)
+        {
+            if (!ArbitraryValue.TryParseToken(token, out var arbitraryToken))
+                return false;
+
+            var priority = ArbitrationPriority(arbitraryToken, out _);
+            if (priority <= 0)
+                return false;
+
+            bound = new BoundValue(token, modifier, true, false, priority, false);
+            return true;
+        }
+
+        if (isCssVariable)
+        {
+            if (ArbitraryTypes is not null && !ArbitraryFallback)
+                return false;
+
+            bound = new BoundValue(token, modifier, false, true, 100, false);
+            return true;
+        }
+
+        if (!theme.IsKnownColor(token))
             return false;
 
-        bound = new BoundValue(token, modifier, isArbitrary, isCssVariable);
+        bound = new BoundValue(token, modifier, false, false, 10_000, false);
         return true;
+    }
+
+    /// <summary>
+    /// Scores an arbitrary token for this entry. Higher wins inside one prefix: explicit hint
+    /// match, then a value inferred by one of the entry's types, then the family default. Entries
+    /// without a type list accept anything so custom and single-shape utilities keep working.
+    /// </summary>
+    private int ArbitrationPriority(ArbitraryToken token, out bool numberToLength)
+    {
+        numberToLength = false;
+        if (ArbitraryTypes is null)
+            return 200;
+
+        if (token.Hint is not null)
+        {
+            if (!HasArbitraryType(token.Hint))
+                return ArbitraryFallback ? 100 : 0;
+
+            numberToLength = ArbitraryNumberToLength &&
+                             string.Equals(token.Hint, "number", StringComparison.Ordinal) &&
+                             ArbitraryValue.IsNumber(token.Decoded);
+            return 500;
+        }
+
+        if (ArbitraryInferenceTypes is not null)
+        {
+            foreach (var type in ArbitraryInferenceTypes)
+            {
+                if (!ArbitraryValue.Matches(type, token.Decoded))
+                    continue;
+
+                numberToLength = ArbitraryNumberToLength &&
+                                 string.Equals(type, "number", StringComparison.Ordinal) &&
+                                 ArbitraryValue.IsNumber(token.Decoded);
+                return 300;
+            }
+        }
+
+        return ArbitraryFallback ? 100 : 0;
     }
 
     private static bool IsValidOpacity(string modifier)
@@ -196,11 +312,11 @@ public sealed class UtilityEntry
 
     internal static bool IsValidUtilityLabel(string label)
     {
-        if (label.Length == 0 || label.Length > 64)
+        if (label.Length is 0 or > 64)
             return false;
 
         foreach (var c in label)
-            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+            if (c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_'))
                 return false;
 
         return true;
@@ -209,14 +325,14 @@ public sealed class UtilityEntry
     /// <summary>A bare canonical non-negative integer such as <c>0</c>, <c>13</c> or <c>99</c>; no sign, leading zeros or separators.</summary>
     private static bool IsCanonicalNumber(string value)
     {
-        if (value.Length == 0 || value.Length > 9)
+        if (value.Length is 0 or > 9)
             return false;
 
         if (value[0] == '0' && value.Length > 1)
             return false;
 
         foreach (var c in value)
-            if (c < '0' || c > '9')
+            if (c is < '0' or > '9')
                 return false;
 
         return true;
@@ -243,24 +359,14 @@ public sealed class UtilityEntry
         return false;
     }
 
-    /// <summary>Finds the last slash that is not inside brackets or parentheses.</summary>
-    private static int IndexOfTopLevelSlash(string text)
-    {
-        var depth = 0;
-        var result = -1;
-        for (var i = 0; i < text.Length; i++)
-        {
-            var c = text[i];
-            if (c is '[' or '(')
-                depth++;
-            else if (c is ']' or ')')
-                depth--;
-            else if (c == '/' && depth == 0) 
-                result = i;
-        }
-
-        return result;
-    }
+    /// <summary>Finds the last slash that is not inside a delimiter pair.</summary>
+    private static int IndexOfTopLevelSlash(string text) => CssSyntax.LastIndexOfTopLevel(text, '/');
 }
 
-internal readonly record struct BoundValue(string Value, string? Modifier, bool Arbitrary, bool CssVariable);
+internal readonly record struct BoundValue(
+    string Value,
+    string? Modifier,
+    bool Arbitrary,
+    bool CssVariable,
+    int Priority = 0,
+    bool NumberToLength = false);

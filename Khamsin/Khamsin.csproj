@@ -9,7 +9,7 @@
     <!-- The task assemblies intentionally live under tasks/, not lib/. -->
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
     <PackageId>Khamsin</PackageId>
-    <Version>0.3.5</Version>
+    <Version>0.4.0</Version>
     <Authors>lllggghhhaaa</Authors>
     <Copyright>Copyright (c) 2026 Khamsin contributors</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -18,7 +18,7 @@
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>Bundles custom CSS into khamsin.css: khamsin.json's css files and referenced libraries' stylesheets are emitted in the base layer between theme and utilities, so consumers link one stylesheet, including correct merging of referenced library configs. Emits a Tailwind-compatible preflight in the base layer, extracts class attributes from render fragments declared in @code blocks, accepts fully qualified Khamsin.Cn/Khamsin.Kx calls, adds visible/invisible utilities and animate-in fade defaults, and fixes negative fraction utilities (the minus sign was dropped from -translate-x-1/2 style values) plus the attribute emitter, the metadata reader and the internal @property registrations that had gone missing.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.4.0 restores extraction of Cn/Kx literals and [KhamsinClasses] members from Razor @code/@functions blocks by parsing the block text directly; code-behind extraction remains semantic. 0.4.0: Tailwind CSS v4 compatibility: v4 layer prelude and cascade order, property-based utility ordering, hover media wrappers, structural arbitrary variants, max-*/min-* breakpoint semantics, and a corrected Preflight in the base layer. Adds semantic [KhamsinClasses] extraction for closed class lists in C# and Razor code-behind, replacing the removed lexical C# scanners; dynamic values report KHM008. Custom CSS keeps its authored layers instead of being forced into base. Breaking: CSharpSourceScanner and Find*Literals APIs are removed.</PackageReleaseNotes>
     <PackageTags>blazor;css;utility-css;dotnet;msbuild;source-generator</PackageTags>
   </PropertyGroup>
 

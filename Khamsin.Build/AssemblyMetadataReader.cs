@@ -47,7 +47,7 @@ internal static class AssemblyMetadataReader
                     
                     uses.AddRange(manifest.Uses.Where(use => !uses.Contains(use)));
 
-                    result.Manifests[typeName] = new ManifestInfo(existing.Classes + " " + manifest.Classes, uses);
+                    result.Manifests[typeName] = new ManifestInfo($"{existing.Classes} {manifest.Classes}", uses);
                 }
                 else
                 {
@@ -396,10 +396,10 @@ internal static class TypeNames
         var name = reader.GetString(type.Name);
         var declaring = type.GetDeclaringType();
         if (!declaring.IsNil)
-            return FromDefinition(reader, declaring) + "+" + name;
+            return $"{FromDefinition(reader, declaring)}+{name}";
 
         var ns = reader.GetString(type.Namespace);
-        return ns.Length == 0 ? name : ns + "." + name;
+        return ns.Length == 0 ? name : $"{ns}.{name}";
     }
 
     internal static string FromReference(MetadataReader reader, TypeReferenceHandle handle)
@@ -408,10 +408,10 @@ internal static class TypeNames
         var name = reader.GetString(type.Name);
         var scope = type.ResolutionScope;
         if (scope.Kind is HandleKind.TypeReference)
-            return FromReference(reader, (TypeReferenceHandle)scope) + "+" + name;
+            return $"{FromReference(reader, (TypeReferenceHandle)scope)}+{name}";
 
         var ns = reader.GetString(type.Namespace);
-        return ns.Length == 0 ? name : ns + "." + name;
+        return ns.Length == 0 ? name : $"{ns}.{name}";
     }
 
     internal static string FromEntity(MetadataReader reader, EntityHandle handle)
@@ -451,16 +451,15 @@ internal static class TypeNames
         };
     }
 
-    internal static string GetMethodName(MetadataReader reader, EntityHandle handle)
-    {
-        if (handle.Kind is HandleKind.MemberReference)
-            return reader.GetString(reader.GetMemberReference((MemberReferenceHandle)handle).Name);
-
-        if (handle.Kind is HandleKind.MethodDefinition)
-            return reader.GetString(reader.GetMethodDefinition((MethodDefinitionHandle)handle).Name);
-
-        return string.Empty;
-    }
+    internal static string GetMethodName(MetadataReader reader, EntityHandle handle) =>
+        handle.Kind switch
+        {
+            HandleKind.MemberReference => reader.GetString(
+                reader.GetMemberReference((MemberReferenceHandle)handle).Name),
+            HandleKind.MethodDefinition => reader.GetString(reader.GetMethodDefinition((MethodDefinitionHandle)handle)
+                .Name),
+            _ => string.Empty
+        };
 
     internal static string GetMethodParentTypeName(MetadataReader reader, EntityHandle handle) =>
         handle.Kind switch
@@ -554,14 +553,14 @@ internal sealed class ComponentTypeProvider : ISignatureTypeProvider<string, obj
     public string GetTypeFromSpecification(MetadataReader reader, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
         => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
 
-    public string GetSZArrayType(string elementType) => elementType + "[]";
+    public string GetSZArrayType(string elementType) => $"{elementType}[]";
 
     public string GetArrayType(string elementType, ArrayShape shape)
-        => elementType + "[" + new string(',', Math.Max(0, shape.Rank - 1)) + "]";
+        => $"{elementType}[{new string(',', Math.Max(0, shape.Rank - 1))}]";
 
-    public string GetByReferenceType(string elementType) => elementType + "&";
+    public string GetByReferenceType(string elementType) => $"{elementType}&";
 
-    public string GetPointerType(string elementType) => elementType + "*";
+    public string GetPointerType(string elementType) => $"{elementType}*";
 
     public string GetGenericInstantiation(string genericType, ImmutableArray<string> typeArguments)
     {

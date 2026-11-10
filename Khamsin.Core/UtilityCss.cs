@@ -31,11 +31,11 @@ internal static class UtilityCss
             // the calc form so the unit stays inside the negation.
             if (suffix.Length == 0 && IsDigits(value.Value))
             {
-                declarations = prefix + (value.Value == "0" ? "0" : "-" + value.Value) + trailing;
+                declarations = $"{prefix}{(value.Value == "0" ? "0" : $"-{value.Value}")}{trailing}";
                 return true;
             }
 
-            declarations = prefix + "calc(" + value.Value + suffix + " * -1)" + trailing;
+            declarations = $"{prefix}calc({value.Value}{suffix} * -1){trailing}";
             return true;
         }
 
@@ -65,10 +65,10 @@ internal static class UtilityCss
             {
                 if (value.Arbitrary)
                 {
-                    if (!TryUnwrapArbitrary(value.Value, out var raw))
+                    if (!TryDecodeArbitraryValue(value.Value, out var raw))
                         return false;
 
-                    var arbitraryValue = negative ? "calc(" + raw + " * -1)" : raw;
+                    var arbitraryValue = negative ? $"calc({raw} * -1)" : raw;
                     declarations = baseTemplate.Replace("{v}", arbitraryValue);
                     return true;
                 }
@@ -78,8 +78,8 @@ internal static class UtilityCss
                     if (!TryUnwrapCssVariable(value.Value, out var name))
                         return false;
 
-                    var reference = "var(" + name + ")";
-                    declarations = baseTemplate.Replace("{v}", negative ? "calc(" + reference + " * -1)" : reference);
+                    var reference = $"var({name})";
+                    declarations = baseTemplate.Replace("{v}", negative ? $"calc({reference} * -1)" : reference);
                     return true;
                 }
 
@@ -104,14 +104,6 @@ internal static class UtilityCss
 
             case UtilityKind.Color:
             {
-                if (value.Arbitrary &&
-                    string.Equals(entry.Group, "bg-color", StringComparison.Ordinal) &&
-                    TryBuildBackgroundUtility(value.Value, value.Modifier, theme, out var backgroundDeclarations))
-                {
-                    declarations = backgroundDeclarations;
-                    return true;
-                }
-
                 if (!TryBuildColor(value, theme, out var color))
                     return false;
 
@@ -129,12 +121,18 @@ internal static class UtilityCss
                     if (!TryUnwrapCssVariable(value.Value, out var name))
                         return false;
 
-                    raw = "var(" + name + ")";
+                    raw = $"var({name})";
                 }
                 else if (value.Arbitrary)
                 {
-                    if (!TryUnwrapArbitrary(value.Value, out raw))
+                    if (!TryDecodeArbitraryValue(value.Value, out raw))
                         return false;
+
+                    if (value.NumberToLength && ArbitraryValue.IsNumber(raw))
+                        raw += "px";
+
+                    if (string.Equals(entry.Group, "bg-position", StringComparison.Ordinal))
+                        raw = NormalizeBackgroundPosition(raw);
                 }
                 else if (entry.AcceptsNumber && entry.Template != null && IsDigits(value.Value))
                 {
@@ -157,62 +155,75 @@ internal static class UtilityCss
     }
 
     /// <summary>
-    /// Builds non-color background declarations for arbitrary <c>bg-[…]</c> values: a leading
-    /// <c>url(</c> or gradient function becomes background-image, and the Tailwind type hints
-    /// <c>image:</c>, <c>length:</c>, <c>position:</c> select the property explicitly;
-    /// <c>color:</c> forces the color path. Everything else is a plain color.
+    /// Builds non-color background declarations for arbitrary <c>bg-[…]</c> values.
     /// </summary>
-    private static bool TryBuildBackgroundUtility(string token, string? modifier, Theme theme, out string declarations)
+    private static string NormalizeBackgroundPosition(string raw)
     {
-        declarations = string.Empty;
-        if (!TryUnwrapArbitrary(token, out var raw))
-            return false;
+        var parts = SplitWhitespace(raw);
+        if (parts.Count is < 1 or > 2)
+            return raw;
 
-        if (raw.StartsWith("url(", StringComparison.Ordinal) || StartsWithGradient(raw))
+        if (parts.Count == 1)
+            return parts[0] switch
+            {
+                "center" => "50%",
+                "left" => "0",
+                "right" => "100%",
+                _ => parts[0],
+            };
+
+        var first = parts[0];
+        var second = parts[1];
+        var firstVertical = first is "top" or "bottom";
+        var secondHorizontal = second is "left" or "right";
+        if (firstVertical && secondHorizontal)
+            (first, second) = (second, first);
+
+        var x = first switch
         {
-            declarations = "background-image:" + raw;
-            return true;
-        }
-
-        if (raw.StartsWith("image:", StringComparison.Ordinal))
+            "left" => "0",
+            "right" => "100%",
+            "center" => "50%",
+            _ => first,
+        };
+        var y = second switch
         {
-            declarations = "background-image:" + raw.Substring("image:".Length).Trim();
-            return true;
-        }
+            "top" => "0",
+            "bottom" => "100%",
+            "center" => "50%",
+            _ => second,
+        };
 
-        if (raw.StartsWith("length:", StringComparison.Ordinal))
-        {
-            declarations = "background-size:" + raw.Substring("length:".Length).Trim();
-            return true;
-        }
-
-        if (raw.StartsWith("position:", StringComparison.Ordinal))
-        {
-            declarations = "background-position:" + raw.Substring("position:".Length).Trim();
-            return true;
-        }
-
-        if (raw.StartsWith("color:", StringComparison.Ordinal))
-        {
-            var forced = new BoundValue("[" + raw.Substring("color:".Length).Trim() + "]", modifier, true, false);
-            if (!TryBuildColor(forced, theme, out var color))
-                return false;
-
-            declarations = "background-color:" + color;
-            return true;
-        }
-
-        return false;
+        return x == "50%" && y == "50%" ? "50%" : $"{x} {y}";
     }
 
-    private static bool StartsWithGradient(string raw)
+    private static List<string> SplitWhitespace(string value)
     {
-        return raw.StartsWith("linear-gradient(", StringComparison.Ordinal) ||
-               raw.StartsWith("radial-gradient(", StringComparison.Ordinal) ||
-               raw.StartsWith("conic-gradient(", StringComparison.Ordinal) ||
-               raw.StartsWith("repeating-linear-gradient(", StringComparison.Ordinal) ||
-               raw.StartsWith("repeating-radial-gradient(", StringComparison.Ordinal) ||
-               raw.StartsWith("repeating-conic-gradient(", StringComparison.Ordinal);
+        var parts = new List<string>();
+        var index = 0;
+        while (index < value.Length)
+        {
+            while (index < value.Length && char.IsWhiteSpace(value[index])) index++;
+            var start = index;
+            var depth = 0;
+            while (index < value.Length)
+            {
+                var c = value[index];
+                if (c == '(')
+                    depth++;
+                else if (c == ')')
+                    depth--;
+                else if (char.IsWhiteSpace(c) && depth == 0)
+                    break;
+
+                index++;
+            }
+
+            if (index > start)
+                parts.Add(value.Substring(start, index - start));
+        }
+
+        return parts;
     }
 
     private static bool TryBuildColor(in BoundValue value, Theme theme, out string color)
@@ -224,18 +235,18 @@ internal static class UtilityCss
             if (!TryUnwrapCssVariable(value.Value, out var name))
                 return false;
 
-            color = "var(" + name + ")";
+            color = $"var({name})";
         }
         else if (value.Arbitrary)
         {
-            if (!TryUnwrapArbitrary(value.Value, out var raw))
+            if (!TryDecodeArbitraryValue(value.Value, out var raw))
                 return false;
 
             color = raw;
         }
         else if (theme.IsKnownColor(value.Value))
         {
-            color = "var(--color-" + value.Value + ")";
+            color = $"var(--color-{value.Value})";
         }
         else
         {
@@ -243,24 +254,33 @@ internal static class UtilityCss
         }
 
         if (value.Modifier is null)
-        {
             return true;
-        }
 
         string opacity;
         if (value.Modifier.Length > 2 && value.Modifier[0] == '[' && value.Modifier[value.Modifier.Length - 1] == ']')
         {
-            if (!TryUnwrapArbitrary(value.Modifier, out var raw))
+            if (!TryDecodeArbitraryValue(value.Modifier, out var raw))
                 return false;
 
             opacity = raw;
         }
         else
         {
-            opacity = value.Modifier + "%";
+            opacity = $"{value.Modifier}%";
         }
 
-        color = "color-mix(in oklab," + color + " " + opacity + ",transparent)";
+        color = $"color-mix(in oklab,{color} {opacity},transparent)";
+        return true;
+    }
+
+    /// <summary>Decodes a utility-valued bracket token, stripping its type hint first.</summary>
+    internal static bool TryDecodeArbitraryValue(string token, out string raw)
+    {
+        raw = string.Empty;
+        if (!ArbitraryValue.TryParseToken(token, out var parsed))
+            return false;
+
+        raw = parsed.Decoded;
         return true;
     }
 
@@ -274,31 +294,17 @@ internal static class UtilityCss
         if (inner.Length == 0)
             return false;
 
-        var builder = new StringBuilder(inner.Length);
-        for (var i = 0; i < inner.Length; i++)
-        {
-            var c = inner[i];
+        if (inner.IndexOf("/*", StringComparison.Ordinal) >= 0)
+            return false;
+
+        foreach (var c in inner)
             if (c is ';' or '{' or '}' or '\r' or '\n')
                 return false;
 
-            // An escaped underscore keeps itself; a bare one stands in for a space.
-            if (c == '\\' && i + 1 < inner.Length && inner[i + 1] == '_')
-            {
-                builder.Append('_');
-                i++;
-                continue;
-            }
-
-            builder.Append(c == '_' ? ' ' : c);
-        }
-
-        if (builder.ToString().Contains("/*"))
+        if (!CssSyntax.IsBalanced(inner))
             return false;
 
-        if (!HasBalancedDelimiters(builder.ToString()))
-            return false;
-
-        raw = builder.ToString();
+        raw = ArbitraryValue.Decode(inner);
         return true;
     }
 
@@ -315,7 +321,7 @@ internal static class UtilityCss
         for (var i = 2; i < inner.Length; i++)
         {
             var c = inner[i];
-            var valid = c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-' or '_';
+            var valid = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_';
             if (!valid)
                 return false;
         }
@@ -324,33 +330,13 @@ internal static class UtilityCss
         return true;
     }
 
-    private static bool HasBalancedDelimiters(string text)
-    {
-        var depth = 0;
-        foreach (var c in text)
-        {
-            if (c is '(' or '[')
-            {
-                depth++;
-            }
-            else if (c is ')' or ']')
-            {
-                depth--;
-                if (depth < 0)
-                    return false;
-            }
-        }
-
-        return depth == 0;
-    }
-
     private static bool IsDigits(string value)
     {
         if (value.Length == 0)
             return false;
 
         foreach (var c in value)
-            if (c < '0' || c > '9')
+            if (c is < '0' or > '9')
                 return false;
 
         return true;

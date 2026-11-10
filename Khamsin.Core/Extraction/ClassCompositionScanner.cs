@@ -75,7 +75,7 @@ namespace Khamsin.Extraction
                         break;
 
                     CollectExpressionLiterals(
-                        value.Substring(after + 1, close - after - 1), valueOffset + after + 1, literals, group);
+                        value.Substring(after + 1, close - after - 1), valueOffset + after + 1, literals, group, references);
                     index = close + 1;
                     continue;
                 }
@@ -101,7 +101,8 @@ namespace Khamsin.Extraction
 
         /// <summary>Collects every string literal and interpolated fragment of a C# expression.</summary>
         public static void CollectExpressionLiterals(
-            string expression, int baseOffset, List<RazorClassLiteral> literals, int group)
+            string expression, int baseOffset, List<RazorClassLiteral> literals, int group,
+            List<RazorClassReference>? references = null)
         {
             var index = 0;
             while (index < expression.Length)
@@ -136,7 +137,7 @@ namespace Khamsin.Extraction
 
                 if (c == '"')
                 {
-                    CollectStringFragments(expression, ref index, baseOffset, literals, group);
+                    CollectStringFragments(expression, ref index, baseOffset, literals, group, references);
                     continue;
                 }
 
@@ -155,26 +156,38 @@ namespace Khamsin.Extraction
                 return [];
 
             var unresolved = new List<RazorClassReference>();
-            var reported = new HashSet<string>(StringComparer.Ordinal);
+            var unresolvedNames = new HashSet<string>(StringComparer.Ordinal);
+            var chased = new HashSet<string>(StringComparer.Ordinal);
             var group = 2_500_000;
-            foreach (var reference in references)
+            var queue = new Queue<RazorClassReference>(references);
+
+            // References discovered while chasing one member (an interpolation hole naming another
+            // property, for example) join the queue, so chains resolve in the same pass.
+            while (queue.Count > 0)
             {
+                var reference = queue.Dequeue();
+                if (!chased.Add(reference.Name))
+                    continue;
+
                 if (!TryFindMemberExpression(text, reference.Name, out var start, out var end))
                 {
-                    if (reported.Add(reference.Name))
+                    if (unresolvedNames.Add(reference.Name))
                         unresolved.Add(reference);
 
                     continue;
                 }
 
                 group++;
-                CollectExpressionLiterals(text.Substring(start, end - start), start, literals, group);
+                var discovered = new List<RazorClassReference>();
+                CollectExpressionLiterals(text.Substring(start, end - start), start, literals, group, discovered);
+                foreach (var found in discovered)
+                    queue.Enqueue(found);
             }
 
             return unresolved;
         }
 
-        /// <summary>Finds <c>name = …</c> or <c>name => …</c> and returns the initializer span.</summary>
+        /// <summary>Finds <c>name = …</c>, <c>name => …</c> or a method <c>name(…) => …</c> and returns the initializer span.</summary>
         public static bool TryFindMemberExpression(string text, string name, out int start, out int end)
         {
             start = 0;
@@ -196,6 +209,26 @@ namespace Khamsin.Extraction
                 var cursor = SkipWhitespace(text, index);
                 if (cursor >= text.Length)
                     continue;
+
+                // Method form: the class string comes from an expression-bodied method, so the
+                // parameter list sits between the name and the fat arrow. A markup call such as
+                // class="@CardClass(theme)" also lands here and falls through: the character after
+                // the argument list is never '>'.
+                if (text[cursor] == '(')
+                {
+                    var close = FindClosingParenthesis(text, cursor);
+                    if (close < 0)
+                        continue;
+
+                    cursor = SkipWhitespace(text, close + 1);
+                    if (cursor + 1 >= text.Length || text[cursor] != '=' || text[cursor + 1] != '>')
+                        continue;
+
+                    cursor = SkipWhitespace(text, cursor + 2);
+                    start = cursor;
+                    end = FindStatementEnd(text, cursor);
+                    return end > start;
+                }
 
                 if (text[cursor] != '=')
                     continue;
@@ -220,9 +253,14 @@ namespace Khamsin.Extraction
             return false;
         }
 
-        /// <summary>Collects the literal parts of one string, skipping interpolation holes.</summary>
+        /// <summary>
+        /// Collects the literal parts of one string. Interpolation holes contribute their own string
+        /// literals, and a bare-identifier hole additionally becomes a class reference so callers
+        /// can chase the member that formats it.
+        /// </summary>
         public static void CollectStringFragments(
-            string text, ref int index, int baseOffset, List<RazorClassLiteral> literals, int group)
+            string text, ref int index, int baseOffset, List<RazorClassLiteral> literals, int group,
+            List<RazorClassReference>? references = null)
         {
             var start = index;
             var quotes = 1;
@@ -268,8 +306,12 @@ namespace Khamsin.Extraction
 
                     var holeEnd = SkipInterpolationHole(text, cursor);
                     if (holeEnd > cursor + 1)
-                        CollectExpressionLiterals(
-                            text.Substring(cursor + 1, holeEnd - cursor - 1), baseOffset + cursor + 1, literals, group);
+                    {
+                        var hole = text.Substring(cursor + 1, holeEnd - cursor - 1);
+                        CollectExpressionLiterals(hole, baseOffset + cursor + 1, literals, group, references);
+                        if (references is not null)
+                            TryAddIdentifierReference(hole.Trim(), baseOffset + cursor + 1, references);
+                    }
 
                     cursor = holeEnd + 1;
                     fragmentStart = cursor;
@@ -303,6 +345,38 @@ namespace Khamsin.Extraction
                 if (index > start)
                     literals.Add(new RazorClassLiteral(value.Substring(start, index - start), offset + start, group));
             }
+        }
+
+        /// <summary>
+        /// Registers a bare identifier (such as <c>{TileRadius}</c> inside an interpolated class
+        /// string) as a reference, so the member formatting it can be resolved. Keywords, literals
+        /// and compound expressions are ignored.
+        /// </summary>
+        private static void TryAddIdentifierReference(string candidate, int offset, List<RazorClassReference> references)
+        {
+            if (candidate.Length == 0 || char.IsDigit(candidate[0]))
+                return;
+
+            foreach (var c in candidate)
+            {
+                if (char.IsLetterOrDigit(c) || c == '_')
+                    continue;
+
+                return;
+            }
+
+            switch (candidate)
+            {
+                case "true":
+                case "false":
+                case "null":
+                case "this":
+                case "base":
+                case "value":
+                    return;
+            }
+
+            references.Add(new RazorClassReference(candidate, offset));
         }
 
         private static int SkipInterpolationHole(string text, int openBrace)
@@ -408,7 +482,7 @@ namespace Khamsin.Extraction
             for (var i = start; i < text.Length; i++)
             {
                 var c = text[i];
-                if (c == '"' || c == '\'')
+                if (c is '"' or '\'')
                 {
                     i = SkipStringLiteral(text, i) - 1;
                     continue;

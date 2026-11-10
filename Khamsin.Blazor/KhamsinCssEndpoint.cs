@@ -38,7 +38,7 @@ public static class KhamsinCssEndpointExtensions
             throw new ArgumentException("A route pattern is required.", nameof(pattern));
 
         var payload = Encoding.UTF8.GetBytes(css);
-        var etag = "\"" + Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant() + "\"";
+        var etag = $"\"{Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant()}\"";
 
         endpoints.MapGet(pattern, async context =>
         {
@@ -49,9 +49,9 @@ public static class KhamsinCssEndpointExtensions
 
             var ifNoneMatch = context.Request.Headers.IfNoneMatch;
 
-            if (ifNoneMatch.Any(t
-                    => string.Equals(t, etag, StringComparison.Ordinal) ||
-                       string.Equals(t, "*", StringComparison.Ordinal)))
+            if (ifNoneMatch.Any(t =>
+                    string.Equals(t, etag, StringComparison.Ordinal) ||
+                    string.Equals(t, "*", StringComparison.Ordinal)))
             {
                 response.StatusCode = StatusCodes.Status304NotModified;
                 return;

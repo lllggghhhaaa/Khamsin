@@ -37,14 +37,14 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             .Select(static (manifest, _) => manifest!)
             .Collect();
 
-        var classLiteralManifests = context.SyntaxProvider
-            .CreateSyntaxProvider(
-                static (node, _) => KxSyntax.IsClassLiteralCandidate(node),
-                static (syntaxContext, cancellationToken) => KxSyntax.ExtractClassLiteral(syntaxContext, cancellationToken))
-            .Where(static manifest => manifest != null)
-            .Select(static (manifest, _) => manifest!)
+        var classAttributeManifests = context.SyntaxProvider
+            .ForAttributeWithMetadataName(
+                KhamsinClassesSyntax.AttributeName,
+                static (node, _) => KhamsinClassesSyntax.IsCandidate(node),
+                static (syntaxContext, cancellationToken) => KhamsinClassesSyntax.Extract(syntaxContext, cancellationToken))
+            .Where(static result => result.Manifests.Length > 0 || result.Diagnostics.Length > 0)
             .Collect()
-            .Select(static (manifests, _) => manifests);
+            .Select(static (results, _) => MergeClassResults(results));
 
         var settings = context.AnalyzerConfigOptionsProvider.Select(static (provider, _) =>
         {
@@ -64,7 +64,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
 
         var combined = razorTexts
             .Combine(kxManifests)
-            .Combine(classLiteralManifests)
+            .Combine(classAttributeManifests)
             .Combine(settings)
             .Combine(context.CompilationProvider)
             .Combine(configInput)
@@ -72,11 +72,8 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             {
                 var razor = input.Left.Left.Left.Left.Left;
                 var kx = input.Left.Left.Left.Left.Right;
-                var literals = input.Left.Left.Left.Right;
-                return new GeneratorInputs(razor, [
-                    .. kx,
-                    .. literals
-                ], input.Left.Left.Right, input.Left.Right, input.Right);
+                var classes = input.Left.Left.Left.Right;
+                return new GeneratorInputs(razor, kx, classes, input.Left.Left.Right, input.Left.Right, input.Right);
             });
 
         context.RegisterSourceOutput(combined, Execute);
@@ -181,21 +178,24 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             inputs.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") is not null)
             EmitThemeRegistration(context, merged);
 
-        var kxByType = MergeKxManifests(inputs.KxManifests, out var kxOrder);
+        var kxByType = MergeKxManifests(inputs.KxManifests.AddRange(inputs.Classes.Manifests), out var kxOrder);
 
-        var scans = new List<(RazorInput Input, RazorScanResult Scan)>(inputs.RazorFiles.Length);
+        foreach (var diagnostic in inputs.Classes.Diagnostics)
+            context.ReportDiagnostic(Diagnostic.Create(Diagnostics.DynamicClasses, diagnostic.Location, diagnostic.Text));
+
+        var scans = new List<(RazorInput Input, RazorScanResult Scan, IReadOnlyList<RazorClassLiteral> CodeLiterals)>(inputs.RazorFiles.Length);
         var allImports = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in inputs.RazorFiles)
         {
             var scan = RazorSourceScanner.Scan(file.Text);
-            scans.Add((file, scan));
+            scans.Add((file, scan, RazorCodeScanner.Scan(file.Text)));
             foreach (var import in scan.Imports) allImports.Add(import);
         }
 
         allImports.Add("Microsoft.AspNetCore.Components");
         var razorTypes = new HashSet<string>(StringComparer.Ordinal);
         var projectComponents = new Dictionary<string, ProjectComponent>(StringComparer.Ordinal);
-        foreach (var (file, scan) in scans)
+        foreach (var (file, scan, _) in scans)
         {
             var name = Path.GetFileNameWithoutExtension(file.Path);
             if (!SyntaxFacts.IsValidIdentifier(name))
@@ -208,7 +208,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
 
         var assemblyClasses = new List<string>();
 
-        foreach (var (file, scan) in scans)
+        foreach (var (file, scan, codeLiterals) in scans)
         {
             var className = Path.GetFileNameWithoutExtension(file.Path);
             if (!SyntaxFacts.IsValidIdentifier(className))
@@ -224,6 +224,8 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
 
             foreach (var literal in scan.AuthorLiterals)
                 if (engine.TryParse(literal.Value, out _, out _)) AddDistinct(classes, literal.Value);
+
+            foreach (var literal in codeLiterals) AddDistinct(classes, literal.Value);
 
             if (kxByType.TryGetValue(fullName, out var kx))
                 foreach (var value in kx.Classes)
@@ -280,7 +282,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
         foreach (var usage in scan.NonLiteralUsages)
         {
             var text = file.Text.Substring(usage.Offset, Math.Min(usage.Length, Math.Max(0, file.Text.Length - usage.Offset))).Trim();
-            if (text.Length > 60) text = text.Substring(0, 60) + "...";
+            if (text.Length > 60) text = $"{text.Substring(0, 60)}...";
 
             context.ReportDiagnostic(Diagnostic.Create(
                 Diagnostics.NonLiteralInput,
@@ -300,6 +302,24 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
                     Diagnostics.CreateLocation(file.Path, file.Text, literal.Offset, literal.Value.Length),
                     literal.Value));
             }
+        }
+
+        // Author class names are an open namespace and stay undiagnosed, except when a token is
+        // shaped like one of the registry's utilities: then it is almost certainly a typo and the
+        // class would silently produce no CSS.
+        var reportedShaped = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var literal in scan.AuthorLiterals)
+        {
+            if (engine.TryParse(literal.Value, out _, out _))
+                continue;
+
+            if (!engine.IsUtilityShaped(literal.Value) || !reportedShaped.Add(literal.Value))
+                continue;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                Diagnostics.UnknownUtilityShapedClass,
+                Diagnostics.CreateLocation(file.Path, file.Text, literal.Offset, literal.Value.Length),
+                literal.Value));
         }
 
         var closedGroups = scan.Literals.Where(static l => l.Group < KxGroupBase || l.Group >= 3_000_000);
@@ -350,7 +370,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             var type = ResolveTag(compilation, tag.Name, namespaceName, imports, projectComponents, out var projectComponent);
             if (projectComponent is not null)
             {
-                AddDistinct(uses, "global::" + OpenGenericName(projectComponent.FullName, projectComponent.Arity));
+                AddDistinct(uses, $"global::{OpenGenericName(projectComponent.FullName, projectComponent.Arity)}");
                 continue;
             }
 
@@ -399,7 +419,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
 
         foreach (var candidateNamespace in CandidateNamespaces(namespaceName, imports))
         {
-            var candidate = candidateNamespace.Length == 0 ? tag : candidateNamespace + "." + tag;
+            var candidate = candidateNamespace.Length == 0 ? tag : $"{candidateNamespace}.{tag}";
             var type = FindComponent(compilation, candidate);
             if (type is not null)
                 return type;
@@ -420,7 +440,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
 
         for (var arity = 1; arity <= 8; arity++)
         {
-            var candidate = compilation.GetTypeByMetadataName(metadataName + "`" + arity);
+            var candidate = compilation.GetTypeByMetadataName($"{metadataName}`{arity}");
             if (IsComponent(candidate))
                 return candidate;
         }
@@ -429,10 +449,10 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
     }
 
     private static string OpenGenericName(string fullName, int arity)
-        => arity == 0 ? fullName : fullName + "<" + new string(',', arity - 1) + ">";
+        => arity == 0 ? fullName : $"{fullName}<{new string(',', arity - 1)}>";
 
     private static string OpenGenericMetadataName(string fullName, int arity)
-        => arity == 0 ? fullName : fullName + "`" + arity;
+        => arity == 0 ? fullName : $"{fullName}`{arity}";
 
     private sealed record ProjectComponent
     {
@@ -484,7 +504,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             return parsed.Important ? "!" : string.Empty;
 
         var variants = parsed.Variants.OrderBy(static v => v, StringComparer.Ordinal);
-        return string.Join(":", variants) + (parsed.Important ? "!" : string.Empty);
+        return $"{string.Join(":", variants)}{(parsed.Important ? "!" : string.Empty)}";
     }
 
     private static bool Shadows(string incoming, string existing)
@@ -516,7 +536,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
                 continue;
 
             var fileName = Path.GetFileName(cssPath);
-            var suffix = "/" + NormalizeSeparators(cssPath).TrimStart('/', '~', '.');
+            var suffix = $"/{NormalizeSeparators(cssPath).TrimStart('/', '~', '.')}";
 
             AdditionalText? byName = null;
             AdditionalText? byPath = null;
@@ -526,7 +546,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
                     continue;
 
                 byName ??= file;
-                if (("/" + NormalizeSeparators(file.Path)).EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                if ($"/{NormalizeSeparators(file.Path)}".EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
                 {
                     byPath = file;
                     break;
@@ -719,6 +739,26 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
         context.AddSource(HintName(fullName), SourceText.From(source.ToString(), Encoding.UTF8));
     }
 
+    /// <summary>Flattens the per-attribute results and drops diagnostics repeated by field groups.</summary>
+    private static KhamsinClassesResult MergeClassResults(ImmutableArray<KhamsinClassesResult> results)
+    {
+        var manifests = ImmutableArray.CreateBuilder<KxManifest>();
+        var diagnostics = ImmutableArray.CreateBuilder<KhamsinClassesDiagnostic>();
+        var seenDiagnostics = new HashSet<KhamsinClassesDiagnostic>();
+
+        foreach (var result in results)
+        {
+            manifests.AddRange(result.Manifests);
+            foreach (var diagnostic in result.Diagnostics)
+                if (seenDiagnostics.Add(diagnostic))
+                    diagnostics.Add(diagnostic);
+        }
+
+        return manifests.Count == 0 && diagnostics.Count == 0
+            ? KhamsinClassesResult.Empty
+            : new KhamsinClassesResult(manifests.ToImmutable(), diagnostics.ToImmutable());
+    }
+
     private static Dictionary<string, KxManifest> MergeKxManifests(ImmutableArray<KxManifest> manifests, out List<string> order)
     {
         var merged = new Dictionary<string, KxManifest>(StringComparer.Ordinal);
@@ -807,7 +847,7 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
     }
 
     private static string Combine(string namespaceName, string className)
-        => namespaceName.Length == 0 ? className : namespaceName + "." + className;
+        => namespaceName.Length == 0 ? className : $"{namespaceName}.{className}";
 
     private static string HintName(string fullName)
     {

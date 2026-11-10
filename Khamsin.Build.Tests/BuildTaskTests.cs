@@ -199,4 +199,33 @@ public class BuildTaskTests
         Assert.Contains("\n  .p-4 {", fixture.Css, StringComparison.Ordinal);
         Assert.NotEqual(minified, fixture.Css);
     }
+
+    [Fact]
+    public void Classes_annotated_only_in_code_behind_reach_the_stylesheet()
+    {
+        using var fixture = new BuildFixture(
+            """
+            @page "/"
+
+            <Card />
+            <Picker Value="@("x")" />
+            """);
+
+        var result = fixture.Build();
+
+        Assert.True(result.ExitCode == 0, result.AllOutput);
+        var home = File.ReadAllText(Path.Combine(fixture.Root, "App", "Components", "Home.razor"));
+        Assert.DoesNotContain("class=", home, StringComparison.Ordinal);
+
+        // These classes exist only in [KhamsinClasses] members in Card.razor.cs and
+        // Picker.razor.cs. No Razor file mentions them, so their presence proves the semantic
+        // attribute path reaches the stylesheet.
+        var css = fixture.Css;
+        Assert.Contains(".rounded-lg{", css, StringComparison.Ordinal);
+        Assert.Contains(".border-ink-200{", css, StringComparison.Ordinal);
+        Assert.Contains(".bg-white{", css, StringComparison.Ordinal);
+        Assert.Contains(".p-4{", css, StringComparison.Ordinal);
+        Assert.Contains(".bg-violet-700{", css, StringComparison.Ordinal);
+        Assert.Contains(".text-white{", css, StringComparison.Ordinal);
+    }
 }

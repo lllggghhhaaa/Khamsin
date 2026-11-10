@@ -75,8 +75,9 @@ public class PriorityTests
         var css = Css("hover:bg-ocean-600", "md:bg-ink-900");
         AssertLandsLater(css, "md\\:bg-ink-900", "hover\\:bg-ocean-600");
 
+        // Tailwind v4 orders dark after the named breakpoints.
         var withDark = Css("dark:hidden", "md:flex");
-        AssertLandsLater(withDark, "md\\:flex", "dark\\:hidden");
+        AssertLandsLater(withDark, "dark\\:hidden", "md\\:flex");
     }
 
     [Fact]

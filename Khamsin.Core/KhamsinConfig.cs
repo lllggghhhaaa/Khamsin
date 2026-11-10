@@ -379,7 +379,7 @@ public sealed class KhamsinConfig
                         continue;
                     }
 
-                    colors[shadeName == "default" ? name : name + "-" + shadeName] = shade.Value.Text!;
+                    colors[shadeName == "default" ? name : $"{name}-{shadeName}"] = shade.Value.Text!;
                 }
 
                 continue;

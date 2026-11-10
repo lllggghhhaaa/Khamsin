@@ -51,7 +51,7 @@ public class OrderTests
     [Fact]
     public void Variant_and_arbitrary_forms_still_work()
     {
-        Assert.Equal("@layer utilities{@media (min-width: 48rem){.md\\:order-first{order:-9999}}}", Css("md:order-first"));
+        Assert.Equal("@layer utilities{@media (min-width:48rem){.md\\:order-first{order:-9999}}}", Css("md:order-first"));
         Assert.Equal("@layer utilities{.order-\\[5\\]{order:5}}", Css("order-[5]"));
     }
 

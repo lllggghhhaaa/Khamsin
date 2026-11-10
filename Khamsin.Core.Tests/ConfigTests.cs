@@ -162,10 +162,10 @@ public class ConfigTests
         Assert.True(engine.TryParse("max-xs:block", out _, out error), error?.Message);
 
         var css = engine.GenerateCss(["3xl:hidden", "xs:hidden"]);
-        Assert.Contains("(min-width: 112rem)", css);
-        Assert.Contains("(min-width: 20rem)", css);
+        Assert.Contains("(min-width:112rem)", css);
+        Assert.Contains("(min-width:20rem)", css);
         // Cascade weights follow viewport width: xs rules come before 3xl rules.
-        Assert.True(css.IndexOf("(min-width: 20rem)", StringComparison.Ordinal) < css.IndexOf("(min-width: 112rem)", StringComparison.Ordinal));
+        Assert.True(css.IndexOf("(min-width:20rem)", StringComparison.Ordinal) < css.IndexOf("(min-width:112rem)", StringComparison.Ordinal));
     }
 
     [Fact]

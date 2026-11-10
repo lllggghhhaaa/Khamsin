@@ -44,7 +44,7 @@ internal static class BuiltInUtilities
             Static("scroll-smooth", "scroll-behavior:smooth", "scroll-behavior", 73),
             Static("scroll-auto", "scroll-behavior:auto", "scroll-behavior", 74),
             Enum("object", "object-fit", 80, "object-fit:{v}", ("contain", "object-fit:contain"), ("cover", "object-fit:cover"), ("fill", "object-fit:fill"), ("none", "object-fit:none"), ("scale-down", "object-fit:scale-down")),
-            Enum("aspect", "aspect", 85, "aspect-ratio:{v}", ("square", "aspect-ratio:1/1"), ("video", "aspect-ratio:16/9")),
+            AspectEntry(),
 
             // Position and inset
             Spacing("inset", "inset", "inset", 100, negative: true, fraction: true, keywords: InsetKeywords()),
@@ -56,7 +56,9 @@ internal static class BuiltInUtilities
             Spacing("left", "left", "inset/left", 106, negative: true, fraction: true, keywords: InsetKeywords()),
             Spacing("start", "inset-inline-start", "inset/x/start", 107, negative: true, fraction: true, keywords: InsetKeywords()),
             Spacing("end", "inset-inline-end", "inset/x/end", 108, negative: true, fraction: true, keywords: InsetKeywords()),
-            Enum("z", "z", 110, "z-index:{v}", ("0", "z-index:0"), ("10", "z-index:10"), ("20", "z-index:20"), ("30", "z-index:30"), ("40", "z-index:40"), ("50", "z-index:50"), ("auto", "z-index:auto")),
+            new UtilityEntry("z", UtilityKind.Enum, "z", 110, template: "z-index:{v}",
+                values: ToDictionary(("0", "z-index:0"), ("10", "z-index:10"), ("20", "z-index:20"), ("30", "z-index:30"), ("40", "z-index:40"), ("50", "z-index:50"), ("auto", "z-index:auto")),
+                acceptsNumber: true),
 
             // Container queries: @container names the nearest container (@container/{name} names one).
             new UtilityEntry("@container", UtilityKind.Static, "container", 46,
@@ -174,7 +176,12 @@ internal static class BuiltInUtilities
             // Typography
             TextSizeEntry(theme),
             FontFamilyEntry(theme),
-            Enum("font", "font-weight", 620, "font-weight:{v}", BuildFontWeights()),
+            new UtilityEntry("font", UtilityKind.Enum, "font-weight", 620, template: "font-weight:{v}",
+                values: ToDictionary(BuildFontWeights()),
+                arbitraryTemplate: "font-weight:{v}",
+                arbitraryTypes: ["number", "weight"],
+                arbitraryInferenceTypes: ["number"],
+                arbitraryFallback: true),
             Enum("font-stretch", "font-stretch", 621, "font-stretch:{v}%",
                 ("50", "font-stretch:50%"), ("75", "font-stretch:75%"), ("100", "font-stretch:100%"), ("125", "font-stretch:125%"),
                 ("150", "font-stretch:150%"), ("175", "font-stretch:175%"), ("200", "font-stretch:200%")),
@@ -182,7 +189,9 @@ internal static class BuiltInUtilities
             Static("subpixel-antialiased", "-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto", "font-smoothing", 613),
             Enum("leading", "line-height", 630, "line-height:{v}", ("none", "line-height:1"), ("tight", "line-height:1.25"), ("snug", "line-height:1.375"), ("normal", "line-height:1.5"), ("relaxed", "line-height:1.625"), ("loose", "line-height:2")),
             Enum("tracking", "letter-spacing", 640, "letter-spacing:{v}", ("tighter", "letter-spacing:-0.05em"), ("tight", "letter-spacing:-0.025em"), ("normal", "letter-spacing:0"), ("wide", "letter-spacing:0.025em"), ("wider", "letter-spacing:0.05em"), ("widest", "letter-spacing:0.1em")),
-            Enum("text", "text-align", 650, "text-align:{v}", ("left", "text-align:left"), ("center", "text-align:center"), ("right", "text-align:right"), ("justify", "text-align:justify"), ("start", "text-align:start"), ("end", "text-align:end")),
+            new UtilityEntry("text", UtilityKind.Enum, "text-align", 650, template: "text-align:{v}",
+                values: ToDictionary(("left", "text-align:left"), ("center", "text-align:center"), ("right", "text-align:right"), ("justify", "text-align:justify"), ("start", "text-align:start"), ("end", "text-align:end")),
+                acceptsArbitrary: false),
             Static("uppercase", "text-transform:uppercase", "text-transform", 660),
             Static("lowercase", "text-transform:lowercase", "text-transform", 661),
             Static("capitalize", "text-transform:capitalize", "text-transform", 662),
@@ -215,44 +224,70 @@ internal static class BuiltInUtilities
             Enum("hyphens", "hyphens", 696, "hyphens:{v}", ("none", "hyphens:none"), ("manual", "hyphens:manual"), ("auto", "hyphens:auto")),
             Enum("align", "vertical-align", 705, "vertical-align:{v}", ("baseline", "vertical-align:baseline"), ("top", "vertical-align:top"), ("middle", "vertical-align:middle"), ("bottom", "vertical-align:bottom"), ("text-top", "vertical-align:text-top"), ("text-bottom", "vertical-align:text-bottom")),
 
-            // Colors
-            Color("bg", "background-color", "bg-color", 700),
-            Color("text", "color", "text-color", 710),
-            Color("border", "border-color", "border-color", 720),
-            Color("border-x", "border-inline-color", "border-color/x", 721),
-            Color("border-y", "border-block-color", "border-color/y", 722),
-            Color("border-t", "border-top-color", "border-color/t", 723),
-            Color("border-r", "border-right-color", "border-color/r", 724),
-            Color("border-b", "border-bottom-color", "border-color/b", 725),
-            Color("border-l", "border-left-color", "border-color/l", 726),
-            Color("border-s", "border-inline-start-color", "border-color/s", 727),
-            Color("border-e", "border-inline-end-color", "border-color/e", 728),
-            Color("ring", "--khamsin-ring-color", "ring-color", 730),
-            Color("outline", "outline-color", "outline-color", 735),
-            Color("fill", "fill", "fill", 750),
-            Color("stroke", "stroke", "stroke", 760),
+            // Colors. The ambiguous families (text/bg/border/shadow/stroke/fill/ring/outline)
+            // carry Tailwind's data-type list so arbitrary values bind to the right property.
+            Color("bg", "background-color", "bg-color", 700, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("text", "color", "text-color", 710, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border", "border-color", "border-color", 720, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-x", "border-inline-color", "border-color/x", 721, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-y", "border-block-color", "border-color/y", 722, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-t", "border-top-color", "border-color/t", 723, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-r", "border-right-color", "border-color/r", 724, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-b", "border-bottom-color", "border-color/b", 725, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-l", "border-left-color", "border-color/l", 726, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-s", "border-inline-start-color", "border-color/s", 727, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("border-e", "border-inline-end-color", "border-color/e", 728, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("ring", "--khamsin-ring-color", "ring-color", 730, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("outline", "outline-color", "outline-color", 735, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("fill", "fill", "fill", 750, arbitraryTypes: ["color"], arbitraryFallback: true),
+            Color("stroke", "stroke", "stroke", 760, arbitraryTypes: ["color"], arbitraryFallback: true),
             Color("accent", "accent-color", "accent", 770),
             Color("caret", "caret-color", "caret", 780),
 
+            // Arbitrary background values are split by Tailwind's data types: images, positions
+            // (including bare lengths) and sizes claim their hint or inferred shape; colour is the
+            // fallback. Position precedes size so a bare length stays a position.
+            new UtilityEntry("bg", UtilityKind.Enum, "bg-image", 690, arbitraryTemplate: "background-image:{v}",
+                arbitraryTypes: ["image", "url"], arbitraryInferenceTypes: ["image", "url"]),
+            new UtilityEntry("bg", UtilityKind.Enum, "bg-position", 691, arbitraryTemplate: "background-position:{v}",
+                arbitraryTypes: ["position"], arbitraryInferenceTypes: ["position"]),
+            new UtilityEntry("bg", UtilityKind.Enum, "bg-size", 692, arbitraryTemplate: "background-size:{v}",
+                arbitraryTypes: ["bg-size", "size", "length"], arbitraryInferenceTypes: ["bg-size"]),
+
             // Borders
             Static("border", "border-width:1px;border-style:solid", "border-width", 800),
-            Enum("border", "border-width", 801, "border-width:{v};border-style:solid", ("0", "border-width:0"), ("2", "border-width:2px;border-style:solid"), ("4", "border-width:4px;border-style:solid"), ("8", "border-width:8px;border-style:solid")),
+            new UtilityEntry("border", UtilityKind.Enum, "border-width", 801,
+                template: "border-width:{v};border-style:solid",
+                values: ToDictionary(("0", "border-width:0"), ("2", "border-width:2px;border-style:solid"), ("4", "border-width:4px;border-style:solid"), ("8", "border-width:8px;border-style:solid")),
+                arbitraryTemplate: "border-width:{v};border-style:solid",
+                arbitraryTypes: ["length", "line-width"],
+                arbitraryInferenceTypes: ["length", "line-width"]),
             Static("border-x", "border-inline-width:1px;border-style:solid", "border-width/x", 802),
-            Enum("border-x", "border-inline-width", 803, "border-inline-width:{v};border-style:solid", ("0", "border-inline-width:0"), ("2", "border-inline-width:2px"), ("4", "border-inline-width:4px"), ("8", "border-inline-width:8px")),
+            new UtilityEntry("border-x", UtilityKind.Enum, "border-width/x", 803,
+                template: "border-inline-width:{v};border-style:solid",
+                values: ToDictionary(("0", "border-inline-width:0"), ("2", "border-inline-width:2px"), ("4", "border-inline-width:4px"), ("8", "border-inline-width:8px")),
+                arbitraryTemplate: "border-inline-width:{v};border-style:solid",
+                arbitraryTypes: ["length", "line-width"],
+                arbitraryInferenceTypes: ["length", "line-width"]),
             Static("border-y", "border-block-width:1px;border-style:solid", "border-width/y", 804),
-            Enum("border-y", "border-block-width", 805, "border-block-width:{v};border-style:solid", ("0", "border-block-width:0"), ("2", "border-block-width:2px"), ("4", "border-block-width:4px"), ("8", "border-block-width:8px")),
+            new UtilityEntry("border-y", UtilityKind.Enum, "border-width/y", 805,
+                template: "border-block-width:{v};border-style:solid",
+                values: ToDictionary(("0", "border-block-width:0"), ("2", "border-block-width:2px"), ("4", "border-block-width:4px"), ("8", "border-block-width:8px")),
+                arbitraryTemplate: "border-block-width:{v};border-style:solid",
+                arbitraryTypes: ["length", "line-width"],
+                arbitraryInferenceTypes: ["length", "line-width"]),
             Static("border-t", "border-top-width:1px;border-style:solid", "border-width/t", 806),
             Static("border-r", "border-right-width:1px;border-style:solid", "border-width/r", 807),
             Static("border-b", "border-bottom-width:1px;border-style:solid", "border-width/b", 808),
             Static("border-l", "border-left-width:1px;border-style:solid", "border-width/l", 809),
-            Enum("border-t", "border-width/t", 816, "border-top-width:{v};border-style:solid", SideWidthValues("border-top-width")),
-            Enum("border-r", "border-width/r", 817, "border-right-width:{v};border-style:solid", SideWidthValues("border-right-width")),
-            Enum("border-b", "border-width/b", 818, "border-bottom-width:{v};border-style:solid", SideWidthValues("border-bottom-width")),
-            Enum("border-l", "border-width/l", 819, "border-left-width:{v};border-style:solid", SideWidthValues("border-left-width")),
+            BorderWidthEnum("border-t", "border-width/t", 816, "border-top-width"),
+            BorderWidthEnum("border-r", "border-width/r", 817, "border-right-width"),
+            BorderWidthEnum("border-b", "border-width/b", 818, "border-bottom-width"),
+            BorderWidthEnum("border-l", "border-width/l", 819, "border-left-width"),
             Static("border-s", "border-inline-start-width:1px;border-style:solid", "border-width/s", 812),
-            Enum("border-s", "border-width/s", 822, "border-inline-start-width:{v};border-style:solid", SideWidthValues("border-inline-start-width")),
+            BorderWidthEnum("border-s", "border-width/s", 822, "border-inline-start-width"),
             Static("border-e", "border-inline-end-width:1px;border-style:solid", "border-width/e", 813),
-            Enum("border-e", "border-width/e", 823, "border-inline-end-width:{v};border-style:solid", SideWidthValues("border-inline-end-width")),
+            BorderWidthEnum("border-e", "border-width/e", 823, "border-inline-end-width"),
             Enum("border", "border-style", 810, "border-style:{v}", ("solid", "border-style:solid"), ("dashed", "border-style:dashed"), ("dotted", "border-style:dotted"), ("double", "border-style:double"), ("none", "border-style:none")),
 
             // Radius
@@ -271,7 +306,8 @@ internal static class BuiltInUtilities
             // Effects
             ShadowEntry(theme),
             new UtilityEntry("shadow", UtilityKind.Color, "shadow-color", 901,
-                template: "--khamsin-shadow-color:{v};box-shadow:var(--khamsin-shadow-colored,0 0 #0000)"),
+                template: "--khamsin-shadow-color:{v};box-shadow:var(--khamsin-shadow-colored,0 0 #0000)",
+                arbitraryTypes: ["color"]),
             Enum("opacity", "opacity", 910, "opacity:{v}%", BuildOpacityValues()),
             Static("ring", "box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 3px var(--khamsin-ring-color,currentColor)", "ring-width", 920),
             RingWidthEntry(),
@@ -303,14 +339,14 @@ internal static class BuiltInUtilities
             // Transforms. Individual properties compose without a transform class.
             new UtilityEntry("translate-x", UtilityKind.Spacing, "translate/x", 560, template: "--khamsin-translate-x:{v};translate:var(--khamsin-translate-x) var(--khamsin-translate-y,0) var(--khamsin-translate-z,0)", allowNegative: true, acceptsFraction: true),
             new UtilityEntry("translate-y", UtilityKind.Spacing, "translate/y", 561, template: "--khamsin-translate-y:{v};translate:var(--khamsin-translate-x,0) var(--khamsin-translate-y) var(--khamsin-translate-z,0)", allowNegative: true, acceptsFraction: true),
-            new UtilityEntry("translate-z", UtilityKind.Spacing, "translate/z", 562, template: "--khamsin-translate-z:{v};translate:var(--khamsin-translate-x,0) var(--khamsin-translate-y,0) var(--khamsin-translate-z)"),
+            new UtilityEntry("translate-z", UtilityKind.Spacing, "translate/z", 562, template: "--khamsin-translate-z:{v};translate:var(--khamsin-translate-x,0) var(--khamsin-translate-y,0) var(--khamsin-translate-z)", allowNegative: true),
             ScaleEntry(),
             ScaleAxisEntry("scale-x", "scale/x", 565, xAxis: true),
             ScaleAxisEntry("scale-y", "scale/y", 566, xAxis: false),
             new UtilityEntry("rotate", UtilityKind.Enum, "rotate", 568, template: "rotate:{v}deg", allowNegative: true, values: ToDictionary(("0", "rotate:0deg"), ("1", "rotate:1deg"), ("2", "rotate:2deg"), ("3", "rotate:3deg"), ("6", "rotate:6deg"), ("12", "rotate:12deg"), ("45", "rotate:45deg"), ("90", "rotate:90deg"), ("180", "rotate:180deg")), arbitraryTemplate: "rotate:{v}"),
-            Rotate3dEntry("rotate-x", "rotate/x", "X"),
-            Rotate3dEntry("rotate-y", "rotate/y", "Y"),
-            Rotate3dEntry("rotate-z", "rotate/z", "Z"),
+            Rotate3DEntry("rotate-x", "rotate/x", "X"),
+            Rotate3DEntry("rotate-y", "rotate/y", "Y"),
+            Rotate3DEntry("rotate-z", "rotate/z", "Z"),
             new UtilityEntry("skew-x", UtilityKind.Enum, "skew/x", 569, allowNegative: true, template: "transform:skewX({v}deg)", values: ToDictionary(("0", "transform:skewX(0deg)"), ("1", "transform:skewX(1deg)"), ("2", "transform:skewX(2deg)"), ("3", "transform:skewX(3deg)"), ("6", "transform:skewX(6deg)"), ("12", "transform:skewX(12deg)")), arbitraryTemplate: "transform:skewX({v})"),
             new UtilityEntry("skew-y", UtilityKind.Enum, "skew/y", 570, allowNegative: true, template: "transform:skewY({v}deg)", values: ToDictionary(("0", "transform:skewY(0deg)"), ("1", "transform:skewY(1deg)"), ("2", "transform:skewY(2deg)"), ("3", "transform:skewY(3deg)"), ("6", "transform:skewY(6deg)"), ("12", "transform:skewY(12deg)")), arbitraryTemplate: "transform:skewY({v})"),
             Enum("perspective", "perspective", 571, "perspective:{v}",
@@ -423,7 +459,12 @@ internal static class BuiltInUtilities
             Enum("break-before", "break-before", 90, "break-before:{v}", ("auto", "break-before:auto"), ("avoid", "break-before:avoid"), ("all", "break-before:all"), ("avoid-page", "break-before:avoid-page"), ("page", "break-before:page"), ("left", "break-before:left"), ("right", "break-before:right"), ("column", "break-before:column")),
             Enum("break-after", "break-after", 91, "break-after:{v}", ("auto", "break-after:auto"), ("avoid", "break-after:avoid"), ("all", "break-after:all"), ("avoid-page", "break-after:avoid-page"), ("page", "break-after:page"), ("left", "break-after:left"), ("right", "break-after:right"), ("column", "break-after:column")),
             Enum("break-inside", "break-inside", 92, "break-inside:{v}", ("auto", "break-inside:auto"), ("avoid", "break-inside:avoid"), ("avoid-page", "break-inside:avoid-page"), ("avoid-column", "break-inside:avoid-column")),
-            Enum("stroke", "stroke-width", 765, "stroke-width:{v}", ("0", "stroke-width:0"), ("1", "stroke-width:1"), ("2", "stroke-width:2")),
+            new UtilityEntry("stroke", UtilityKind.Enum, "stroke-width", 765, template: "stroke-width:{v}",
+                values: ToDictionary(("0", "stroke-width:0"), ("1", "stroke-width:1"), ("2", "stroke-width:2")),
+                arbitraryTemplate: "stroke-width:{v}",
+                arbitraryTypes: ["number", "length", "percentage"],
+                arbitraryInferenceTypes: ["number", "length", "percentage"],
+                arbitraryNumberToLength: true),
             Static("fill-none", "fill:none", "fill", 766),
             Spacing("indent", "text-indent", "indent", 600, negative: true, fraction: true),
         };
@@ -449,26 +490,47 @@ internal static class BuiltInUtilities
         return entries;
     }
 
-    /// <summary>Grid track utilities accept 1..N plus the v4 subgrid value.</summary>
+    /// <summary>Grid track utilities accept 1..N, any bare integer count, the v4 subgrid value and arbitrary track lists.</summary>
     private static UtilityEntry GridTrackEntry(string prefix, string property, int order, int count)
     {
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var (value, declarations) in BuildRepeatValues(property, count))
             values[value] = declarations;
 
-        values["subgrid"] = property + ":subgrid";
-        return new UtilityEntry(prefix, UtilityKind.Enum, prefix, order, template: property + ":repeat({v},minmax(0,1fr))", values: values);
+        values["subgrid"] = $"{property}:subgrid";
+        return new UtilityEntry(prefix, UtilityKind.Enum, prefix, order,
+            template: $"{property}:repeat({{v}},minmax(0,1fr))",
+            values: values,
+            arbitraryTemplate: $"{property}:{{v}}",
+            acceptsNumber: true);
+    }
+
+    /// <summary>Aspect ratios: the named forms plus the v4 bare fractions (<c>aspect-3/4</c>).</summary>
+    private static UtilityEntry AspectEntry()
+    {
+        var values = new Dictionary<string, string>(Ordinal)
+        {
+            ["square"] = "aspect-ratio:1/1",
+            ["video"] = "aspect-ratio:16/9",
+        };
+
+        for (var denominator = 2; denominator <= 12; denominator++)
+            for (var numerator = 1; numerator < denominator; numerator++)
+                values[$"{numerator}/{denominator}"] = $"aspect-ratio:{numerator}/{denominator}";
+
+        return new UtilityEntry("aspect", UtilityKind.Enum, "aspect", 85, template: "aspect-ratio:{v}", values: values, arbitraryTemplate: "aspect-ratio:{v}");
     }
 
     /// <summary>3D axis rotations share the 2D degree scale and use the individual rotate property with an axis.</summary>
-    private static UtilityEntry Rotate3dEntry(string prefix, string group, string axis)
+    private static UtilityEntry Rotate3DEntry(string prefix, string group, string axis)
     {
         var lower = axis.ToLowerInvariant();
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var degrees in new[] { "0", "1", "2", "3", "6", "12", "45", "90", "180" })
-            values[degrees] = "rotate:" + lower + " " + degrees + "deg";
+            values[degrees] = $"rotate:{lower} {degrees}deg";
 
-        return new UtilityEntry(prefix, UtilityKind.Enum, group, 568, template: "rotate:" + lower + " {v}deg", allowNegative: true, values: values, arbitraryTemplate: "rotate:" + lower + " {v}deg");
+        return new UtilityEntry(prefix, UtilityKind.Enum, group, 568, template: $"rotate:{lower} {{v}}deg", allowNegative: true, values: values, arbitraryTemplate:
+            $"rotate:{lower} {{v}}deg");
     }
 
     /// <summary>Bare angle gradients: <c>bg-linear-45</c> points the shared stops at a fixed slope.</summary>
@@ -478,7 +540,7 @@ internal static class BuiltInUtilities
         for (var angle = 0; angle <= 360; angle += 15)
         {
             var token = angle.ToString();
-            values[token] = "background-image:linear-gradient(" + token + "deg,var(--khamsin-gradient-stops,transparent))";
+            values[token] = $"background-image:linear-gradient({token}deg,var(--khamsin-gradient-stops,transparent))";
         }
 
         return new UtilityEntry(
@@ -498,10 +560,8 @@ internal static class BuiltInUtilities
                  {
                      ("t", "top"), ("tr", "top right"), ("r", "right"), ("br", "bottom right"),
                      ("b", "bottom"), ("bl", "bottom left"), ("l", "left"), ("tl", "top left"),
-                 })
-        {
-            values[key] = "background-image:linear-gradient(to " + direction + ",var(--khamsin-gradient-stops,transparent))";
-        }
+                 }) values[key] =
+            $"background-image:linear-gradient(to {direction},var(--khamsin-gradient-stops,transparent))";
 
         return new UtilityEntry(
             prefix,
@@ -518,11 +578,11 @@ internal static class BuiltInUtilities
         var values = new Dictionary<string, string>(Ordinal);
         for (var percent = 0; percent <= 100; percent += 5)
         {
-            var token = percent + "%";
-            values[token] = variable + ":" + token;
+            var token = $"{percent}%";
+            values[token] = $"{variable}:{token}";
         }
 
-        return new UtilityEntry(prefix, UtilityKind.Enum, prefix + "-position", 850, values: values);
+        return new UtilityEntry(prefix, UtilityKind.Enum, $"{prefix}-position", 850, values: values);
     }
 
     /// <summary>
@@ -535,7 +595,7 @@ internal static class BuiltInUtilities
         foreach (var token in theme.Shadows)
         {
             var colored = ShadowColors.DeriveColored(token.Value);
-            values[token.Key] = "--khamsin-shadow-colored:" + colored + ";box-shadow:var(--shadow-" + token.Key + ")";
+            values[token.Key] = $"--khamsin-shadow-colored:{colored};box-shadow:var(--shadow-{token.Key})";
         }
 
         return new UtilityEntry(
@@ -545,7 +605,8 @@ internal static class BuiltInUtilities
             900,
             template: "box-shadow:{v}",
             values: values,
-            arbitraryTemplate: "box-shadow:{v}");
+            arbitraryTemplate: "box-shadow:{v}",
+            arbitraryFallback: true);
     }
 
     /// <summary>Animations from the theme, plus animate-in/animate-out for enter/exit composition.</summary>
@@ -558,7 +619,7 @@ internal static class BuiltInUtilities
             if (animation.Key.StartsWith("khamsin-", StringComparison.Ordinal))
                 continue; // Reserved: referenced by animate-in/animate-out, never by name.
 
-            values[animation.Key] = "animation:" + animation.Value.Value;
+            values[animation.Key] = $"animation:{animation.Value.Value}";
         }
 
         values["none"] = "animation:none";
@@ -602,8 +663,8 @@ internal static class BuiltInUtilities
         };
         for (var opacity = 5; opacity <= 100; opacity += 5)
         {
-            fadeIn[opacity.ToString()] = "--khamsin-enter-opacity:" + SpacingScale.FormatNumber(opacity / 100d);
-            fadeOut[opacity.ToString()] = "--khamsin-exit-opacity:" + SpacingScale.FormatNumber(opacity / 100d);
+            fadeIn[opacity.ToString()] = $"--khamsin-enter-opacity:{SpacingScale.FormatNumber(opacity / 100d)}";
+            fadeOut[opacity.ToString()] = $"--khamsin-exit-opacity:{SpacingScale.FormatNumber(opacity / 100d)}";
         }
 
         entries.Add(new UtilityEntry("fade-in", UtilityKind.Enum, "enter/opacity", 948, template: "--khamsin-enter-opacity:{v}", values: fadeIn));
@@ -624,8 +685,9 @@ internal static class BuiltInUtilities
 
         foreach (var edge in new[] { "top", "bottom", "left", "right" })
         {
-            entries.Add(SlideEntry("slide-in-from-" + edge, "enter/translate-" + (edge is "top" or "bottom" ? "y" : "x"), edge, entering: true));
-            entries.Add(SlideEntry("slide-out-to-" + edge, "exit/translate-" + (edge is "top" or "bottom" ? "y" : "x"), edge, entering: false));
+            entries.Add(SlideEntry($"slide-in-from-{edge}",
+                $"enter/translate-{(edge is "top" or "bottom" ? "y" : "x")}", edge, entering: true));
+            entries.Add(SlideEntry($"slide-out-to-{edge}", $"exit/translate-{(edge is "top" or "bottom" ? "y" : "x")}", edge, entering: false));
         }
 
         return entries;
@@ -645,7 +707,7 @@ internal static class BuiltInUtilities
             if (!SpacingScale.TryFormat(key, negative, out var formatted))
                 continue;
 
-            values[key] = "--khamsin-" + (entering ? "enter" : "exit") + "-translate-" + axis + ":" + formatted;
+            values[key] = $"--khamsin-{(entering ? "enter" : "exit")}-translate-{axis}:{formatted}";
         }
 
         return new UtilityEntry(
@@ -653,7 +715,7 @@ internal static class BuiltInUtilities
             UtilityKind.Enum,
             group,
             951,
-            template: "--khamsin-" + (entering ? "enter" : "exit") + "-translate-" + axis + ":{v}",
+            template: $"--khamsin-{(entering ? "enter" : "exit")}-translate-{axis}:{{v}}",
             values: values);
     }
 
@@ -673,16 +735,16 @@ internal static class BuiltInUtilities
         {
             var values = new Dictionary<string, string>(Ordinal);
             foreach (var (value, argument) in steps)
-                values[value] = "--khamsin-" + variable + ":" + function.Replace("{v}", argument) + ";" + composition;
+                values[value] = $"--khamsin-{variable}:{function.Replace("{v}", argument)};{composition}";
 
             entries.Add(new UtilityEntry(
                 prefix,
                 UtilityKind.Enum,
                 group,
                 order,
-                template: "--khamsin-" + variable + ":" + function + ";" + composition,
+                template: $"--khamsin-{variable}:{function};{composition}",
                 values: values,
-                arbitraryTemplate: "--khamsin-" + variable + ":" + function + ";" + composition));
+                arbitraryTemplate: $"--khamsin-{variable}:{function};{composition}"));
         }
 
         Family("blur", "filter/blur", "blur", "blur({v})", FilterComposition, 953,
@@ -732,9 +794,14 @@ internal static class BuiltInUtilities
     {
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var pair in theme.TextSizes) 
-            values[pair.Key] = "font-size:var(--text-" + pair.Key + ");line-height:var(--text-" + pair.Key + "--line-height)";
+            values[pair.Key] = $"font-size:var(--text-{pair.Key});line-height:var(--text-{pair.Key}--line-height)";
 
-        return new UtilityEntry("text", UtilityKind.Enum, "text-size", 600, template: "font-size:{v}", values: values);
+        return new UtilityEntry("text", UtilityKind.Enum, "text-size", 600,
+            template: "font-size:{v}",
+            values: values,
+            arbitraryTemplate: "font-size:{v}",
+            arbitraryTypes: ["length", "percentage", "absolute-size", "relative-size"],
+            arbitraryInferenceTypes: ["length", "percentage", "absolute-size", "relative-size"]);
     }
 
     private static UtilityEntry Static(string prefix, string declarations, string group, int order, string? childSelector = null) =>
@@ -756,7 +823,7 @@ internal static class BuiltInUtilities
         Dictionary<string, string>? keywords = null,
         string? childSelector = null)
     {
-        var template = property + ":{v}";
+        var template = $"{property}:{{v}}";
         if (prefix == "size") template = "width:{v};height:{v}";
 
         return new UtilityEntry(
@@ -772,8 +839,17 @@ internal static class BuiltInUtilities
     }
 
     private static UtilityEntry Color(string prefix, string property, string group, int order,
-        string? childSelector = null)
-        => new(prefix, UtilityKind.Color, group, order, template: property + ":{v}", childSelector: childSelector);
+        string? childSelector = null, string[]? arbitraryTypes = null, bool arbitraryFallback = false)
+        => new(prefix, UtilityKind.Color, group, order, template: $"{property}:{{v}}", childSelector: childSelector,
+            arbitraryTypes: arbitraryTypes, arbitraryFallback: arbitraryFallback);
+
+    private static UtilityEntry BorderWidthEnum(string prefix, string group, int order, string property)
+        => new(prefix, UtilityKind.Enum, group, order,
+            template: $"{property}:{{v}};border-style:solid",
+            values: ToDictionary(SideWidthValues(property)),
+            arbitraryTemplate: $"{property}:{{v}};border-style:solid",
+            arbitraryTypes: ["length", "line-width"],
+            arbitraryInferenceTypes: ["length", "line-width"]);
 
     private static UtilityEntry Enum(string prefix, string group, int order, string template,
         params (string Value, string Declarations)[] values)
@@ -797,7 +873,7 @@ internal static class BuiltInUtilities
     {
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var token in tokens) 
-            values[token.Key] = property + ":var(--" + tokenPrefix + "-" + token.Key + ")";
+            values[token.Key] = $"{property}:var(--{tokenPrefix}-{token.Key})";
 
         return new UtilityEntry(prefix, UtilityKind.Enum, group, order, template: template, values: values, acceptsArbitrary: arbitrary);
     }
@@ -819,13 +895,13 @@ internal static class BuiltInUtilities
             {
                 if (declaration.Length > 0) declaration += ";";
 
-                declaration += property + ":var(--" + tokenPrefix + "-" + token.Key + ")";
+                declaration += $"{property}:var(--{tokenPrefix}-{token.Key})";
             }
 
             values[token.Key] = declaration;
         }
 
-        return new UtilityEntry(prefix, UtilityKind.Enum, group, order, template: propertyList[0] + ":{v}", values: values);
+        return new UtilityEntry(prefix, UtilityKind.Enum, group, order, template: $"{propertyList[0]}:{{v}}", values: values);
     }
 
     private static Dictionary<string, string> ToDictionary(params (string Value, string Declarations)[] values)
@@ -846,10 +922,10 @@ internal static class BuiltInUtilities
     /// <summary>Per-side border width steps beyond the bare 1px form.</summary>
     private static (string Value, string Declarations)[] SideWidthValues(string property) =>
     [
-        ("0", property + ":0;border-style:solid"),
-        ("2", property + ":2px;border-style:solid"),
-        ("4", property + ":4px;border-style:solid"),
-        ("8", property + ":8px;border-style:solid"),
+        ("0", $"{property}:0;border-style:solid"),
+        ("2", $"{property}:2px;border-style:solid"),
+        ("4", $"{property}:4px;border-style:solid"),
+        ("8", $"{property}:8px;border-style:solid"),
     ];
 
     private const string NumericComposition =
@@ -869,7 +945,7 @@ internal static class BuiltInUtilities
         Slot("diagonal-fractions", "numeric/fraction", "fraction", 712, ("", "diagonal-fractions"));
         Slot("stacked-fractions", "numeric/fraction", "fraction", 713, ("", "stacked-fractions"));
         entries.Add(new UtilityEntry("normal-nums", UtilityKind.Enum, "numeric/normal", 714, values: ToDictionary(
-            ("", "--khamsin-numeric:normal;--khamsin-ordinal:normal;--khamsin-slashed-zero:normal;--khamsin-fraction:normal;" + NumericComposition))));
+            ("", $"--khamsin-numeric:normal;--khamsin-ordinal:normal;--khamsin-slashed-zero:normal;--khamsin-fraction:normal;{NumericComposition}"))));
 
         return entries;
 
@@ -877,7 +953,7 @@ internal static class BuiltInUtilities
         {
             var values = new Dictionary<string, string>(Ordinal);
             foreach (var (value, keyword) in steps)
-                values[value] = "--khamsin-" + variable + ":" + keyword + ";" + NumericComposition;
+                values[value] = $"--khamsin-{variable}:{keyword};{NumericComposition}";
 
             entries.Add(new UtilityEntry(prefix, UtilityKind.Enum, group, order, values: values));
         }
@@ -920,7 +996,7 @@ internal static class BuiltInUtilities
             ("fit", "fit-content"));
 
         foreach (var container in theme.Containers) 
-            keywords[container.Key] = "var(--container-" + container.Key + ")";
+            keywords[container.Key] = $"var(--container-{container.Key})";
 
         return keywords;
     }
@@ -928,7 +1004,7 @@ internal static class BuiltInUtilities
     private static (string Value, string Declarations)[] BuildOrderValues()
     {
         var values = new List<(string, string)>();
-        for (var i = 1; i <= 12; i++) values.Add((i.ToString(), "order:" + i));
+        for (var i = 1; i <= 12; i++) values.Add((i.ToString(), $"order:{i}"));
 
         values.Add(("first", "order:-9999"));
         values.Add(("last", "order:9999"));
@@ -939,7 +1015,7 @@ internal static class BuiltInUtilities
     private static (string Value, string Declarations)[] BuildRepeatValues(string property, int count)
     {
         var values = new List<(string, string)>();
-        for (var i = 1; i <= count; i++) values.Add((i.ToString(), property + ":repeat(" + i + ",minmax(0,1fr))"));
+        for (var i = 1; i <= count; i++) values.Add((i.ToString(), $"{property}:repeat({i},minmax(0,1fr))"));
 
         return values.ToArray();
     }
@@ -947,7 +1023,7 @@ internal static class BuiltInUtilities
     private static (string Value, string Declarations)[] BuildSpanValues(string property, int count, string extraKey, string extraDeclarations)
     {
         var values = new List<(string, string)>();
-        for (var i = 1; i <= count; i++) values.Add((i.ToString(), property + ":span " + i + "/span " + i));
+        for (var i = 1; i <= count; i++) values.Add((i.ToString(), $"{property}:span {i}/span {i}"));
 
         values.Add((extraKey, extraDeclarations));
         return values.ToArray();
@@ -956,7 +1032,7 @@ internal static class BuiltInUtilities
     private static (string Value, string Declarations)[] BuildRangeValues(string property, int start, int end, string extraKey, string extraDeclarations)
     {
         var values = new List<(string, string)>();
-        for (var i = start; i < end; i++) values.Add((i.ToString(), property + ":" + i));
+        for (var i = start; i < end; i++) values.Add((i.ToString(), $"{property}:{i}"));
 
         values.Add((extraKey, extraDeclarations));
         return values.ToArray();
@@ -972,13 +1048,13 @@ internal static class BuiltInUtilities
         var values = new Dictionary<string, string>(Ordinal)
         {
             ["0"] = "--khamsin-ring-inset:inset;--khamsin-ring-width:0;box-shadow:var(--khamsin-ring-inset,) 0 0 0 0 var(--khamsin-ring-color,currentColor)",
-            ["1"] = "--khamsin-ring-inset:inset;--khamsin-ring-width:1px;" + shadow,
-            ["2"] = "--khamsin-ring-inset:inset;--khamsin-ring-width:2px;" + shadow,
-            ["4"] = "--khamsin-ring-inset:inset;--khamsin-ring-width:4px;" + shadow,
-            ["8"] = "--khamsin-ring-inset:inset;--khamsin-ring-width:8px;" + shadow,
+            ["1"] = $"--khamsin-ring-inset:inset;--khamsin-ring-width:1px;{shadow}",
+            ["2"] = $"--khamsin-ring-inset:inset;--khamsin-ring-width:2px;{shadow}",
+            ["4"] = $"--khamsin-ring-inset:inset;--khamsin-ring-width:4px;{shadow}",
+            ["8"] = $"--khamsin-ring-inset:inset;--khamsin-ring-width:8px;{shadow}",
         };
 
-        const string arbitrary = "--khamsin-ring-inset:inset;--khamsin-ring-width:{v};" + shadow;
+        const string arbitrary = $"--khamsin-ring-inset:inset;--khamsin-ring-width:{{v}};{shadow}";
         return
         [
             new UtilityEntry(
@@ -1004,11 +1080,11 @@ internal static class BuiltInUtilities
             ["sm"] = "--khamsin-inset-shadow:inset 0 2px 4px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.05));box-shadow:var(--khamsin-inset-shadow)",
             ["md"] = "--khamsin-inset-shadow:inset 0 4px 8px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.06));box-shadow:var(--khamsin-inset-shadow)",
             ["lg"] = "--khamsin-inset-shadow:inset 0 8px 12px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.08));box-shadow:var(--khamsin-inset-shadow)",
-            ["none"] = "--khamsin-inset-shadow:0 0 #0000;box-shadow:var(--khamsin-inset-shadow)",
+            ["none"] = "--khamsin-inset-shadow:0 0 #0000;box-shadow:var(--khamsin-inset-shadow)"
         };
 
-        return new List<UtilityEntry>
-        {
+        return
+        [
             new(
                 "inset-shadow",
                 UtilityKind.Enum,
@@ -1017,8 +1093,10 @@ internal static class BuiltInUtilities
                 template: "--khamsin-inset-shadow:{v};box-shadow:var(--khamsin-inset-shadow)",
                 values: values,
                 arbitraryTemplate: "--khamsin-inset-shadow:{v};box-shadow:var(--khamsin-inset-shadow)"),
-            new("inset-shadow", UtilityKind.Color, "inset-shadow-color", 903, template: "--khamsin-inset-shadow-color:{v}"),
-        };
+
+            new("inset-shadow", UtilityKind.Color, "inset-shadow-color", 903,
+                template: "--khamsin-inset-shadow-color:{v}")
+        ];
     }
 
     /// <summary>v4 text shadows follow the same color-variable pattern as inset shadows.</summary>
@@ -1031,11 +1109,11 @@ internal static class BuiltInUtilities
             ["sm"] = "text-shadow:0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))",
             ["md"] = "text-shadow:0 2px 4px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))",
             ["lg"] = "text-shadow:0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.3))",
-            ["none"] = "text-shadow:none",
+            ["none"] = "text-shadow:none"
         };
 
-        return new List<UtilityEntry>
-        {
+        return
+        [
             new(
                 "text-shadow",
                 UtilityKind.Enum,
@@ -1044,8 +1122,9 @@ internal static class BuiltInUtilities
                 template: "text-shadow:{v}",
                 values: values,
                 arbitraryTemplate: "text-shadow:{v}"),
-            new("text-shadow", UtilityKind.Color, "text-shadow-color", 716, template: "--khamsin-text-shadow-color:{v}"),
-        };
+
+            new("text-shadow", UtilityKind.Color, "text-shadow-color", 716, template: "--khamsin-text-shadow-color:{v}")
+        ];
     }
 
     /// <summary>
@@ -1058,59 +1137,6 @@ internal static class BuiltInUtilities
         var entries = new List<UtilityEntry>(70);
         const string composition = "mask-image:var(--khamsin-mask-top,) var(--khamsin-mask-right,) var(--khamsin-mask-bottom,) var(--khamsin-mask-left,) var(--khamsin-mask-radial,) var(--khamsin-mask-linear,) var(--khamsin-mask-conic,);mask-composite:intersect;";
 
-        static string EdgeGradient(string edge)
-        {
-            var direction = edge == "top" ? "to bottom"
-                : edge == "bottom" ? "to top"
-                : edge == "left" ? "to right"
-                : "to left";
-            return "linear-gradient(" + direction + ",transparent var(--khamsin-mask-" + edge + "-from,0%),black var(--khamsin-mask-" + edge + "-to,100%))";
-        }
-
-        void AddEdge(string alias, string edge, int order)
-        {
-            var gradient = "--khamsin-mask-" + edge + ":" + EdgeGradient(edge) + ";" + composition;
-            var from = new Dictionary<string, string>(Ordinal);
-            var to = new Dictionary<string, string>(Ordinal);
-            for (var percent = 0; percent <= 100; percent += 5)
-            {
-                var token = percent + "%";
-                from[token] = "--khamsin-mask-" + edge + "-from:" + token + ";" + gradient;
-                to[token] = "--khamsin-mask-" + edge + "-to:" + token + ";" + gradient;
-            }
-
-            entries.Add(new UtilityEntry(alias + "-from", UtilityKind.Enum, "mask/" + edge + "-from", order, values: from));
-            entries.Add(new UtilityEntry(alias + "-to", UtilityKind.Enum, "mask/" + edge + "-to", order, values: to));
-        }
-
-        void AddEdgePair(string alias, string edgeA, string edgeB, int order)
-        {
-            var gradient = "--khamsin-mask-" + edgeA + ":" + EdgeGradient(edgeA) + ";--khamsin-mask-" + edgeB + ":" + EdgeGradient(edgeB) + ";" + composition;
-            var from = new Dictionary<string, string>(Ordinal);
-            var to = new Dictionary<string, string>(Ordinal);
-            for (var percent = 0; percent <= 100; percent += 5)
-            {
-                var token = percent + "%";
-                from[token] = "--khamsin-mask-" + edgeA + "-from:" + token + ";--khamsin-mask-" + edgeB + "-from:" + token + ";" + gradient;
-                to[token] = "--khamsin-mask-" + edgeA + "-to:" + token + ";--khamsin-mask-" + edgeB + "-to:" + token + ";" + gradient;
-            }
-
-            entries.Add(new UtilityEntry(alias + "-from", UtilityKind.Enum, "mask/" + alias + "-from", order, values: from));
-            entries.Add(new UtilityEntry(alias + "-to", UtilityKind.Enum, "mask/" + alias + "-to", order, values: to));
-        }
-
-        UtilityEntry PercentUtility(string prefix, string group, string variable, string trailing, int order)
-        {
-            var values = new Dictionary<string, string>(Ordinal);
-            for (var percent = 0; percent <= 100; percent += 5)
-            {
-                var token = percent + "%";
-                values[token] = variable + ":" + token + ";" + trailing;
-            }
-
-            return new UtilityEntry(prefix, UtilityKind.Enum, group, order, values: values);
-        }
-
         AddEdge("mask-t", "top", 975);
         AddEdge("mask-r", "right", 975);
         AddEdge("mask-b", "bottom", 975);
@@ -1121,35 +1147,35 @@ internal static class BuiltInUtilities
         const string radialGradient = "--khamsin-mask-radial:radial-gradient(var(--khamsin-mask-radial-shape,circle) var(--khamsin-mask-radial-size,closest-side) at var(--khamsin-mask-radial-position,center),transparent var(--khamsin-mask-radial-from,0%),black var(--khamsin-mask-radial-to,100%));" + composition;
         entries.Add(PercentUtility("mask-radial-from", "mask/radial-from", "--khamsin-mask-radial-from", radialGradient, 981));
         entries.Add(PercentUtility("mask-radial-to", "mask/radial-to", "--khamsin-mask-radial-to", radialGradient, 981));
-        entries.Add(new UtilityEntry("mask-circle", UtilityKind.Enum, "mask/radial-shape", 981, values: ToDictionary(("", "--khamsin-mask-radial-shape:circle;" + radialGradient))));
-        entries.Add(new UtilityEntry("mask-ellipse", UtilityKind.Enum, "mask/radial-shape", 981, values: ToDictionary(("", "--khamsin-mask-radial-shape:ellipse;" + radialGradient))));
-        entries.Add(new UtilityEntry("mask-closest-side", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", "--khamsin-mask-radial-size:closest-side;" + radialGradient))));
-        entries.Add(new UtilityEntry("mask-closest-corner", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", "--khamsin-mask-radial-size:closest-corner;" + radialGradient))));
-        entries.Add(new UtilityEntry("mask-farthest-side", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", "--khamsin-mask-radial-size:farthest-side;" + radialGradient))));
-        entries.Add(new UtilityEntry("mask-farthest-corner", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", "--khamsin-mask-radial-size:farthest-corner;" + radialGradient))));
+        entries.Add(new UtilityEntry("mask-circle", UtilityKind.Enum, "mask/radial-shape", 981, values: ToDictionary(("", $"--khamsin-mask-radial-shape:circle;{radialGradient}"))));
+        entries.Add(new UtilityEntry("mask-ellipse", UtilityKind.Enum, "mask/radial-shape", 981, values: ToDictionary(("", $"--khamsin-mask-radial-shape:ellipse;{radialGradient}"))));
+        entries.Add(new UtilityEntry("mask-closest-side", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", $"--khamsin-mask-radial-size:closest-side;{radialGradient}"))));
+        entries.Add(new UtilityEntry("mask-closest-corner", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", $"--khamsin-mask-radial-size:closest-corner;{radialGradient}"))));
+        entries.Add(new UtilityEntry("mask-farthest-side", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", $"--khamsin-mask-radial-size:farthest-side;{radialGradient}"))));
+        entries.Add(new UtilityEntry("mask-farthest-corner", UtilityKind.Enum, "mask/radial-size", 981, values: ToDictionary(("", $"--khamsin-mask-radial-size:farthest-corner;{radialGradient}"))));
         foreach (var position in new[] { "center", "top", "bottom", "left", "right" })
-            entries.Add(new UtilityEntry("mask-radial-at-" + position, UtilityKind.Enum, "mask/radial-position", 981, values: ToDictionary(("", "--khamsin-mask-radial-position:" + position + ";" + radialGradient))));
+            entries.Add(new UtilityEntry("mask-radial-at-" + position, UtilityKind.Enum, "mask/radial-position", 981, values: ToDictionary(("", $"--khamsin-mask-radial-position:{position};{radialGradient}"))));
 
-        const string linearGradient = "--khamsin-mask-linear:linear-gradient(var(--khamsin-mask-linear-angle,0deg),transparent var(--khamsin-mask-linear-from,0%),black var(--khamsin-mask-linear-to,100%));" + composition;
+        const string linearGradient = $"--khamsin-mask-linear:linear-gradient(var(--khamsin-mask-linear-angle,0deg),transparent var(--khamsin-mask-linear-from,0%),black var(--khamsin-mask-linear-to,100%));{composition}";
         entries.Add(PercentUtility("mask-linear-from", "mask/linear-from", "--khamsin-mask-linear-from", linearGradient, 982));
         entries.Add(PercentUtility("mask-linear-to", "mask/linear-to", "--khamsin-mask-linear-to", linearGradient, 982));
         var angleValues = new Dictionary<string, string>(Ordinal);
         for (var angle = 0; angle <= 360; angle += 15)
         {
             var token = angle.ToString();
-            angleValues[token] = "--khamsin-mask-linear-angle:" + token + "deg;" + linearGradient;
+            angleValues[token] = $"--khamsin-mask-linear-angle:{token}deg;{linearGradient}";
         }
 
-        entries.Add(new UtilityEntry("mask-linear", UtilityKind.Enum, "mask/linear-angle", 982, values: angleValues, arbitraryTemplate: "--khamsin-mask-linear-angle:{v};" + linearGradient));
+        entries.Add(new UtilityEntry("mask-linear", UtilityKind.Enum, "mask/linear-angle", 982, values: angleValues, arbitraryTemplate: $"--khamsin-mask-linear-angle:{{v}};{linearGradient}"));
 
-        const string conicGradient = "--khamsin-mask-conic:conic-gradient(var(--khamsin-mask-conic-angle,0deg),transparent var(--khamsin-mask-conic-from,0%),black var(--khamsin-mask-conic-to,100%));" + composition;
+        const string conicGradient = $"--khamsin-mask-conic:conic-gradient(var(--khamsin-mask-conic-angle,0deg),transparent var(--khamsin-mask-conic-from,0%),black var(--khamsin-mask-conic-to,100%));{composition}";
         entries.Add(PercentUtility("mask-conic-from", "mask/conic-from", "--khamsin-mask-conic-from", conicGradient, 983));
         entries.Add(PercentUtility("mask-conic-to", "mask/conic-to", "--khamsin-mask-conic-to", conicGradient, 983));
         var conicAngleValues = new Dictionary<string, string>(Ordinal);
         for (var angle = 0; angle <= 360; angle += 15)
         {
             var token = angle.ToString();
-            conicAngleValues[token] = "--khamsin-mask-conic-angle:" + token + "deg;" + conicGradient;
+            conicAngleValues[token] = $"--khamsin-mask-conic-angle:{token}deg;{conicGradient}";
         }
 
         entries.Add(new UtilityEntry("mask-conic", UtilityKind.Enum, "mask/conic-angle", 983, values: conicAngleValues, arbitraryTemplate: "--khamsin-mask-conic-angle:{v};" + conicGradient));
@@ -1164,6 +1190,62 @@ internal static class BuiltInUtilities
             ("alpha", "mask-mode:alpha"), ("luminance", "mask-mode:luminance"), ("match-source", "mask-mode:match-source"))));
 
         return entries;
+
+        static string EdgeGradient(string edge)
+        {
+            var direction = edge switch
+            {
+                "top" => "to bottom",
+                "bottom" => "to top",
+                "left" => "to right",
+                _ => "to left"
+            };
+            return $"linear-gradient({direction},transparent var(--khamsin-mask-{edge}-from,0%),black var(--khamsin-mask-{edge}-to,100%))";
+        }
+
+        void AddEdge(string alias, string edge, int order)
+        {
+            var gradient = $"--khamsin-mask-{edge}:{EdgeGradient(edge)};{composition}";
+            var from = new Dictionary<string, string>(Ordinal);
+            var to = new Dictionary<string, string>(Ordinal);
+            for (var percent = 0; percent <= 100; percent += 5)
+            {
+                var token = $"{percent}%";
+                from[token] = $"--khamsin-mask-{edge}-from:{token};{gradient}";
+                to[token] = $"--khamsin-mask-{edge}-to:{token};{gradient}";
+            }
+
+            entries.Add(new UtilityEntry($"{alias}-from", UtilityKind.Enum, $"mask/{edge}-from", order, values: from));
+            entries.Add(new UtilityEntry($"{alias}-to", UtilityKind.Enum, $"mask/{edge}-to", order, values: to));
+        }
+
+        void AddEdgePair(string alias, string edgeA, string edgeB, int order)
+        {
+            var gradient = $"--khamsin-mask-{edgeA}:{EdgeGradient(edgeA)};--khamsin-mask-{edgeB}:{EdgeGradient(edgeB)};{composition}";
+            var from = new Dictionary<string, string>(Ordinal);
+            var to = new Dictionary<string, string>(Ordinal);
+            for (var percent = 0; percent <= 100; percent += 5)
+            {
+                var token = $"{percent}%";
+                from[token] = $"--khamsin-mask-{edgeA}-from:{token};--khamsin-mask-{edgeB}-from:{token};{gradient}";
+                to[token] = $"--khamsin-mask-{edgeA}-to:{token};--khamsin-mask-{edgeB}-to:{token};{gradient}";
+            }
+
+            entries.Add(new UtilityEntry($"{alias}-from", UtilityKind.Enum, $"mask/{alias}-from", order, values: from));
+            entries.Add(new UtilityEntry($"{alias}-to", UtilityKind.Enum, $"mask/{alias}-to", order, values: to));
+        }
+
+        UtilityEntry PercentUtility(string prefix, string group, string variable, string trailing, int order)
+        {
+            var values = new Dictionary<string, string>(Ordinal);
+            for (var percent = 0; percent <= 100; percent += 5)
+            {
+                var token = $"{percent}%";
+                values[token] = $"{variable}:{token};{trailing}";
+            }
+
+            return new UtilityEntry(prefix, UtilityKind.Enum, group, order, values: values);
+        }
     }
 
     private static UtilityEntry RingWidthEntry()
@@ -1176,22 +1258,24 @@ internal static class BuiltInUtilities
             921,
             template: declarations,
             values: ToDictionary(
-                ("0", "--khamsin-ring-width:0;" + RingShadow("0")),
-                ("1", "--khamsin-ring-width:1px;" + RingShadow("1px")),
-                ("2", "--khamsin-ring-width:2px;" + RingShadow("2px")),
-                ("4", "--khamsin-ring-width:4px;" + RingShadow("4px")),
-                ("8", "--khamsin-ring-width:8px;" + RingShadow("8px"))),
-            arbitraryTemplate: declarations);
+                ("0", $"--khamsin-ring-width:0;{RingShadow("0")}"),
+                ("1", $"--khamsin-ring-width:1px;{RingShadow("1px")}"),
+                ("2", $"--khamsin-ring-width:2px;{RingShadow("2px")}"),
+                ("4", $"--khamsin-ring-width:4px;{RingShadow("4px")}"),
+                ("8", $"--khamsin-ring-width:8px;{RingShadow("8px")}")),
+            arbitraryTemplate: declarations,
+            arbitraryTypes: ["length"],
+            arbitraryInferenceTypes: ["length"]);
     }
 
     /// <summary>The ring box-shadow with the width baked in; the offset segment always precedes it.</summary>
     private static string RingShadow(string width) =>
-        "box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 " + width + " var(--khamsin-ring-color,currentColor)";
+        $"box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 {width} var(--khamsin-ring-color,currentColor)";
 
     /// <summary>v3 ring offsets: an extra solid shadow ring between the element and the colored ring.</summary>
     private static List<UtilityEntry> RingOffsetEntries()
     {
-        var widthDeclarations = "--khamsin-ring-offset-width:{v};" + RingShadowVar();
+        var widthDeclarations = $"--khamsin-ring-offset-width:{{v}};{RingShadowVar()}";
         return new List<UtilityEntry>
         {
             new(
@@ -1200,14 +1284,14 @@ internal static class BuiltInUtilities
                 "ring-offset",
                 922,
                 values: ToDictionary(
-                    ("0", "--khamsin-ring-offset-width:0px;" + RingShadowVar()),
-                    ("1", "--khamsin-ring-offset-width:1px;" + RingShadowVar()),
-                    ("2", "--khamsin-ring-offset-width:2px;" + RingShadowVar()),
-                    ("4", "--khamsin-ring-offset-width:4px;" + RingShadowVar()),
-                    ("8", "--khamsin-ring-offset-width:8px;" + RingShadowVar())),
+                    ("0", $"--khamsin-ring-offset-width:0px;{RingShadowVar()}"),
+                    ("1", $"--khamsin-ring-offset-width:1px;{RingShadowVar()}"),
+                    ("2", $"--khamsin-ring-offset-width:2px;{RingShadowVar()}"),
+                    ("4", $"--khamsin-ring-offset-width:4px;{RingShadowVar()}"),
+                    ("8", $"--khamsin-ring-offset-width:8px;{RingShadowVar()}")),
                 arbitraryTemplate: widthDeclarations),
             new("ring-offset", UtilityKind.Color, "ring-offset-color", 923,
-                template: "--khamsin-ring-offset-color:{v};" + RingShadowVar()),
+                template: $"--khamsin-ring-offset-color:{{v}};{RingShadowVar()}"),
         };
     }
 
@@ -1232,7 +1316,10 @@ internal static class BuiltInUtilities
                 ("2", "outline-style:solid;outline-width:2px"),
                 ("4", "outline-style:solid;outline-width:4px"),
                 ("8", "outline-style:solid;outline-width:8px")),
-            arbitraryTemplate: "outline-style:solid;outline-width:{v}");
+            arbitraryTemplate: "outline-style:solid;outline-width:{v}",
+            arbitraryTypes: ["length", "number", "percentage"],
+            arbitraryInferenceTypes: ["length", "number", "percentage"],
+            arbitraryNumberToLength: true);
     }
 
     private static (string Value, string Declarations)[] BuildFontWeights() =>
@@ -1251,7 +1338,7 @@ internal static class BuiltInUtilities
     private static (string Value, string Declarations)[] BuildOpacityValues()
     {
         var values = new List<(string, string)>();
-        for (var i = 0; i <= 100; i += 5) values.Add((i.ToString(), "opacity:" + SpacingScale.FormatNumber(i / 100d)));
+        for (var i = 0; i <= 100; i += 5) values.Add((i.ToString(), $"opacity:{SpacingScale.FormatNumber(i / 100d)}"));
 
         return values.ToArray();
     }
@@ -1260,7 +1347,7 @@ internal static class BuiltInUtilities
     {
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var family in theme.Fonts)
-            values[family.Key] = "font-family:var(--font-" + family.Key + ")";
+            values[family.Key] = $"font-family:var(--font-{family.Key})";
 
         return new UtilityEntry(
             "font",
@@ -1268,7 +1355,10 @@ internal static class BuiltInUtilities
             "font-family",
             610,
             template: "font-family:{v}",
-            values: values);
+            values: values,
+            arbitraryTemplate: "font-family:{v}",
+            arbitraryTypes: ["family-name", "generic-name"],
+            arbitraryInferenceTypes: ["family-name", "generic-name"]);
     }
 
     private static Dictionary<string, string> SizeKeywords() => Keywords(
@@ -1297,7 +1387,8 @@ internal static class BuiltInUtilities
     {
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var step in ScaleSteps) 
-            values[step.Key] = "--khamsin-scale-x:" + step.Value + ";--khamsin-scale-y:" + step.Value + ";scale:var(--khamsin-scale-x) var(--khamsin-scale-y)";
+            values[step.Key] =
+                $"--khamsin-scale-x:{step.Value};--khamsin-scale-y:{step.Value};scale:var(--khamsin-scale-x) var(--khamsin-scale-y)";
 
         return new UtilityEntry(
             "scale",
@@ -1314,9 +1405,9 @@ internal static class BuiltInUtilities
         var values = new Dictionary<string, string>(Ordinal);
         foreach (var step in ScaleSteps)
         {
-            values[step.Key] = xAxis
-                ? "--khamsin-scale-x:" + step.Value + ";scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)"
-                : "--khamsin-scale-y:" + step.Value + ";scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)";
+            values[step.Key] = xAxis ? 
+                $"--khamsin-scale-x:{step.Value};scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)" : 
+                $"--khamsin-scale-y:{step.Value};scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)";
         }
 
         return new UtilityEntry(
@@ -1339,7 +1430,7 @@ internal static class BuiltInUtilities
         };
 
         for (var i = 1; i <= 6; i++) 
-            values[i.ToString()] = "display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:" + i;
+            values[i.ToString()] = $"display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:{i}";
 
         return values;
     }
@@ -1351,7 +1442,7 @@ internal static class BuiltInUtilities
             ["auto"] = "columns:auto",
         };
 
-        for (var i = 1; i <= 12; i++) values[i.ToString()] = "columns:" + i;
+        for (var i = 1; i <= 12; i++) values[i.ToString()] = $"columns:{i}";
 
         return values;
     }

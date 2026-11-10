@@ -36,7 +36,7 @@ public sealed class KhamsinCodeFixProvider : CodeFixProvider
 
             context.RegisterCodeFix(
                 CodeAction.Create(
-                    "Remove unknown class '" + token + "'",
+                    $"Remove unknown class '{token}'",
                     cancellationToken => RemoveAsync(context.Document, literal, token, cancellationToken),
                     equivalenceKey: "KHM002.RemoveUnknownClass"),
                 diagnostic);

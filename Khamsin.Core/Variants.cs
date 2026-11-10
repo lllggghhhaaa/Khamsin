@@ -59,105 +59,106 @@ public sealed class VariantRegistry
     {
         var variants = new List<VariantDefinition>
         {
-            new("first", 60, VariantKind.Pseudo, Pseudo: ":first-child"),
-            new("last", 61, VariantKind.Pseudo, Pseudo: ":last-child"),
-            new("odd", 62, VariantKind.Pseudo, Pseudo: ":nth-child(odd)"),
-            new("even", 63, VariantKind.Pseudo, Pseudo: ":nth-child(even)"),
+            new("first", 20, VariantKind.Pseudo, Pseudo: ":first-child"),
+            new("last", 21, VariantKind.Pseudo, Pseudo: ":last-child"),
+            new("odd", 22, VariantKind.Pseudo, Pseudo: ":nth-child(odd)"),
+            new("even", 23, VariantKind.Pseudo, Pseudo: ":nth-child(even)"),
 
             // Pseudo-elements
-            new("first-line", 60, VariantKind.Pseudo, Pseudo: "::first-line"),
-            new("first-letter", 60, VariantKind.Pseudo, Pseudo: "::first-letter"),
-            new("placeholder", 78, VariantKind.Pseudo, Pseudo: "::placeholder"),
-            new("file", 78, VariantKind.Pseudo, Pseudo: "::file-selector-button"),
-            new("marker", 78, VariantKind.Pseudo, Pseudo: "::marker"),
-            new("selection", 79, VariantKind.Pseudo, Pseudo: "::selection"),
-            new("before", 88, VariantKind.Pseudo, Pseudo: "::before"),
-            new("after", 89, VariantKind.Pseudo, Pseudo: "::after"),
-            new("backdrop", 89, VariantKind.Pseudo, Pseudo: "::backdrop"),
-            new("details-content", 78, VariantKind.Pseudo, Pseudo: "::details-content"),
+            new("first-line", 12, VariantKind.Pseudo, Pseudo: "::first-line"),
+            new("first-letter", 12, VariantKind.Pseudo, Pseudo: "::first-letter"),
+            new("placeholder", 12, VariantKind.Pseudo, Pseudo: "::placeholder"),
+            new("file", 12, VariantKind.Pseudo, Pseudo: "::file-selector-button"),
+            new("marker", 12, VariantKind.Pseudo, Pseudo: "::marker"),
+            new("selection", 13, VariantKind.Pseudo, Pseudo: "::selection"),
+            new("before", 14, VariantKind.Pseudo, Pseudo: "::before"),
+            new("after", 14, VariantKind.Pseudo, Pseudo: "::after"),
+            new("backdrop", 14, VariantKind.Pseudo, Pseudo: "::backdrop"),
+            new("details-content", 12, VariantKind.Pseudo, Pseudo: "::details-content"),
 
-            new("hover", 80, VariantKind.Pseudo, Pseudo: ":hover"),
-            new("focus", 82, VariantKind.Pseudo, Pseudo: ":focus"),
-            new("focus-visible", 84, VariantKind.Pseudo, Pseudo: ":focus-visible"),
-            new("focus-within", 83, VariantKind.Pseudo, Pseudo: ":focus-within"),
-            new("active", 86, VariantKind.Pseudo, Pseudo: ":active"),
-            new("disabled", 90, VariantKind.Pseudo, Pseudo: ":disabled"),
-            new("checked", 87, VariantKind.Pseudo, Pseudo: ":checked"),
-            new("enabled", 88, VariantKind.Pseudo, Pseudo: ":enabled"),
-            new("visited", 86, VariantKind.Pseudo, Pseudo: ":visited"),
-            new("target", 86, VariantKind.Pseudo, Pseudo: ":target"),
-            new("open", 86, VariantKind.Pseudo, Pseudo: "[open]"),
-            new("empty", 86, VariantKind.Pseudo, Pseudo: ":empty"),
-            new("read-only", 86, VariantKind.Pseudo, Pseudo: ":read-only"),
-            new("read-write", 86, VariantKind.Pseudo, Pseudo: ":read-write"),
-            new("placeholder-shown", 86, VariantKind.Pseudo, Pseudo: ":placeholder-shown"),
-            new("autofill", 86, VariantKind.Pseudo, Pseudo: ":is(:autofill,:-webkit-autofill)"),
-            new("invalid", 86, VariantKind.Pseudo, Pseudo: ":invalid"),
-            new("valid", 86, VariantKind.Pseudo, Pseudo: ":valid"),
-            new("user-invalid", 86, VariantKind.Pseudo, Pseudo: ":user-invalid"),
-            new("user-valid", 86, VariantKind.Pseudo, Pseudo: ":user-valid"),
-            new("required", 86, VariantKind.Pseudo, Pseudo: ":required"),
-            new("optional", 86, VariantKind.Pseudo, Pseudo: ":optional"),
-            new("in-range", 86, VariantKind.Pseudo, Pseudo: ":in-range"),
-            new("out-of-range", 86, VariantKind.Pseudo, Pseudo: ":out-of-range"),
-            new("indeterminate", 86, VariantKind.Pseudo, Pseudo: ":indeterminate"),
-            new("default", 86, VariantKind.Pseudo, Pseudo: ":default"),
-            new("inert", 86, VariantKind.Pseudo, Pseudo: ":is([inert],[inert] *)"),
-            new("rtl", 59, VariantKind.Prefix, SelectorPrefix: "[dir=\"rtl\"] "),
-            new("ltr", 59, VariantKind.Prefix, SelectorPrefix: "[dir=\"ltr\"] "),
+            new("hover", 30, VariantKind.Pseudo, Pseudo: ":hover", Media: "(hover:hover)"),
+            new("focus", 40, VariantKind.Pseudo, Pseudo: ":focus"),
+            new("focus-visible", 41, VariantKind.Pseudo, Pseudo: ":focus-visible"),
+            new("focus-within", 42, VariantKind.Pseudo, Pseudo: ":focus-within"),
+            new("active", 43, VariantKind.Pseudo, Pseudo: ":active"),
+            new("visited", 44, VariantKind.Pseudo, Pseudo: ":visited"),
+            new("target", 44, VariantKind.Pseudo, Pseudo: ":target"),
+            new("open", 44, VariantKind.Pseudo, Pseudo: "[open]"),
+            new("empty", 44, VariantKind.Pseudo, Pseudo: ":empty"),
+            new("read-only", 44, VariantKind.Pseudo, Pseudo: ":read-only"),
+            new("read-write", 44, VariantKind.Pseudo, Pseudo: ":read-write"),
+            new("placeholder-shown", 44, VariantKind.Pseudo, Pseudo: ":placeholder-shown"),
+            new("autofill", 44, VariantKind.Pseudo, Pseudo: ":is(:autofill,:-webkit-autofill)"),
+            new("invalid", 44, VariantKind.Pseudo, Pseudo: ":invalid"),
+            new("valid", 44, VariantKind.Pseudo, Pseudo: ":valid"),
+            new("user-invalid", 44, VariantKind.Pseudo, Pseudo: ":user-invalid"),
+            new("user-valid", 44, VariantKind.Pseudo, Pseudo: ":user-valid"),
+            new("required", 44, VariantKind.Pseudo, Pseudo: ":required"),
+            new("optional", 44, VariantKind.Pseudo, Pseudo: ":optional"),
+            new("in-range", 44, VariantKind.Pseudo, Pseudo: ":in-range"),
+            new("out-of-range", 44, VariantKind.Pseudo, Pseudo: ":out-of-range"),
+            new("indeterminate", 44, VariantKind.Pseudo, Pseudo: ":indeterminate"),
+            new("default", 44, VariantKind.Pseudo, Pseudo: ":default"),
+            new("checked", 45, VariantKind.Pseudo, Pseudo: ":checked"),
+            new("enabled", 46, VariantKind.Pseudo, Pseudo: ":enabled"),
+            new("disabled", 47, VariantKind.Pseudo, Pseudo: ":disabled"),
+            new("inert", 44, VariantKind.Pseudo, Pseudo: ":is([inert],[inert] *)"),
+            new("rtl", 9, VariantKind.Prefix, SelectorPrefix: "[dir=\"rtl\"] "),
+            new("ltr", 9, VariantKind.Prefix, SelectorPrefix: "[dir=\"ltr\"] "),
 
-            new("group-hover", 70, VariantKind.Prefix, SelectorPrefix: ".group:hover "),
-            new("group-focus", 71, VariantKind.Prefix, SelectorPrefix: ".group:focus "),
-            new("group-focus-visible", 72, VariantKind.Prefix, SelectorPrefix: ".group:focus-visible "),
-            new("group-focus-within", 73, VariantKind.Prefix, SelectorPrefix: ".group:focus-within "),
-            new("group-active", 73, VariantKind.Prefix, SelectorPrefix: ".group:active "),
-            new("peer-hover", 74, VariantKind.Prefix, SelectorPrefix: ".peer:hover ~ "),
-            new("peer-focus", 75, VariantKind.Prefix, SelectorPrefix: ".peer:focus ~ "),
-            new("peer-focus-visible", 76, VariantKind.Prefix, SelectorPrefix: ".peer:focus-visible ~ "),
-            new("peer-focus-within", 76, VariantKind.Prefix, SelectorPrefix: ".peer:focus-within ~ "),
-            new("peer-checked", 77, VariantKind.Prefix, SelectorPrefix: ".peer:checked ~ "),
-            new("peer-disabled", 78, VariantKind.Prefix, SelectorPrefix: ".peer:disabled ~ "),
-            new("peer-first", 64, VariantKind.Prefix, SelectorPrefix: ".peer:first-child ~ "),
-            new("peer-last", 65, VariantKind.Prefix, SelectorPrefix: ".peer:last-child ~ "),
-            new("peer-odd", 66, VariantKind.Prefix, SelectorPrefix: ".peer:nth-child(odd) ~ "),
-            new("peer-even", 67, VariantKind.Prefix, SelectorPrefix: ".peer:nth-child(even) ~ "),
+            new("group-hover", 10, VariantKind.Prefix, SelectorPrefix: ".group:hover ", Media: "(hover:hover)"),
+            new("group-open", 10, VariantKind.Prefix, SelectorPrefix: ".group[open] "),
+            new("group-focus", 11, VariantKind.Prefix, SelectorPrefix: ".group:focus "),
+            new("group-focus-visible", 11, VariantKind.Prefix, SelectorPrefix: ".group:focus-visible "),
+            new("group-focus-within", 11, VariantKind.Prefix, SelectorPrefix: ".group:focus-within "),
+            new("group-active", 11, VariantKind.Prefix, SelectorPrefix: ".group:active "),
+            new("peer-hover", 15, VariantKind.Prefix, SelectorPrefix: ".peer:hover ~ ", Media: "(hover:hover)"),
+            new("peer-focus", 16, VariantKind.Prefix, SelectorPrefix: ".peer:focus ~ "),
+            new("peer-focus-visible", 16, VariantKind.Prefix, SelectorPrefix: ".peer:focus-visible ~ "),
+            new("peer-focus-within", 16, VariantKind.Prefix, SelectorPrefix: ".peer:focus-within ~ "),
+            new("peer-checked", 17, VariantKind.Prefix, SelectorPrefix: ".peer:checked ~ "),
+            new("peer-disabled", 17, VariantKind.Prefix, SelectorPrefix: ".peer:disabled ~ "),
+            new("peer-first", 17, VariantKind.Prefix, SelectorPrefix: ".peer:first-child ~ "),
+            new("peer-last", 17, VariantKind.Prefix, SelectorPrefix: ".peer:last-child ~ "),
+            new("peer-odd", 17, VariantKind.Prefix, SelectorPrefix: ".peer:nth-child(odd) ~ "),
+            new("peer-even", 17, VariantKind.Prefix, SelectorPrefix: ".peer:nth-child(even) ~ "),
 
             // Media states that do not depend on the theme
-            new("print", 58, VariantKind.Media, Media: "print"),
-            new("motion-safe", 57, VariantKind.Media, Media: "(prefers-reduced-motion: no-preference)"),
-            new("motion-reduce", 57, VariantKind.Media, Media: "(prefers-reduced-motion: reduce)"),
-            new("contrast-more", 57, VariantKind.Media, Media: "(prefers-contrast: more)"),
-            new("contrast-less", 57, VariantKind.Media, Media: "(prefers-contrast: less)"),
-            new("portrait", 57, VariantKind.Media, Media: "(orientation: portrait)"),
-            new("landscape", 57, VariantKind.Media, Media: "(orientation: landscape)"),
-            new("forced-colors", 57, VariantKind.Media, Media: "(forced-colors: active)"),
-            new("pointer-fine", 57, VariantKind.Media, Media: "(pointer: fine)"),
-            new("pointer-coarse", 57, VariantKind.Media, Media: "(pointer: coarse)"),
-            new("any-pointer-fine", 57, VariantKind.Media, Media: "(any-pointer: fine)"),
-            new("any-pointer-coarse", 57, VariantKind.Media, Media: "(any-pointer: coarse)"),
-            new("noscript", 57, VariantKind.Media, Media: "(scripting: none)"),
-            new("inverted-colors", 57, VariantKind.Media, Media: "(inverted-colors: inverted)"),
-            new("starting", 45, VariantKind.AtRule, Media: "@starting-style"),
+            new("print", 5, VariantKind.Media, Media: "print"),
+            new("motion-safe", 6, VariantKind.Media, Media: "(prefers-reduced-motion: no-preference)"),
+            new("motion-reduce", 6, VariantKind.Media, Media: "(prefers-reduced-motion: reduce)"),
+            new("contrast-more", 6, VariantKind.Media, Media: "(prefers-contrast: more)"),
+            new("contrast-less", 6, VariantKind.Media, Media: "(prefers-contrast: less)"),
+            new("portrait", 6, VariantKind.Media, Media: "(orientation: portrait)"),
+            new("landscape", 6, VariantKind.Media, Media: "(orientation: landscape)"),
+            new("forced-colors", 6, VariantKind.Media, Media: "(forced-colors: active)"),
+            new("pointer-fine", 6, VariantKind.Media, Media: "(pointer: fine)"),
+            new("pointer-coarse", 6, VariantKind.Media, Media: "(pointer: coarse)"),
+            new("any-pointer-fine", 6, VariantKind.Media, Media: "(any-pointer: fine)"),
+            new("any-pointer-coarse", 6, VariantKind.Media, Media: "(any-pointer: coarse)"),
+            new("noscript", 6, VariantKind.Media, Media: "(scripting: none)"),
+            new("inverted-colors", 6, VariantKind.Media, Media: "(inverted-colors: inverted)"),
+            new("starting", 8, VariantKind.AtRule, Media: "@starting-style"),
         };
 
         var map = new Dictionary<string, VariantDefinition>(StringComparer.Ordinal);
         foreach (var variant in variants) map.Add(variant.Name, variant);
 
         // Dark strategy: the configured selector prefix by default, or the v4 media query when the
-        // configuration sets dark to the sentinel "media".
-        if (string.Equals(theme.DarkSelector, "media", StringComparison.Ordinal))
-            map.Add("dark", new VariantDefinition("dark", 55, VariantKind.Media, Media: "(prefers-color-scheme: dark)"));
-        else
-            map.Add("dark", new VariantDefinition("dark", 55, VariantKind.Prefix, SelectorPrefix: theme.DarkSelector + " "));
+        // configuration sets dark to the sentinel "media". Dark sorts after every breakpoint.
+        map.Add("dark",
+            string.Equals(theme.DarkSelector, "media", StringComparison.Ordinal)
+                ? new VariantDefinition("dark", 200, VariantKind.Media, Media: "(prefers-color-scheme: dark)")
+                : new VariantDefinition("dark", 200, VariantKind.Prefix, SelectorPrefix: $"{theme.DarkSelector} "));
 
         // Breakpoints cascade above every state variant (Tailwind order): responsive rules come
         // last so `hover:bg-a md:bg-b` and `dark:hidden md:flex` resolve to the md class at md+.
-        // Weights step by 10 in ascending width order.
-        var breakpointWeight = 100;
+        // `max-*` rules precede `min-*` rules, which precede the named breakpoints.
+        var breakpointWeight = 90;
         foreach (var breakpoint in OrderedBreakpoints(theme))
         {
-            map.Add(breakpoint.Key, new VariantDefinition(breakpoint.Key, breakpointWeight, VariantKind.Media, Media: "(min-width: " + breakpoint.Value + ")"));
-            map.Add("max-" + breakpoint.Key, new VariantDefinition("max-" + breakpoint.Key, breakpointWeight, VariantKind.Media, Media: "(max-width: " + breakpoint.Value + ")"));
+            map.Add(breakpoint.Key, new VariantDefinition(breakpoint.Key, breakpointWeight, VariantKind.Media, Media: $"(min-width:{breakpoint.Value})"));
+            map.Add($"max-{breakpoint.Key}", new VariantDefinition($"max-{breakpoint.Key}", 70, VariantKind.Media, Media: $"not all and (min-width:{breakpoint.Value})"));
             breakpointWeight += 10;
         }
 
@@ -206,9 +207,8 @@ public sealed class VariantRegistry
 
         var pixels = unit switch
         {
-            "rem" => number * 16,
-            "em" => number * 16,
-            _ => number, // px
+            "rem" or "em" => number * 16,
+            _ => number // px
         };
         width = pixels;
         return true;
@@ -230,6 +230,7 @@ public sealed class VariantRegistry
         ["last"] = ":last-child",
         ["odd"] = ":nth-child(odd)",
         ["even"] = ":nth-child(even)",
+        ["open"] = "[open]",
     };
 
     /// <summary>
@@ -256,7 +257,7 @@ public sealed class VariantRegistry
 
         if (name.Length > 2 && name[0] == '[' && name[name.Length - 1] == ']')
         {
-            var inner = name.Substring(1, name.Length - 2).Trim();
+            var inner = ArbitraryValue.Decode(name.Substring(1, name.Length - 2).Trim());
             if (!IsSafeFragment(inner))
                 return false;
 
@@ -265,68 +266,75 @@ public sealed class VariantRegistry
                 if (!IsSupportedAtRule(inner))
                     return false;
 
-                definition = new VariantDefinition(name, 45, VariantKind.AtRule, Media: inner);
+                definition = new VariantDefinition(name, 400, VariantKind.AtRule, Media: inner);
                 return true;
             }
 
-            if (inner.IndexOf('&') < 0)
-                return false;
+            // Tailwind wraps selectors that do not mention the current element in :is(),
+            // appends relative selectors and substitutes & everywhere else.
+            string selector;
+            if (inner.IndexOf('&') >= 0)
+                selector = inner;
+            else if (inner[0] is '>' or '+' or '~')
+                selector = "&" + inner;
+            else
+                selector = $"&:is({inner})";
 
-            definition = new VariantDefinition(name, 45, VariantKind.Selector, SelectorPrefix: inner);
+            definition = new VariantDefinition(name, 400, VariantKind.Selector, SelectorPrefix: selector);
             return true;
         }
 
         if (TryBracket(name, "has-[", out var has))
         {
-            definition = new VariantDefinition(name, 85, VariantKind.Pseudo, Pseudo: ":has(" + has + ")");
+            definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $":has({has})");
             return true;
         }
 
         if (TryBracket(name, "data-[", out var data))
         {
-            definition = new VariantDefinition(name, 85, VariantKind.Pseudo, Pseudo: "[data-" + data + "]");
+            definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $"[data-{data}]");
             return true;
         }
 
         if (TryBracket(name, "aria-[", out var aria))
         {
-            definition = new VariantDefinition(name, 85, VariantKind.Pseudo, Pseudo: "[aria-" + aria + "]");
+            definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $"[aria-{aria}]");
             return true;
         }
 
         if (TryBracket(name, "group-has-[", out var groupHas))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".group:has(" + groupHas + ") ");
+            definition = new VariantDefinition(name, 10, VariantKind.Prefix, SelectorPrefix: $".group:has({groupHas}) ");
             return true;
         }
 
         if (TryBracket(name, "group-data-[", out var groupData))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".group[data-" + groupData + "] ");
+            definition = new VariantDefinition(name, 10, VariantKind.Prefix, SelectorPrefix: $".group[data-{groupData}] ");
             return true;
         }
 
         if (TryBracket(name, "group-aria-[", out var groupAria))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".group[aria-" + groupAria + "] ");
+            definition = new VariantDefinition(name, 10, VariantKind.Prefix, SelectorPrefix: $".group[aria-{groupAria}] ");
             return true;
         }
 
         if (TryBracket(name, "peer-has-[", out var peerHas))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".peer:has(" + peerHas + ") ~ ");
+            definition = new VariantDefinition(name, 15, VariantKind.Prefix, SelectorPrefix: $".peer:has({peerHas}) ~ ");
             return true;
         }
 
         if (TryBracket(name, "peer-data-[", out var peerData))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".peer[data-" + peerData + "] ~ ");
+            definition = new VariantDefinition(name, 15, VariantKind.Prefix, SelectorPrefix: $".peer[data-{peerData}] ~ ");
             return true;
         }
 
         if (TryBracket(name, "peer-aria-[", out var peerAria))
         {
-            definition = new VariantDefinition(name, 74, VariantKind.Prefix, SelectorPrefix: ".peer[aria-" + peerAria + "] ~ ");
+            definition = new VariantDefinition(name, 15, VariantKind.Prefix, SelectorPrefix: $".peer[aria-{peerAria}] ~ ");
             return true;
         }
 
@@ -390,10 +398,10 @@ public sealed class VariantRegistry
             width = tokenWidth;
             comparison = isMax ? "max-width" : "min-width";
         }
-        var container = label is null ? string.Empty : " " + label;
+        var container = label is null ? string.Empty : $" {label}";
 
         // Container queries cascade above viewport breakpoints (Tailwind v4 order).
-        definition = new VariantDefinition(name, 200, VariantKind.AtRule, Media: "@container" + container + " (" + comparison + ":" + width + ")");
+        definition = new VariantDefinition(name, 300, VariantKind.AtRule, Media: $"@container{container} ({comparison}:{width})");
         return true;
     }
 
@@ -416,14 +424,14 @@ public sealed class VariantRegistry
 
             // A bare attribute name implies its presence selector; anything else is inserted
             // verbatim as the :not() argument.
-            var argument = IsAttributeName(inner) ? "[" + inner + "]" : inner;
-            definition = new VariantDefinition(name, 88, VariantKind.Pseudo, Pseudo: ":not(" + argument + ")");
+            var argument = IsAttributeName(inner) ? $"[{inner}]" : inner;
+            definition = new VariantDefinition(name, 1, VariantKind.Pseudo, Pseudo: $":not({argument})");
             return true;
         }
 
         if (NamedStates.TryGetValue(rest, out var state))
         {
-            definition = new VariantDefinition(name, 88, VariantKind.Pseudo, Pseudo: ":not(" + state + ")");
+            definition = new VariantDefinition(name, 1, VariantKind.Pseudo, Pseudo: $":not({state})");
             return true;
         }
 
@@ -457,15 +465,15 @@ public sealed class VariantRegistry
             if (!IsSafeFragment(formula))
                 return false;
 
-            definition = new VariantDefinition(name, 64, VariantKind.Pseudo, Pseudo: ":" + kind + "(" + formula + ")");
+            definition = new VariantDefinition(name, 24, VariantKind.Pseudo, Pseudo: $":{kind}({formula})");
             return true;
         }
 
-        var valid = rest == "odd" || rest == "even" || (rest.Length > 0 && rest.Length <= 4 && rest.All(char.IsDigit));
+        var valid = rest == "odd" || rest == "even" || (rest.Length is > 0 and <= 4 && rest.All(char.IsDigit));
         if (!valid)
             return false;
 
-        definition = new VariantDefinition(name, 64, VariantKind.Pseudo, Pseudo: ":" + kind + "(" + rest + ")");
+        definition = new VariantDefinition(name, 24, VariantKind.Pseudo, Pseudo: $":{kind}({rest})");
         return true;
     }
 
@@ -479,7 +487,7 @@ public sealed class VariantRegistry
             var label = name.Substring("data-".Length);
             if (UtilityEntry.IsValidUtilityLabel(label))
             {
-                definition = new VariantDefinition(name, 85, VariantKind.Pseudo, Pseudo: "[data-" + label + "]");
+                definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $"[data-{label}]");
                 return true;
             }
 
@@ -488,7 +496,7 @@ public sealed class VariantRegistry
 
         if (name.StartsWith("aria-", StringComparison.Ordinal) && name.IndexOf('[') < 0 && AriaNamed.TryGetValue(name, out var value))
         {
-            definition = new VariantDefinition(name, 85, VariantKind.Pseudo, Pseudo: "[aria-" + name.Substring("aria-".Length) + "=\"" + value + "\"]");
+            definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $"[aria-{name.Substring("aria-".Length)}=\"{value}\"]");
             return true;
         }
 
@@ -501,7 +509,7 @@ public sealed class VariantRegistry
             return false;
 
         foreach (var c in candidate)
-            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+            if (c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_'))
                 return false;
 
         return true;
@@ -532,14 +540,14 @@ public sealed class VariantRegistry
             var inner = name.Substring("supports-[".Length, name.Length - "supports-[".Length - 1).Trim();
             if (IsSafeFragment(inner))
             {
-                definition = new VariantDefinition(name, 45, VariantKind.AtRule, Media: "@supports(" + inner + ")");
+                definition = new VariantDefinition(name, 58, VariantKind.AtRule, Media: $"@supports({inner})");
                 return true;
             }
 
             return false;
         }
 
-        foreach (var (prefix, comparison) in new[] { ("min-[", "min-width"), ("max-[", "max-width") })
+        foreach (var (prefix, comparison, weight) in new[] { ("min-[", "min-width", 80), ("max-[", "min-width", 60) })
         {
             if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith("]", StringComparison.Ordinal))
                 continue;
@@ -548,7 +556,10 @@ public sealed class VariantRegistry
             if (!IsSafeFragment(inner))
                 return false;
 
-            definition = new VariantDefinition(name, 10, VariantKind.AtRule, Media: "@media(" + comparison + ":" + inner + ")");
+            var media = prefix == "max-["
+                ? $"@media not all and ({comparison}:{inner})"
+                : $"@media ({comparison}:{inner})";
+            definition = new VariantDefinition(name, weight, VariantKind.AtRule, Media: media);
             return true;
         }
 
@@ -590,24 +601,25 @@ public sealed class VariantRegistry
         if (!NamedStates.TryGetValue(state, out var statePseudo))
             return false;
 
-        var pseudo = negated ? ":not(" + statePseudo + ")" : statePseudo;
+        var pseudo = negated ? $":not({statePseudo})" : statePseudo;
 
-        var sentinel = (isPeer ? ".peer" : ".group") + "\\/" + label;
+        var sentinel = $"{(isPeer ? ".peer" : ".group")}\\/{label}";
         definition = new VariantDefinition(
             name,
-            isPeer ? 76 : 74,
+            isPeer ? 15 : 10,
             VariantKind.Prefix,
-            SelectorPrefix: sentinel + pseudo + (isPeer ? " ~ " : " "));
+            SelectorPrefix: sentinel + pseudo + (isPeer ? " ~ " : " "),
+            Media: state == "hover" ? "(hover:hover)" : null);
         return true;
     }
 
     private static bool IsValidLabel(string label)
     {
-        if (label.Length == 0 || label.Length > 64)
+        if (label.Length is 0 or > 64)
             return false;
 
         foreach (var c in label)
-            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+            if (c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_'))
                 return false;
 
         return true;
@@ -619,7 +631,7 @@ public sealed class VariantRegistry
         if (name.Length <= prefix.Length + 1 || !name.StartsWith(prefix, StringComparison.Ordinal) || name[name.Length - 1] != ']')
             return false;
 
-        inner = name.Substring(prefix.Length, name.Length - prefix.Length - 1).Trim();
+        inner = ArbitraryValue.Decode(name.Substring(prefix.Length, name.Length - prefix.Length - 1).Trim());
         return IsSafeFragment(inner);
     }
 
@@ -633,31 +645,7 @@ public sealed class VariantRegistry
         return IsSafeFragment(prelude);
     }
 
-    internal static bool IsSafeFragment(string fragment)
-    {
-        if (fragment.Length == 0)
-            return false;
-
-        var depth = 0;
-        foreach (var c in fragment)
-        {
-            if (c is '{' or '}' or ';' or '\r' or '\n')
-                return false;
-
-            if (c is '(' or '[')
-            {
-                depth++;
-            }
-            else if (c is ')' or ']')
-            {
-                depth--;
-                if (depth < 0)
-                    return false;
-            }
-        }
-
-        return depth == 0 && fragment.IndexOf("/*", StringComparison.Ordinal) < 0;
-    }
+    internal static bool IsSafeFragment(string fragment) => CssSyntax.IsSafeFragment(fragment);
 
     private static class DefaultVariants
     {

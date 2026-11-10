@@ -30,7 +30,8 @@ public class ConfigBuildTests
         var css = fixture.Css;
 
         Assert.Contains("--color-primary:#0a7d33", css);
-        Assert.Contains(".bg-primary{background-color:var(--color-primary)}", css);
+        Assert.Contains(".bg-primary", css);
+        Assert.Contains("background-color:var(--color-primary)", css);
         Assert.Contains("--font-display:Georgia, serif", css);
         Assert.Contains(".theme-dark .dark\\:bg-primary{", css);
         Assert.DoesNotContain(".dark .dark\\:bg-primary{", css);

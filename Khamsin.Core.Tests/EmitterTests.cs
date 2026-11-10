@@ -30,7 +30,7 @@ public class EmitterTests
     public void Escapes_selector_and_applies_pseudo_variant()
     {
         Assert.Equal(
-            "@layer utilities{.hover\\:bg-ocean-600\\/50:hover{background-color:color-mix(in oklab,var(--color-ocean-600) 50%,transparent)}}",
+            "@layer utilities{@media (hover:hover){.hover\\:bg-ocean-600\\/50:hover{background-color:color-mix(in oklab,var(--color-ocean-600) 50%,transparent)}}}",
             Css("hover:bg-ocean-600/50"));
     }
 
@@ -38,7 +38,7 @@ public class EmitterTests
     public void Wraps_breakpoint_variants_in_media_queries()
     {
         Assert.Equal(
-            "@layer utilities{@media (min-width: 48rem){.md\\:hover\\:flex:hover{display:flex}}}",
+            "@layer utilities{@media (min-width:48rem){@media (hover:hover){.md\\:hover\\:flex:hover{display:flex}}}}",
             Css("md:hover:flex"));
     }
 
@@ -46,7 +46,7 @@ public class EmitterTests
     public void Escapes_numeric_variant_prefix_with_a_hex_escape()
     {
         Assert.Equal(
-            "@layer utilities{@media (min-width: 96rem){.\\32 xl\\:flex{display:flex}}}",
+            "@layer utilities{@media (min-width:96rem){.\\32 xl\\:flex{display:flex}}}",
             Css("2xl:flex"));
     }
 
@@ -62,7 +62,7 @@ public class EmitterTests
     public void Emits_group_and_peer_variants()
     {
         Assert.Equal(
-            "@layer utilities{.group:hover .group-hover\\:opacity-50{opacity:0.5}}",
+            "@layer utilities{@media (hover:hover){.group:hover .group-hover\\:opacity-50{opacity:0.5}}}",
             Css("group-hover:opacity-50"));
 
         Assert.Equal(
@@ -152,12 +152,12 @@ public class EmitterTests
     {
         var css = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default);
 
-        Assert.StartsWith("@layer theme,base,utilities;@layer theme{:root{", css);
+        Assert.StartsWith("@layer theme,base,components,utilities;@layer theme{:root{", css);
         Assert.Contains("--spacing:0.25rem", css);
         Assert.Contains("--color-ocean-600:#2f6bc6", css);
         Assert.Contains("--radius-lg:0.5rem", css);
         Assert.Contains("--breakpoint-md:48rem", css);
-        Assert.Contains("@layer base{*,::before,::after,::backdrop{box-sizing:border-box", css);
+        Assert.Contains("@layer base{*,::after,::before,::backdrop{box-sizing:border-box", css);
         Assert.EndsWith("@layer utilities{}", css);
     }
 
@@ -167,9 +167,19 @@ public class EmitterTests
         var withTheme = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default);
         var utilitiesOnly = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default, includeTheme: false);
 
-        Assert.Contains("@layer base{*,::before,::after,::backdrop{box-sizing:border-box", withTheme);
+        Assert.Contains("@layer base{*,::after,::before,::backdrop{box-sizing:border-box", withTheme);
         Assert.DoesNotContain("@layer base", utilitiesOnly);
         Assert.Equal("@layer utilities{}", utilitiesOnly);
+    }
+
+    [Fact]
+    public void Preflight_can_be_disabled_when_the_host_ships_its_own_reset()
+    {
+        var css = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default, includePreflight: false);
+
+        Assert.DoesNotContain("@layer base", css);
+        Assert.Contains("@layer theme{:root{", css);
+        Assert.EndsWith("@layer utilities{}", css);
     }
 
     [Fact]
@@ -188,7 +198,7 @@ public class EmitterTests
     [Fact]
     public void Property_registrations_are_sorted_and_unique()
     {
-        var css = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default);
+        var css = CssEmitter.Emit([], Theme.Default);
         var names = new List<string>();
         var index = 0;
         while ((index = css.IndexOf("@property ", index, StringComparison.Ordinal)) >= 0)
@@ -228,7 +238,7 @@ public class EmitterTests
         Assert.StartsWith("@layer utilities {\n", css);
         Assert.Contains("  .p-4 {\n    padding: calc(var(--spacing) * 4);\n  }\n", css);
         Assert.Contains("  .border {\n    border-width: 1px;\n    border-style: solid;\n  }\n", css);
-        Assert.Contains("  @media (min-width: 48rem) {\n    .md\\:flex {\n      display: flex;\n    }\n  }\n", css);
+        Assert.Contains("  @media (min-width:48rem) {\n    .md\\:flex {\n      display: flex;\n    }\n  }\n", css);
         Assert.EndsWith("}", css);
     }
 
@@ -237,8 +247,8 @@ public class EmitterTests
     {
         var css = CssEmitter.Emit(Array.Empty<ParsedClass>(), Theme.Default, minify: false);
 
-        Assert.StartsWith("@layer theme, base, utilities;\n\n@layer theme {\n  :root {\n    --breakpoint-2xl: 96rem;\n", css);
-        Assert.Contains("\n  }\n}\n\n@layer base {\n  *,::before,::after,::backdrop {\n    box-sizing: border-box;\n", css);
+        Assert.StartsWith("@layer theme, base, components, utilities;\n\n@layer theme {\n  :root {\n    --breakpoint-2xl: 96rem;\n", css);
+        Assert.Contains("\n  }\n}\n\n@layer base {\n  *,::after,::before,::backdrop {\n    box-sizing: border-box;\n", css);
         Assert.Contains("\n}\n\n@layer utilities {\n", css);
     }
 

@@ -24,9 +24,14 @@ closed build-time model. See [docs/utilities.md](docs/utilities.md),
 @inherits KhamsinComponentBase
 
 <button class="@(Defaults + Khamsin)">@ChildContent</button>
+```
 
-@code {
-    private static readonly KhamsinClass Defaults = "bg-ocean-600 px-4 py-2 rounded-md text-white";
+```csharp
+// PrimaryButton.razor.cs
+public partial class PrimaryButton
+{
+    [KhamsinClasses]
+    private const string Defaults = "bg-ocean-600 px-4 py-2 rounded-md text-white";
 }
 ```
 
@@ -36,7 +41,7 @@ both are statically reachable.
 ## Install
 
 ```xml
-<PackageReference Include="Khamsin" Version="0.3.0" />
+<PackageReference Include="Khamsin" Version="0.4.0" />
 ```
 
 The package carries the runtime (`lib/net8.0`), the analyzer and manifest generator
@@ -66,8 +71,9 @@ app.MapKhamsinCss();
 
 1. The source generator reads `.razor` files as `AdditionalFiles` and emits a
    `[KhamsinManifest(Classes = "…", Uses = new[] { typeof(A) })]` part for every component, plus one
-   assembly-level manifest for `Kx` literals in helper classes. Generic components (`@typeparam`)
-   keep their manifest on the real generic type and are referenced as open generics such as
+   assembly-level manifest for `Kx`/`Cn` literals and `[KhamsinClasses]` members. The attribute path
+   is semantic Roslyn evaluation, never text scanning. Generic components (`@typeparam`) keep their
+   manifest on the real generic type and are referenced as open generics such as
    `typeof(Picker<>)`.
 2. After `CoreCompile`, the MSBuild task opens the consumer assembly and finds the components it
    renders through `RenderTreeBuilder.OpenComponent<T>` metadata. It also scans copy-local
@@ -75,9 +81,9 @@ app.MapKhamsinCss();
    manifests and component edges from packages, including older packages whose generic components
    carry manifests on a non-generic stub.
 3. It follows each component's `Uses` transitively through referenced assemblies, supplemented by
-   per-type `OpenComponent<T>` edges read from IL, adds the consumer's own sources, and writes
-   `obj/<configuration>/<tfm>/khamsin.css` containing only those classes. Components from a library
-   that the app never renders contribute nothing.
+   per-type `OpenComponent<T>` edges read from IL, adds the consumer assembly's own manifests, and
+   writes `obj/<configuration>/<tfm>/khamsin.css` containing only those classes. Components from a
+   library that the app never renders contribute nothing.
 4. The file is registered as a static web asset (and copied to the output for other project types).
 
 The generated theme also registers Khamsin's internal `--khamsin-*` composition variables with
@@ -131,6 +137,20 @@ conflicts last-wins — every string in it must still be a literal so the build 
 ```razor
 <div class="@Cn.Of("p-4", compact ? "p-2" : "p-8", (primary, "bg-ocean-600"))">…</div>
 ```
+
+Closed class lists can also live in C#. Annotate a field or property with `[KhamsinClasses]`; the
+source generator evaluates literals, verbatim/raw strings, compile-time interpolation, concatenation,
+ternaries, null-coalescing and references to constants or other annotated members:
+
+```csharp
+[KhamsinClasses] private const string Defaults = "rounded-lg border bg-white p-4";
+[KhamsinClasses] private static string Pair => Defaults + " shadow-md";
+```
+
+Dynamic values in code-behind are reported as KHM008 and contribute no partial classes. Members can
+live in a `.razor.cs` partial class or directly in a Razor `@code`/`@functions` block; the generator
+parses those blocks itself because they are not part of the compilation until the Razor compiler
+runs.
 
 Interpolation, concatenation and variables flowing into `Khamsin` or `Kx.*` fail the build with
 KHM001. See [docs/utilities.md](docs/utilities.md) for the supported classes and variants and

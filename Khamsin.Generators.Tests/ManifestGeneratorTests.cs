@@ -14,11 +14,6 @@ public sealed class ManifestGeneratorTests
             <section class="p-4 bg-ink-50">
                 <Child Khamsin="@("mt-2")" />
             </section>
-
-            @code
-            {
-                private static readonly KhamsinClass Defaults = "rounded-lg";
-            }
             """;
 
         var (result, _, diagnostics) = GeneratorHarness.Run(new[] { (Path, razor) });
@@ -28,7 +23,7 @@ public sealed class ManifestGeneratorTests
         Assert.Contains(generated, source => source.Contains("[global::Khamsin.KhamsinManifestAttribute(", StringComparison.Ordinal));
 
         var manifest = generated.Single(source => source.Contains("partial class Widget", StringComparison.Ordinal));
-        Assert.Contains("Classes=\"mt-2 rounded-lg p-4 bg-ink-50\"", manifest, StringComparison.Ordinal);
+        Assert.Contains("Classes=\"mt-2 p-4 bg-ink-50\"", manifest, StringComparison.Ordinal);
         Assert.Contains("Uses=new global::System.Type[] { typeof(global::Sample.Components.Child) }", manifest, StringComparison.Ordinal);
         Assert.Contains("public partial class Widget", manifest, StringComparison.Ordinal);
     }
@@ -201,7 +196,7 @@ public sealed class ManifestGeneratorTests
     }
 
     [Fact]
-    public void Expression_bodied_class_members_are_extracted()
+    public void Expression_bodied_annotated_class_members_are_extracted()
     {
         var extra = "using Khamsin;\n" + GeneratorHarness.Components + """
 
@@ -209,14 +204,16 @@ public sealed class ManifestGeneratorTests
             {
                 internal static class Styles
                 {
+                    [KhamsinClasses]
                     internal static string Row => "rounded-lg " + (Enabled ? "shadow-md" : "shadow-sm");
                     internal static bool Enabled = true;
                 }
             }
             """;
 
-        var (result, _, _) = GeneratorHarness.Run(Array.Empty<(string, string)>(), extra);
+        var (result, _, diagnostics) = GeneratorHarness.Run(Array.Empty<(string, string)>(), extra);
 
+        Assert.Empty(diagnostics.Where(diagnostic => diagnostic.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error));
         var assembly = Assert.Single(
             result.GeneratedTrees.Select(tree => tree.ToString()),
             source => source.Contains("assembly: global::Khamsin.KhamsinManifestAttribute", StringComparison.Ordinal));

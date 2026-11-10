@@ -46,12 +46,16 @@ public static class SpacingScale
         ["96"] = "96",
     };
 
-    public static bool IsKnown(string key) => key == "px" || Multipliers.ContainsKey(key);
+    public static bool IsKnown(string key) => key == "px" || Multipliers.ContainsKey(key) || TryParseDynamic(key, out _);
 
     /// <summary>Scale keys available to utilities that re-use the numeric steps.</summary>
     internal static IEnumerable<string> Steps => Multipliers.Keys;
 
-    /// <summary>Formats the spacing expression for a scale key, negating when requested.</summary>
+    /// <summary>
+    /// Formats the spacing expression for a scale key, negating when requested. Beyond the curated
+    /// map any canonical non-negative number is accepted (Tailwind v4's dynamic spacing): utilities
+    /// such as <c>w-42</c> or <c>w-4.5</c> compute <c>calc(var(--spacing) * …)</c> on demand.
+    /// </summary>
     public static bool TryFormat(string key, bool negative, out string value)
     {
         if (key == "px")
@@ -60,20 +64,56 @@ public static class SpacingScale
             return true;
         }
 
-        if (!Multipliers.TryGetValue(key, out var multiplier))
+        if (Multipliers.TryGetValue(key, out var multiplier))
         {
-            value = string.Empty;
-            return false;
-        }
+            if (multiplier == "0")
+            {
+                value = "0";
+                return true;
+            }
 
-        if (multiplier == "0")
-        {
-            value = "0";
+            value = $"calc(var(--spacing) * {(negative ? "-" : string.Empty)}{multiplier})";
             return true;
         }
 
-        value = "calc(var(--spacing) * " + (negative ? "-" : string.Empty) + multiplier + ")";
-        return true;
+        if (TryParseDynamic(key, out var number))
+        {
+            value = number == 0 ? 
+                "0" : 
+                $"calc(var(--spacing) * {(negative ? "-" : string.Empty)}{FormatNumber(number)})";
+            return true;
+        }
+
+        value = string.Empty;
+        return false;
+    }
+
+    /// <summary>
+    /// Canonical non-negative numbers only: no sign, exponent, leading zeros or trailing dot —
+    /// <c>42</c> and <c>4.5</c> parse, <c>07</c>, <c>1e3</c> and <c>.5</c> do not.
+    /// </summary>
+    private static bool TryParseDynamic(string key, out double number)
+    {
+        number = 0;
+        if (key.Length is 0 or > 12)
+            return false;
+
+        var dot = key.IndexOf('.');
+        if (dot >= 0 && (dot == 0 || dot == key.Length - 1 || key.IndexOf('.', dot + 1) >= 0))
+            return false;
+
+        foreach (var c in key)
+        {
+            if (c is >= '0' and <= '9' or '.')
+                continue;
+
+            return false;
+        }
+
+        if (key[0] == '0' && key.Length > 1 && key[1] != '.')
+            return false;
+
+        return double.TryParse(key, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
     }
 
     /// <summary>Formats a fraction such as <c>1/3</c> as a percentage, or fails when malformed.</summary>
@@ -92,7 +132,7 @@ public static class SpacingScale
             return false;
 
         var percentage = numerator * 100d / denominator;
-        value = (negative ? "-" : string.Empty) + FormatNumber(percentage) + "%";
+        value = $"{(negative ? "-" : string.Empty)}{FormatNumber(percentage)}%";
         return true;
     }
 

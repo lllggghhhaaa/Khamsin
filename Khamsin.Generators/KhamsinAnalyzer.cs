@@ -55,10 +55,9 @@ public sealed class KhamsinAnalyzer : DiagnosticAnalyzer
     private static KhamsinConfig? ReadOwnConfig(AnalyzerOptions options)
     {
         var provider = options.AnalyzerConfigOptionsProvider;
-        if (provider?.GlobalOptions.TryGetValue("build_property.KhamsinConfig", out var configuredName) != true)
+        if (!provider.GlobalOptions.TryGetValue("build_property.KhamsinConfig", out var name))
             return null;
 
-        var name = configuredName ?? string.Empty;
         if (name.Length == 0)
             return null;
 
@@ -72,10 +71,7 @@ public sealed class KhamsinAnalyzer : DiagnosticAnalyzer
                 match = file;
         }
 
-        if (match is null)
-            return null;
-
-        var text = match.GetText()?.ToString();
+        var text = match?.GetText()?.ToString();
         if (text is null)
             return null;
 
@@ -99,9 +95,6 @@ public sealed class KhamsinAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeClassLiteral(SyntaxNodeAnalysisContext context, KhamsinEngine engine)
     {
-        if (!KxSyntax.IsClassLiteralCandidate(context.Node))
-            return;
-
         var initializer = KxSyntax.Initializer(context.Node);
         if (initializer is null)
             return;
@@ -153,7 +146,7 @@ public sealed class KhamsinAnalyzer : DiagnosticAnalyzer
         foreach (var expression in nonLiterals)
         {
             var text = expression.ToString();
-            if (text.Length > 60) text = text.Substring(0, 60) + "...";
+            if (text.Length > 60) text = $"{text.Substring(0, 60)}...";
 
             context.ReportDiagnostic(Diagnostic.Create(Diagnostics.NonLiteralInput, expression.GetLocation(), text));
         }

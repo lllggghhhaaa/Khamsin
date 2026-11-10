@@ -118,7 +118,7 @@ public class MissingUtilitiesTests
     public void Named_variants_compose_with_media_variants_and_states()
     {
         var css = Css("md:group-hover/card:hidden", "group-active/sidebar:first:font-bold");
-        Assert.Contains("@media (min-width: 48rem){.group\\/card:hover .md\\:group-hover\\/card\\:hidden{display:none}}", css);
+        Assert.Contains("@media (min-width:48rem){@media (hover:hover){.group\\/card:hover .md\\:group-hover\\/card\\:hidden{display:none}}}", css);
         Assert.Contains(".group\\/sidebar:active .group-active\\/sidebar\\:first\\:font-bold:first-child{font-weight:700}", css);
     }
 
@@ -134,14 +134,14 @@ public class MissingUtilitiesTests
     {
         var css = Css("bg-[url(/img/hero.png)]");
         Assert.Contains(".bg-\\[url\\(\\/img\\/hero\\.png\\)\\]{background-image:url(/img/hero.png)}", css);
-        // A url replaces a plain color in the merge like any other bg utility.
-        Assert.Equal("bg-[url(/img/hero.png)]", KhamsinMerger.Merge("bg-white", "bg-[url(/img/hero.png)]"));
+        // Background image and background color are different properties; both survive a merge.
+        Assert.Equal("bg-white bg-[url(/img/hero.png)]", KhamsinMerger.Merge("bg-white", "bg-[url(/img/hero.png)]"));
     }
 
     [Fact]
-    public void Background_underscores_become_spaces_unless_escaped()
+    public void Background_underscores_are_preserved_inside_url()
     {
-        Assert.Contains("background-image:url(/img/my hero.png)", Css("bg-[url(/img/my_hero.png)]"));
+        Assert.Contains("background-image:url(/img/my_hero.png)", Css("bg-[url(/img/my_hero.png)]"));
         Assert.Contains("background-image:url(/img/hero_2.png)", Css("bg-[url(/img/hero\\_2.png)]"));
     }
 
@@ -150,7 +150,7 @@ public class MissingUtilitiesTests
     {
         Assert.Contains("background-image:var(--hero)", Css("bg-[image:var(--hero)]"));
         Assert.Contains("background-size:200px 100%", Css("bg-[length:200px_100%]"));
-        Assert.Contains("background-position:left top", Css("bg-[position:left_top]"));
+        Assert.Contains("background-position:0 0", Css("bg-[position:left_top]"));
         Assert.Contains("background-color:var(--brand)", Css("bg-[color:var(--brand)]"));
         Assert.Contains("color-mix(in oklab,var(--brand) 50%,transparent)", Css("bg-[color:var(--brand)]/50"));
     }

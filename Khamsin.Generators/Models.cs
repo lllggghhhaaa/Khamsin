@@ -118,9 +118,64 @@ internal sealed class ConfigInput
     internal string Json { get; }
 }
 
+/// <summary>A dynamic expression found inside a <c>[KhamsinClasses]</c> member.</summary>
+internal sealed class KhamsinClassesDiagnostic(string text, Location location) : IEquatable<KhamsinClassesDiagnostic>
+{
+    public string Text { get; } = text;
+
+    public Location Location { get; } = location;
+
+    public bool Equals(KhamsinClassesDiagnostic? other)
+    {
+        if (other is null || !string.Equals(Text, other.Text, StringComparison.Ordinal))
+            return false;
+
+        return Location.SourceSpan.Equals(other.Location.SourceSpan) &&
+               string.Equals(Location.SourceTree?.FilePath, other.Location.SourceTree?.FilePath, StringComparison.Ordinal);
+    }
+
+    public override bool Equals(object? obj) => Equals(obj as KhamsinClassesDiagnostic);
+
+    public override int GetHashCode() => Text.GetHashCode() * 31 + Location.SourceSpan.Start;
+}
+
+/// <summary>Manifests and diagnostics produced by the <c>[KhamsinClasses]</c> attribute.</summary>
+internal sealed class KhamsinClassesResult(
+    ImmutableArray<KxManifest> manifests,
+    ImmutableArray<KhamsinClassesDiagnostic> diagnostics)
+    : IEquatable<KhamsinClassesResult>
+{
+    public static readonly KhamsinClassesResult Empty = new([], []);
+
+    public ImmutableArray<KxManifest> Manifests { get; } = manifests;
+
+    public ImmutableArray<KhamsinClassesDiagnostic> Diagnostics { get; } = diagnostics;
+
+    public bool Equals(KhamsinClassesResult? other)
+    {
+        if (other is null || Manifests.Length != other.Manifests.Length || Diagnostics.Length != other.Diagnostics.Length)
+            return false;
+
+        for (var i = 0; i < Manifests.Length; i++)
+            if (!Manifests[i].Equals(other.Manifests[i]))
+                return false;
+
+        for (var i = 0; i < Diagnostics.Length; i++)
+            if (!Diagnostics[i].Equals(other.Diagnostics[i]))
+                return false;
+
+        return true;
+    }
+
+    public override bool Equals(object? obj) => Equals(obj as KhamsinClassesResult);
+
+    public override int GetHashCode() => Manifests.Length * 31 + Diagnostics.Length;
+}
+
 internal sealed class GeneratorInputs(
     ImmutableArray<RazorInput> razorFiles,
     ImmutableArray<KxManifest> kxManifests,
+    KhamsinClassesResult classes,
     ProjectSettings settings,
     Compilation compilation,
     ConfigInput config)
@@ -128,6 +183,8 @@ internal sealed class GeneratorInputs(
     public ImmutableArray<RazorInput> RazorFiles { get; } = razorFiles;
 
     public ImmutableArray<KxManifest> KxManifests { get; } = kxManifests;
+
+    public KhamsinClassesResult Classes { get; } = classes;
 
     public ProjectSettings Settings { get; } = settings;
 

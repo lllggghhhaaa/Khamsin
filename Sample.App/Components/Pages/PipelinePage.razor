@@ -108,6 +108,8 @@
         CssSize = css.Length;
 
         var passed = new Func<string, bool>(needle => css.Contains(needle, StringComparison.Ordinal));
+        var mediaQuery = new Func<string, bool>(needle =>
+            css.Replace(" ", string.Empty, StringComparison.Ordinal).Contains(needle, StringComparison.Ordinal));
 
         ExtractionChecks =
         [
@@ -124,7 +126,7 @@
             new("Important modifier (!text-ember-700 on /variants)", ".\\!text-ember-700", passed(".\\!text-ember-700{")),
             new("Variant chain (dark:bg-ink-900 via the configured .theme-dark prefix)", ".theme-dark .dark\\:bg-ink-900", passed(".theme-dark .dark\\:bg-ink-900{")),
             new("Arbitrary selector ([&>li]:mt-1 on /variants)", ">li", passed(">li")),
-            new("Breakpoint variant (sm:bg-teal-200 on /responsive)", "@media (min-width: 40rem)", passed("(min-width: 40rem)")),
+            new("Breakpoint variant (sm:bg-teal-200 on /responsive)", "@media (min-width: 40rem)", mediaQuery("(min-width:40rem)")),
         ];
 
         ConfigChecks =
@@ -135,7 +137,7 @@
             new("Config font token (--font-display)", "--font-display:", passed("--font-display:")),
             new("Config font utility (font-display on /)", ".font-display", passed(".font-display{")),
             new("Config radius token (rounded-card on /)", ".rounded-card", passed(".rounded-card{")),
-            new("Config breakpoint variant (3xl:inline on /)", "(min-width: 112rem)", passed("(min-width: 112rem)")),
+            new("Config breakpoint variant (3xl:inline on /)", "(min-width: 112rem)", mediaQuery("(min-width:112rem)")),
         ];
 
         EffectsChecks =

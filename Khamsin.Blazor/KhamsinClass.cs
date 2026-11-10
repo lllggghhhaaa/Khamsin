@@ -5,19 +5,15 @@ namespace Khamsin;
 /// convertible from <see cref="string"/>; combining two values merges them with conflict
 /// resolution, later winning.
 /// </summary>
-public readonly struct KhamsinClass : IEquatable<KhamsinClass>
+public readonly struct KhamsinClass(string? value) : IEquatable<KhamsinClass>
 {
     public static readonly KhamsinClass Empty = new(string.Empty);
 
-    private readonly string? _value;
-
-    public KhamsinClass(string? value)
-    {
-        _value = value;
-    }
-
     /// <summary>Never null, including for <c>default(KhamsinClass)</c>.</summary>
-    public string Value => _value ?? string.Empty;
+    public string Value
+    {
+        get => field ?? string.Empty;
+    } = value;
 
     public bool IsEmpty => Value.Length == 0;
 
