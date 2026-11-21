@@ -140,6 +140,46 @@ public class ExtractionTests
     }
 
     [Fact]
+    public void Cn_calls_with_embedded_quotes_and_member_chains_are_extracted()
+    {
+        // class="@Cn.Of("...", (open, "a", "b")).Value" — the call's raw quotes must not end
+        // the attribute value, and the .Value member chain must not surface as a class token.
+        const string razor = """
+            <div class="@Cn.Of("px-6 pb-5 text-sm", (open, "opacity-100", "opacity-0")).Value">x</div>
+            <div class="flex @Cn.Of("hover:bg-muted/40", (open, "bg-card", "bg-background")).Value items-center">y</div>
+            """;
+
+        var scan = RazorSourceScanner.Scan(razor);
+
+        var values = scan.AuthorLiterals.Select(literal => literal.Value).ToList();
+        Assert.Contains("pb-5", values);
+        Assert.Contains("px-6", values);
+        Assert.Contains("text-sm", values);
+        Assert.Contains("opacity-100", values);
+        Assert.Contains("opacity-0", values);
+        Assert.Contains("flex", values);
+        Assert.Contains("items-center", values);
+        Assert.Contains("hover:bg-muted/40", values);
+        Assert.Contains("bg-card", values);
+        Assert.Contains("bg-background", values);
+
+        Assert.DoesNotContain(scan.Literals, literal =>
+            literal.Value.Contains(".Value") ||
+            literal.Value.Contains("Of(") ||
+            literal.Value.StartsWith('.'));
+        Assert.Empty(scan.NonLiteralUsages);
+    }
+
+    [Fact]
+    public void Dotted_class_references_without_a_call_stay_silent()
+    {
+        var scan = RazorSourceScanner.Scan("<div class=\"@current.Options.Class\"></div>");
+
+        Assert.DoesNotContain(scan.Literals, literal => literal.Value.Contains("Options"));
+        Assert.Empty(scan.References);
+    }
+
+    [Fact]
     public void Khamsin_attribute_with_cn_call_is_not_flagged_non_literal()
     {
         var scan = RazorSourceScanner.Scan("""<div Khamsin="@(Cn.Of(SomeClasses()))">x</div>""");

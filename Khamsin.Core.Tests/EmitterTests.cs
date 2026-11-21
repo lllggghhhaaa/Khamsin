@@ -27,6 +27,31 @@ public class EmitterTests
     }
 
     [Fact]
+    public void Transition_transform_covers_the_individual_transform_properties()
+    {
+        // translate/rotate/scale utilities emit the individual CSS properties, so the
+        // transition must list them or rotate-180-style transitions never animate.
+        Assert.Contains(
+            "transition-property:transform,translate,scale,rotate",
+            Css("transition-transform"));
+    }
+
+    [Fact]
+    public void Duration_utilities_emit_the_tw_duration_variable()
+    {
+        Assert.Contains("--tw-duration:300ms;transition-duration:300ms", Css("duration-300"));
+        Assert.Contains("--tw-duration:var(--custom);transition-duration:var(--custom)", Css("duration-(--custom)"));
+    }
+
+    [Fact]
+    public void Animate_in_reads_the_tw_duration_variable()
+    {
+        Assert.Contains(
+            "animation:khamsin-enter var(--tw-duration,0.15s) var(--ease-out) backwards",
+            Css("animate-in"));
+    }
+
+    [Fact]
     public void Escapes_selector_and_applies_pseudo_variant()
     {
         Assert.Equal(

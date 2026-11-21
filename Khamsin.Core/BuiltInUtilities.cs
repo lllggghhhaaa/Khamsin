@@ -323,9 +323,9 @@ internal static class BuiltInUtilities
             Static("transition-all", "transition-property:all;transition-timing-function:var(--ease-out);transition-duration:150ms", "transition", 951),
             Static("transition-colors", "transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke;transition-timing-function:var(--ease-out);transition-duration:150ms", "transition", 952),
             Static("transition-opacity", "transition-property:opacity;transition-timing-function:var(--ease-out);transition-duration:150ms", "transition", 953),
-            Static("transition-transform", "transition-property:transform;transition-timing-function:var(--ease-out);transition-duration:150ms", "transition", 954),
+            Static("transition-transform", "transition-property:transform,translate,scale,rotate;transition-timing-function:var(--ease-out);transition-duration:150ms", "transition", 954),
             Static("transition-none", "transition-property:none", "transition", 955),
-            new UtilityEntry("duration", UtilityKind.Enum, "duration", 960, template: "transition-duration:{v}ms", values: ToDictionary(("75", "transition-duration:75ms"), ("100", "transition-duration:100ms"), ("150", "transition-duration:150ms"), ("200", "transition-duration:200ms"), ("300", "transition-duration:300ms"), ("500", "transition-duration:500ms"), ("700", "transition-duration:700ms"), ("1000", "transition-duration:1000ms")), arbitraryTemplate: "transition-duration:{v}"),
+            new UtilityEntry("duration", UtilityKind.Enum, "duration", 960, template: "--tw-duration:{v}ms;transition-duration:{v}ms", values: ToDictionary(("75", "--tw-duration:75ms;transition-duration:75ms"), ("100", "--tw-duration:100ms;transition-duration:100ms"), ("150", "--tw-duration:150ms;transition-duration:150ms"), ("200", "--tw-duration:200ms;transition-duration:200ms"), ("300", "--tw-duration:300ms;transition-duration:300ms"), ("500", "--tw-duration:500ms;transition-duration:500ms"), ("700", "--tw-duration:700ms;transition-duration:700ms"), ("1000", "--tw-duration:1000ms;transition-duration:1000ms")), arbitraryTemplate: "--tw-duration:{v};transition-duration:{v}"),
             TokenEnum("ease", "ease", 965, "transition-timing-function", "ease", theme.Eases, "transition-timing-function:{v}"),
             new UtilityEntry("delay", UtilityKind.Enum, "delay", 970, template: "transition-delay:{v}ms", values: ToDictionary(("75", "transition-delay:75ms"), ("100", "transition-delay:100ms"), ("150", "transition-delay:150ms"), ("200", "transition-delay:200ms"), ("300", "transition-delay:300ms"), ("500", "transition-delay:500ms"), ("700", "transition-delay:700ms"), ("1000", "transition-delay:1000ms")), arbitraryTemplate: "transition-delay:{v}"),
 
@@ -638,7 +638,13 @@ internal static class BuiltInUtilities
             "animation",
             946,
             template: "animation:{v}",
-            values: ToDictionary(("", "animation:khamsin-enter 0.15s var(--ease-out) both")),
+            // The duration reads the --tw-duration variable the duration-* utilities set, so
+            // `animate-in duration-300 ease-emphasized` composes like Tailwind's animate plugin.
+            // Fill is backwards, not both: the enter keyframes include a transform, and a
+            // forwards fill would leave an identity transform on the element after the
+            // animation, turning it into a containing block that breaks position:fixed
+            // descendants (popovers, dialogs) anchored inside animated containers.
+            values: ToDictionary(("", "animation:khamsin-enter var(--tw-duration,0.15s) var(--ease-out) backwards")),
             arbitraryTemplate: "animation:{v}"));
         entries.Add(new UtilityEntry(
             "animate-out",
@@ -646,7 +652,9 @@ internal static class BuiltInUtilities
             "animation",
             947,
             template: "animation:{v}",
-            values: ToDictionary(("", "animation:khamsin-exit 0.15s var(--ease-out) both")),
+            // Exits keep a forwards fill: the element is unmounted right after the animation,
+            // and holding the end state (opacity 0) avoids a one-frame flash back to opacity 1.
+            values: ToDictionary(("", "animation:khamsin-exit var(--tw-duration,0.15s) var(--ease-out) both")),
             arbitraryTemplate: "animation:{v}"));
 
         // fade-in-<opacity>, zoom-in-<percent> and slide-in-from-<edge>-<spacing> set the enter

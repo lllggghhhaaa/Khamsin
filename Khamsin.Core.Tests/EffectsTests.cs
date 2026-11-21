@@ -77,7 +77,7 @@ public class EffectsTests
     public void Enter_composition_sets_the_variables_and_keyframes()
     {
         var css = Css("animate-in", "fade-in-50", "zoom-in-95", "slide-in-from-top-2");
-        Assert.Contains(".animate-in{animation:khamsin-enter 0.15s var(--ease-out) both}", css);
+        Assert.Contains(".animate-in{animation:khamsin-enter var(--tw-duration,0.15s) var(--ease-out) backwards}", css);
         Assert.Contains(".fade-in-50{--khamsin-enter-opacity:0.5}", css);
         Assert.Contains(".zoom-in-95{--khamsin-enter-scale:.95}", css);
         Assert.Contains(".slide-in-from-top-2{--khamsin-enter-translate-y:calc(var(--spacing) * -2)}", css);
@@ -91,7 +91,7 @@ public class EffectsTests
     public void Exit_composition_and_merger_keep_the_pieces_together()
     {
         var css = Css("animate-out", "fade-out", "slide-out-to-right-4");
-        Assert.Contains(".animate-out{animation:khamsin-exit 0.15s var(--ease-out) both}", css);
+        Assert.Contains(".animate-out{animation:khamsin-exit var(--tw-duration,0.15s) var(--ease-out) both}", css);
         Assert.Contains(".fade-out{--khamsin-exit-opacity:0}", css);
         Assert.Contains(".slide-out-to-right-4{--khamsin-exit-translate-x:calc(var(--spacing) * 4)}", css);
         Assert.Contains("@keyframes khamsin-exit{", css);

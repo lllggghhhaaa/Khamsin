@@ -313,6 +313,23 @@ public static class RazorSourceScanner
                 continue;
             }
 
+            // A call expression such as @Cn.Of("...", (open, "a", "b")).Value carries raw quotes
+            // outside any @(...) wrapper; balance its argument list instead of ending the value at
+            // the first embedded quote.
+            if (c == '@' && depth == 0)
+            {
+                var probe = index + 1;
+                while (probe < text.Length && (char.IsLetterOrDigit(text[probe]) || text[probe] is '_' or '.'))
+                    probe++;
+
+                if (probe > index + 1 && probe < text.Length && text[probe] == '(')
+                {
+                    depth++;
+                    index = probe + 1;
+                    continue;
+                }
+            }
+
             if (depth > 0)
             {
                 if (c == '@' && index + 1 < text.Length && text[index + 1] == '"')

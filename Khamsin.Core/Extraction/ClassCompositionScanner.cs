@@ -76,20 +76,49 @@ namespace Khamsin.Extraction
 
                     CollectExpressionLiterals(
                         value.Substring(after + 1, close - after - 1), valueOffset + after + 1, literals, group, references);
-                    index = close + 1;
+                    index = SkipMemberChain(value, close + 1);
                     continue;
                 }
 
                 if (char.IsLetter(value[after]) || value[after] == '_')
                 {
                     var start = after;
-                    while (after < value.Length && (char.IsLetterOrDigit(value[after]) || value[after] == '_'))
+                    while (after < value.Length && (char.IsLetterOrDigit(value[after]) || value[after] is '_' or '.'))
                         after++;
 
                     var name = value.Substring(start, after - start);
 
-                    if (after >= value.Length || value[after] != '.')
+                    // A call expression such as @Cn.Of("...", (open, "a", "b")).Value: collect the
+                    // argument literals, then swallow the trailing member chain so fragments like
+                    // .Value never surface as class tokens.
+                    if (after < value.Length && value[after] == '(')
+                    {
+                        var callClose = FindClosingParenthesis(value, after);
+                        if (callClose < 0)
+                            break;
+
+                        CollectExpressionLiterals(
+                            value.Substring(after + 1, callClose - after - 1), valueOffset + after + 1, literals, group, references);
+
+                        // Non-composer calls (@CardClass(theme)) are chased through the method body;
+                        // the Cn/Kx composers are fully handled by the literal collection above.
+                        if (!name.StartsWith("Cn.", StringComparison.Ordinal) &&
+                            !name.StartsWith("Kx.", StringComparison.Ordinal) &&
+                            !name.StartsWith("Khamsin.", StringComparison.Ordinal))
+                            references.Add(new RazorClassReference(name, valueOffset + start));
+
+                        index = SkipMemberChain(value, callClose + 1);
+                        continue;
+                    }
+
+                    // A dotted chain that is not a call (@current.Options.Class) cannot be chased to
+                    // a declaration by name; consume it silently instead of leaking fragments.
+                    if (name.IndexOf('.') < 0 &&
+                        (after >= value.Length || value[after] != '.'))
                         references.Add(new RazorClassReference(name, valueOffset + start));
+
+                    index = after;
+                    continue;
                 }
 
                 index = after;
@@ -476,6 +505,43 @@ namespace Khamsin.Extraction
             return -1;
         }
 
+        /// <summary>
+        /// Skips a trailing member-access chain after a call (<c>.Value</c>, <c>.ToString()</c>,
+        /// <c>.Inner.Prop</c>) so expression fragments never leak into the class-token stream.
+        /// </summary>
+        private static int SkipMemberChain(string text, int index)
+        {
+            while (index < text.Length)
+            {
+                var cursor = index;
+                while (cursor < text.Length && char.IsWhiteSpace(text[cursor])) cursor++;
+
+                if (cursor >= text.Length || text[cursor] != '.')
+                    return index;
+
+                cursor++;
+                var start = cursor;
+                while (cursor < text.Length && (char.IsLetterOrDigit(text[cursor]) || text[cursor] == '_'))
+                    cursor++;
+
+                if (cursor == start)
+                    return index;
+
+                if (cursor < text.Length && text[cursor] == '(')
+                {
+                    var close = FindClosingParenthesis(text, cursor);
+                    if (close < 0)
+                        return index;
+
+                    cursor = close + 1;
+                }
+
+                index = cursor;
+            }
+
+            return index;
+        }
+
         private static int FindStatementEnd(string text, int start)
         {
             var depth = 0;
@@ -489,17 +555,11 @@ namespace Khamsin.Extraction
                 }
 
                 if (c is '(' or '[' or '{')
-                {
                     depth++;
-                }
                 else if (c is ')' or ']' or '}')
-                {
                     depth--;
-                }
                 else if (c == ';' && depth <= 0)
-                {
                     return i;
-                }
             }
 
             return text.Length;

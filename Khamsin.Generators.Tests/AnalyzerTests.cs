@@ -172,7 +172,7 @@ public sealed class AnalyzerTests
 
         var compilation = await document.Project.GetCompilationAsync();
         Assert.NotNull(compilation);
-        var diagnostics = await compilation!.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new KhamsinAnalyzer()))
+        var diagnostics = await compilation!.WithAnalyzers([new KhamsinAnalyzer()])
             .GetAnalyzerDiagnosticsAsync(CancellationToken.None);
         var diagnostic = diagnostics.Single(d => d.Id == "KHM002");
 

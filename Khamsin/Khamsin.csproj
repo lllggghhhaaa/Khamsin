@@ -9,7 +9,7 @@
     <!-- The task assemblies intentionally live under tasks/, not lib/. -->
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
     <PackageId>Khamsin</PackageId>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Authors>lllggghhhaaa</Authors>
     <Copyright>Copyright (c) 2026 Khamsin contributors</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -18,7 +18,7 @@
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>0.4.0 restores extraction of Cn/Kx literals and [KhamsinClasses] members from Razor @code/@functions blocks by parsing the block text directly; code-behind extraction remains semantic. 0.4.0: Tailwind CSS v4 compatibility: v4 layer prelude and cascade order, property-based utility ordering, hover media wrappers, structural arbitrary variants, max-*/min-* breakpoint semantics, and a corrected Preflight in the base layer. Adds semantic [KhamsinClasses] extraction for closed class lists in C# and Razor code-behind, replacing the removed lexical C# scanners; dynamic values report KHM008. Custom CSS keeps its authored layers instead of being forced into base. Breaking: CSharpSourceScanner and Find*Literals APIs are removed.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.4.1 changes animate-in to a backwards animation fill: the enter keyframes include a transform, and the previous forwards fill left an identity transform on the element after the animation, making it a containing block that broke position:fixed descendants (popover panels, non-modal dialogs) anchored inside animated containers. animate-out keeps its forwards fill because exits unmount right after the animation. 0.4.1: fixes class extraction from markup attributes whose value is a call expression with embedded quotes (class="@Cn.Of("...", (cond, "a", "b")).Value"); transition-transform covers the individual transform, translate, scale and rotate properties; duration-* emits the --tw-duration variable that animate-in/animate-out consume.</PackageReleaseNotes>
     <PackageTags>blazor;css;utility-css;dotnet;msbuild;source-generator</PackageTags>
   </PropertyGroup>
 
