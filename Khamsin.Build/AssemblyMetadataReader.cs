@@ -108,25 +108,26 @@ internal static class AssemblyMetadataReader
                 continue;
             }
 
-            var (json, css) = ReadConfigJsonAndCss(reader, handle);
+            var (json, css, utilities) = ReadConfigJsonAndCss(reader, handle);
             if (json is not null)
-                result.Configs.Add(new ConfigInfo(assemblyName, json, css));
+                result.Configs.Add(new ConfigInfo(assemblyName, json, css, utilities));
         }
     }
 
-    /// <summary>Reads the <c>Json</c> named argument from a <c>KhamsinConfigAttribute</c> blob.</summary>
-    private static (string? Json, string Css) ReadConfigJsonAndCss(MetadataReader reader, CustomAttributeHandle handle)
+    /// <summary>Reads the <c>Json</c>, <c>Css</c> and <c>Utilities</c> named arguments from a <c>KhamsinConfigAttribute</c> blob.</summary>
+    private static (string? Json, string Css, string Utilities) ReadConfigJsonAndCss(MetadataReader reader, CustomAttributeHandle handle)
     {
         var css = string.Empty;
+        var utilities = string.Empty;
 
         var attribute = reader.GetCustomAttribute(handle);
         var attributeType = TypeNames.FromAttributeType(reader, attribute);
         if (!string.Equals(attributeType, ConfigAttributeName, StringComparison.Ordinal))
-            return (null, "");
+            return (null, "", "");
 
         var blob = reader.GetBlobReader(attribute.Value);
         if (blob.Length < 4 || blob.ReadUInt16() != 0x0001)
-            return (null, "");
+            return (null, "", "");
 
         var namedCount = blob.ReadUInt16();
         for (var i = 0; i < namedCount; i++)
@@ -150,28 +151,31 @@ internal static class AssemblyMetadataReader
             if (!isArray && elementType == 0x0E && string.Equals(name, "Json", StringComparison.Ordinal))
             {
                 var json = blob.ReadSerializedString() ?? string.Empty;
-                // Continue scanning for the Css named argument after Json.
+                // Continue scanning for the Css and Utilities named arguments after Json; the
+                // generator may emit any subset in any order.
                 for (var j = i + 1; j < namedCount; j++)
                 {
                     if (blob.RemainingBytes < 2) break;
                     blob.ReadByte();
-                    var cssElementType = blob.ReadByte();
-                    var cssIsArray = false;
-                    if (cssElementType == 0x1D) { cssIsArray = true; cssElementType = blob.ReadByte(); }
-                    var cssName = blob.ReadSerializedString();
-                    if (cssName is null) break;
-                    if (!cssIsArray && cssElementType == 0x0E && string.Equals(cssName, "Css", StringComparison.Ordinal))
+                    var nextElementType = blob.ReadByte();
+                    var nextIsArray = false;
+                    if (nextElementType == 0x1D) { nextIsArray = true; nextElementType = blob.ReadByte(); }
+                    var nextName = blob.ReadSerializedString();
+                    if (nextName is null) break;
+                    if (!nextIsArray && nextElementType == 0x0E && string.Equals(nextName, "Css", StringComparison.Ordinal))
                         css = blob.ReadSerializedString() ?? string.Empty;
+                    else if (!nextIsArray && nextElementType == 0x0E && string.Equals(nextName, "Utilities", StringComparison.Ordinal))
+                        utilities = blob.ReadSerializedString() ?? string.Empty;
                     else
-                        SkipValue(blob, cssElementType, cssIsArray);
+                        SkipValue(blob, nextElementType, nextIsArray);
                 }
-                return (json, css);
+                return (json, css, utilities);
             }
 
             SkipValue(blob, elementType, isArray);
         }
 
-        return (null, "");
+        return (null, "", "");
     }
 
     private static ManifestInfo? ReadManifest(MetadataReader reader, CustomAttributeHandle handle)

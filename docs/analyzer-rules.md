@@ -12,6 +12,7 @@ The analyzer ships in `Khamsin.Generators` and runs in every project that refere
 | KHM006 | Warning | A referenced project's `khamsin.json` could not be parsed or contains an invalid entry. |
 | KHM007 | Warning | A utility-shaped token in an open `class` attribute looks like a typo but is not in the registry. |
 | KHM008 | Error | A `[KhamsinClasses]` member is not a compile-time constant expression. |
+| KHM009 | Warning | A custom utility stem collides with a multi-family built-in or another custom stem. |
 
 **KHM001** - the class set is closed at build time, so inputs must be literals. Use `Kx.When` /
 `Kx.Variant`, or the clsx-style composer `Cn.Of(...)`, whose strings, ternary branches, tuples and
@@ -51,6 +52,11 @@ cannot evaluate at compile time. Supported forms are literals (regular, verbatim
 compile-time interpolation, concatenation, both ternary branches, null-coalescing, constants and
 references to other annotated members. The whole annotated member contributes no classes; the rest
 of the compilation continues.
+
+**KHM009** - a custom utility from the `utilities` list shares its stem with a built-in that
+serves more than one conflict group (`text`, `border`, `bg`, …) or with another custom utility.
+The class still binds and arbitrates after the built-ins, but which family a suffix resolves to
+depends on its shape, so confirm the override is intended. See [config.md](config.md).
 
 The MSBuild task repeats KHM002 as a build warning for any manifest class that is not in the
 registry, and skips it; the build still succeeds.

@@ -175,4 +175,98 @@ public class ConfigBuildTests
         Assert.Contains("--color-brand:#654321", fixture.Css);
         Assert.DoesNotContain("--color-brand:#123456", fixture.Css);
     }
+    [Fact]
+    public void Configured_utilities_reach_the_generated_stylesheet()
+    {
+        using var fixture = new BuildFixture(homeMarkup: """
+            @page "/"
+
+            <h1 class="frame hover:frame stack-8">Home</h1>
+            """);
+        fixture.SetConfig("""{ "utilities": ["utilities/custom.css"] }""");
+        WriteAppUtilities(fixture, """
+            /* Application utility table. */
+            @utility frame {
+                border: 1px solid red; position: relative;
+                --khamsin-path: frame;
+            }
+            @utility stack-* {
+                gap: --spacing(--value(integer));
+                --khamsin-path: stack;
+            }
+            """);
+
+        var result = fixture.Build();
+        Assert.True(result.ExitCode == 0, result.AllOutput);
+        Assert.DoesNotContain("KHM002", result.AllOutput);
+
+        var css = fixture.Css;
+        Assert.Contains(".frame{border:1px solid red;position:relative}", css);
+        Assert.Contains(".hover\\:frame:hover{", css);
+        Assert.Contains(".stack-8{gap:calc(var(--spacing) * 8)}", css);
+    }
+
+    [Fact]
+    public void Utility_edit_regenerates_the_stylesheet()
+    {
+        using var fixture = new BuildFixture(homeMarkup: """
+            @page "/"
+
+            <h1 class="frame">Home</h1>
+            """);
+        fixture.SetConfig("""{ "utilities": ["utilities/custom.css"] }""");
+        WriteAppUtilities(fixture, "@utility frame {\n    border: 1px solid red;\n    --khamsin-path: frame;\n}");
+
+        Assert.True(fixture.Build().ExitCode == 0, fixture.Build().AllOutput);
+        var fixtureRef = fixture;
+        Assert.Contains(".frame{border:1px solid red}", fixtureRef.Css, StringComparison.Ordinal);
+
+        WriteAppUtilities(fixture, "@utility frame {\n    border: 2px solid blue;\n    --khamsin-path: frame;\n}");
+        var rebuild = fixture.Build();
+        Assert.True(rebuild.ExitCode == 0, rebuild.AllOutput);
+        Assert.DoesNotContain("Skipping target \"KhamsinGenerateCss\"", rebuild.AllOutput, StringComparison.Ordinal);
+        Assert.Contains(".frame{border:2px solid blue}", fixture.Css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Library_utilities_reach_the_app_stylesheet()
+    {
+        using var fixture = new BuildFixture(homeMarkup: """
+            @page "/"
+
+            <Card Khamsin="@("badge")">Body</Card>
+            """);
+        fixture.SetLibraryConfig("""{ "utilities": ["lib.css"] }""");
+        var directory = Path.Combine(fixture.Root, "Lib");
+        File.WriteAllText(Path.Combine(directory, "lib.css"), "@utility badge {\n    border: 1px solid currentColor;\n    --khamsin-path: badge;\n}");
+
+        var result = fixture.Build();
+        Assert.True(result.ExitCode == 0, result.AllOutput);
+        Assert.Contains(".badge{border:1px solid currentColor}", fixture.Css, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Invalid_utility_table_fails_the_build()
+    {
+        using var fixture = new BuildFixture(homeMarkup: """
+            @page "/"
+
+            <h1 class="text-lg">Home</h1>
+            """);
+        fixture.SetConfig("""{ "utilities": ["utilities/custom.css"] }""");
+        WriteAppUtilities(fixture, "@utility broken {\n    no-placeholder-here\n}");
+
+        var result = fixture.Build();
+        Assert.True(result.ExitCode != 0, result.AllOutput);
+        // The generator reports the malformed table as KHM005 at compile time; the task would
+        // fail the build with its own error when compilation is not the first gate.
+        Assert.Contains("KHM005", result.AllOutput);
+    }
+
+    private static void WriteAppUtilities(BuildFixture fixture, string table)
+    {
+        var directory = Path.Combine(fixture.Root, "App", "utilities");
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "custom.css"), table);
+    }
 }

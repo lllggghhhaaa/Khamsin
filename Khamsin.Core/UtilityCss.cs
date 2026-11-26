@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Khamsin;
@@ -136,8 +137,13 @@ internal static class UtilityCss
                 }
                 else if (entry.AcceptsNumber && entry.Template != null && IsDigits(value.Value))
                 {
-                    // Bare numeric values (order-13) substitute straight into the base template.
-                    declarations = entry.Template.Replace("{v}", value.Value);
+                    // Bare numeric values (order-13) substitute straight into the base template;
+                    // a number scale folds calc(--value(integer) * f) into the formatted product.
+                    var numeric = value.Value;
+                    if (entry.NumberScale is not null)
+                        numeric = ApplyNumberScale(numeric, entry.NumberScale);
+
+                    declarations = entry.Template.Replace("{v}", numeric);
                     return true;
                 }
                 else
@@ -328,6 +334,24 @@ internal static class UtilityCss
 
         name = inner;
         return true;
+    }
+
+    /// <summary>
+    /// Folds the number-scale idiom: multiplies the bound integer by the factor and formats the
+    /// product with <see cref="SpacingScale"/>-style precision, mirroring the factor's
+    /// leading-zero style (<c>* 0.01</c> keeps <c>0.75</c>, <c>* .01</c> yields <c>.75</c>).
+    /// </summary>
+    private static string ApplyNumberScale(string digits, string factor)
+    {
+        if (!double.TryParse(digits, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ||
+            !double.TryParse(factor, NumberStyles.Float, CultureInfo.InvariantCulture, out var multiplier))
+            return digits;
+
+        var formatted = (number * multiplier).ToString("0.######", CultureInfo.InvariantCulture);
+        if (factor.StartsWith(".") && formatted.StartsWith("0."))
+            formatted = formatted.Substring(1);
+
+        return formatted;
     }
 
     private static bool IsDigits(string value)

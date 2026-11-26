@@ -47,9 +47,15 @@ public sealed class KhamsinAnalyzer : DiagnosticAnalyzer
         if (own is not null)
             configurations.Add(own);
 
-        return configurations.Count == 0
-            ? KhamsinEngine.Default
-            : new KhamsinEngine(KhamsinConfig.Merge(configurations).ToTheme());
+        if (configurations.Count == 0)
+            return KhamsinEngine.Default;
+
+        var merged = KhamsinConfig.Merge(configurations);
+        // Custom utility parse errors are reported by the generator (KHM005/KHM006); validation
+        // falls back to the built-in table so the same mistake is not reported twice.
+        return KhamsinEngine.TryParseUtilities(merged.Utilities, out var definitions, out _)
+            ? new KhamsinEngine(merged.ToTheme(), definitions)
+            : new KhamsinEngine(merged.ToTheme());
     }
 
     private static KhamsinConfig? ReadOwnConfig(AnalyzerOptions options)

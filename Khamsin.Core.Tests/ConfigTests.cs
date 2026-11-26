@@ -211,6 +211,53 @@ public class ConfigTests
         Assert.True(merged.ToTheme().IsKnownColor("ocean-600"), "built-in palette still applies");
     }
 
+    [Fact]
+    public void Utilities_key_parses_file_paths()
+    {
+        var config = Parse("""
+            {
+              "colors": { "primary": "#0a7d33" },
+              "utilities": ["utilities/custom.css", "utilities/more.css"]
+            }
+            """);
+
+        Assert.Equal(["utilities/custom.css", "utilities/more.css"], config.UtilityFiles);
+        Assert.Null(config.Utilities);
+    }
+
+    [Fact]
+    public void Utilities_sources_append_in_merge_order()
+    {
+        var library = Parse("""{ "utilities": ["lib.css"] }""");
+        library.Utilities = ["@utility badge {\n    border: 1px solid currentColor;\n    --khamsin-path: badge;\n}"];
+        var app = Parse("""{ "utilities": ["app.css"] }""");
+        app.Utilities = ["@utility ribbon {\n    border-top: 2px solid;\n    --khamsin-path: ribbon;\n}"];
+
+        var merged = KhamsinConfig.Merge([library, app]);
+
+        Assert.Equal(
+            ["@utility badge {\n    border: 1px solid currentColor;\n    --khamsin-path: badge;\n}", "@utility ribbon {\n    border-top: 2px solid;\n    --khamsin-path: ribbon;\n}"],
+            merged.Utilities);
+
+        Assert.True(KhamsinEngine.TryParseUtilities(merged.Utilities, out var definitions, out var errors), string.Join(" ", errors));
+        Assert.Equal(2, definitions.Count);
+    }
+
+    [Fact]
+    public void Configured_utilities_extend_the_engine_registry()
+    {
+        var config = Parse("""{ "colors": { "primary": "#0a7d33" } }""");
+        config.Utilities = ["@utility frame {\n    border: 1px solid red;\n    --khamsin-path: frame;\n}", "@utility stack-* {\n    gap: --spacing(--value(integer));\n    --khamsin-path: stack;\n}"];
+        Assert.True(KhamsinEngine.TryParseUtilities(config.Utilities, out var definitions, out var errors), string.Join(" ", errors));
+
+        var engine = new KhamsinEngine(config.ToTheme(), definitions);
+
+        Assert.True(engine.TryParse("frame", out _, out _));
+        Assert.True(engine.TryParse("stack-4", out _, out _));
+        // Built-ins survive alongside the custom table.
+        Assert.True(engine.TryParse("p-4", out _, out _));
+    }
+
     private static KhamsinConfig Parse(string json)
     {
         Assert.True(KhamsinConfig.TryParse(json, out var config, out var errors), string.Join("; ", errors));

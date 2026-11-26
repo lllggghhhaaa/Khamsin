@@ -11,12 +11,12 @@ public sealed class UtilityRegistry
     private readonly Dictionary<string, List<UtilityEntry>> _byPrefix;
     private readonly string[] _prefixes;
 
-    public UtilityRegistry(Theme theme)
+    public UtilityRegistry(Theme theme, IReadOnlyList<UtilityDefinition>? customUtilities = null)
     {
         _theme = theme ?? throw new ArgumentNullException(nameof(theme));
         Variants = VariantRegistry.Create(theme);
 
-        var entries = BuiltInUtilities.Create(theme);
+        var entries = BuiltInTable.Create(theme, customUtilities);
         _byPrefix = new Dictionary<string, List<UtilityEntry>>(StringComparer.Ordinal);
         foreach (var entry in entries)
         {

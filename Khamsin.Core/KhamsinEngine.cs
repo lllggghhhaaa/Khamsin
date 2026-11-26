@@ -19,7 +19,7 @@ public sealed class CssGenerationResult
 /// The public engine facade: a theme, its registry and the emitter. Build-time generation and
 /// runtime merging both go through the same registry instance shape.
 /// </summary>
-public sealed class KhamsinEngine(Theme theme)
+public sealed class KhamsinEngine(Theme theme, IReadOnlyList<UtilityDefinition>? customUtilities = null)
 {
     private static readonly Lazy<KhamsinEngine> LazyDefault = new(() => new KhamsinEngine(Theme.Default));
 
@@ -27,7 +27,39 @@ public sealed class KhamsinEngine(Theme theme)
 
     public Theme Theme { get; } = theme ?? throw new ArgumentNullException(nameof(theme));
 
-    public UtilityRegistry Registry { get; } = new(theme);
+    public UtilityRegistry Registry { get; } = new(theme, customUtilities);
+
+    /// <summary>
+    /// Parses custom utility-sheet sources (CSS <c>@utility</c> content resolved from a configuration).
+    /// Returns false and fills <paramref name="errors"/> when any source is invalid; errors carry
+    /// the source index and line.
+    /// </summary>
+    public static bool TryParseUtilities(IReadOnlyList<string>? sources, out IReadOnlyList<UtilityDefinition> definitions, out IReadOnlyList<string> errors)
+    {
+        definitions = [];
+        var collected = new List<UtilityDefinition>();
+        var allErrors = new List<string>();
+        if (sources is not null)
+        {
+            for (var i = 0; i < sources.Count; i++)
+            {
+                if (UtilitySheet.TryParse(sources[i], out var parsed, out var sourceErrors))
+                {
+                    collected.AddRange(parsed);
+                    continue;
+                }
+
+                foreach (var error in sourceErrors)
+                    allErrors.Add($"utilities[{i}]: {error}");
+            }
+        }
+
+        errors = allErrors;
+        if (allErrors.Count > 0) return false;
+
+        definitions = collected;
+        return true;
+    }
 
     public bool TryParse(string raw, out ParsedClass parsed, out ClassParseError? error)
         => Registry.TryParse(raw, out parsed, out error);
@@ -61,7 +93,9 @@ public sealed class KhamsinEngine(Theme theme)
             }
         }
 
-        return new CssGenerationResult(CssEmitter.Emit(parsed, Theme, minify: minify, customCss: customCss), unknown);
+        return new CssGenerationResult(
+            CssEmitter.Emit(parsed, Theme, minify: minify, customCss: customCss, entries: [.. Registry.Entries]),
+            unknown);
     }
 
     public string GenerateCss(IEnumerable<string> classNames, bool minify = true) => Generate(classNames, minify).Css;

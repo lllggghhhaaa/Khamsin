@@ -112,7 +112,8 @@ namespace Sample.Components
         string projectDirectory = @"C:\proj\",
         string? configJson = null,
         string configName = "khamsin.json",
-        IEnumerable<MetadataReference>? extraReferences = null)
+        IEnumerable<MetadataReference>? extraReferences = null,
+        IEnumerable<(string Path, string Text)>? extraTexts = null)
     {
         var parseOptions = ParseOptions();
         var compilation = CreateCompilation(extraCSharp, parseOptions, extraReferences);
@@ -122,6 +123,8 @@ namespace Sample.Components
             .ToList();
         if (configJson is not null)
             additionalTexts.Add(new InMemoryAdditionalText(configName, configJson));
+        if (extraTexts is not null)
+            additionalTexts.AddRange(extraTexts.Select(file => new InMemoryAdditionalText(file.Path, file.Text)));
 
         var options = new TestOptionsProvider(new Dictionary<string, string>
         {
@@ -184,11 +187,14 @@ namespace Sample.Components
     }
 
     /// <summary>Compiles a tiny assembly that carries a <c>KhamsinConfigAttribute</c>.</summary>
-    internal static MetadataReference CreateAssemblyWithConfig(string assemblyName, string json)
+    internal static MetadataReference CreateAssemblyWithConfig(string assemblyName, string json, string utilities = "")
     {
         var literal = SymbolDisplay.FormatLiteral(json, quote: true);
+        var utilitiesArgument = utilities.Length == 0
+            ? string.Empty
+            : ", Utilities = " + SymbolDisplay.FormatLiteral(utilities, quote: true);
         var source = $$"""
-            [assembly: global::Khamsin.KhamsinConfigAttribute(Json = {{literal}})]
+            [assembly: global::Khamsin.KhamsinConfigAttribute(Json = {{literal}}{{utilitiesArgument}})]
             public static class ConfigMarker { }
             """;
 

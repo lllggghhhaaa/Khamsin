@@ -12,3 +12,4 @@ KHM005 | Khamsin | Error | Invalid Khamsin configuration
 KHM006 | Khamsin | Warning | Invalid configuration in a referenced assembly
 KHM007 | Khamsin | Warning | Unknown utility-shaped class in a class attribute
 KHM008 | Khamsin | Error | KhamsinClasses value is not statically known
+KHM009 | Khamsin | Warning | Custom utility stem collision

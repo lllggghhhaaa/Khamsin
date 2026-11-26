@@ -80,6 +80,15 @@ internal static class Diagnostics
         isEnabledByDefault: true,
         description: "A [KhamsinClasses] member is a closed class set. Use literals, verbatim or raw strings, constant interpolation, concatenation, ternaries, null-coalescing, or references to other annotated or constant members. Dynamic values are rejected so the stylesheet never contains invented partial classes.");
 
+    internal static readonly DiagnosticDescriptor PrefixCollision = new(
+        id: "KHM009",
+        title: "Khamsin custom utility stem collision",
+        messageFormat: "{0}",
+        category: Category,
+        defaultSeverity: DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "A custom utility stem overlaps a multi-family built-in stem or another custom utility. Classes still arbitrate after the built-ins, but the overlap resolves per suffix shape — confirm the override is intended.");
+
     internal static Location CreateLocation(string path, string text, int offset, int length)
     {
         if (offset < 0) offset = 0;

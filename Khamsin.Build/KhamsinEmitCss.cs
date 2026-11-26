@@ -78,6 +78,7 @@ public sealed class KhamsinEmitCss : Task
                 throw new InvalidOperationException("Khamsin: the configuration file is invalid; see the errors above.");
             }
 
+            config.Utilities = ReadUtilitySources(config);
             configurations.Add(config);
         }
         else
@@ -86,15 +87,54 @@ public sealed class KhamsinEmitCss : Task
                 AddConfig(configurations, info);
         }
 
-        return configurations.Count == 0
-            ? KhamsinEngine.Default
-            : new KhamsinEngine(KhamsinConfig.Merge(configurations).ToTheme());
+        if (configurations.Count == 0)
+            return KhamsinEngine.Default;
+
+        var merged = KhamsinConfig.Merge(configurations);
+        if (merged.Utilities is { Count: > 0 })
+        {
+            if (!KhamsinEngine.TryParseUtilities(merged.Utilities, out var definitions, out var utilityErrors))
+            {
+                foreach (var error in utilityErrors)
+                    Log.LogError("Khamsin custom utilities: {0}", error);
+
+                throw new InvalidOperationException("Khamsin: the custom utility definitions are invalid; see the errors above.");
+            }
+
+            return new KhamsinEngine(merged.ToTheme(), definitions);
+        }
+
+        return new KhamsinEngine(merged.ToTheme());
+    }
+
+    /// <summary>Reads the project's utility tables; a listed file that is missing fails the build.</summary>
+    private List<string> ReadUtilitySources(KhamsinConfig config)
+    {
+        var sources = new List<string>();
+        if (config.UtilityFiles is not { Count: > 0 })
+            return sources;
+
+        var directory = Path.GetDirectoryName(ConfigPath) ?? string.Empty;
+        foreach (var utilityPath in config.UtilityFiles)
+        {
+            var fullPath = Path.GetFullPath(utilityPath, directory);
+            if (File.Exists(fullPath))
+                sources.Add(File.ReadAllText(fullPath));
+            else
+                Log.LogError("Khamsin: utility file '{0}' from '{1}' was not found.", utilityPath, ConfigPath);
+        }
+
+        return sources;
     }
 
     private void AddConfig(List<KhamsinConfig> configurations, ConfigInfo info)
     {
         if (KhamsinConfig.TryParse(info.Json, out var config, out var errors) && config is not null)
         {
+            // A referenced library's utility tables travel as one embedded source string.
+            if (info.Utilities.Length > 0)
+                config.Utilities = [info.Utilities];
+
             configurations.Add(config);
             return;
         }

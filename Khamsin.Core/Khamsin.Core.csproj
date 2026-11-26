@@ -6,4 +6,11 @@
     <Description>Khamsin engine: utility parser, registry, theme, CSS emitter and class merger.</Description>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Khamsin.Core.Tests" />
+    <InternalsVisibleTo Include="Khamsin.Generators" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Utilities\builtins.css" LogicalName="Khamsin.builtins.css" />
+  </ItemGroup>
 </Project>

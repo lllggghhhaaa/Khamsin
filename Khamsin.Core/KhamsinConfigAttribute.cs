@@ -13,4 +13,10 @@ public sealed class KhamsinConfigAttribute : Attribute
 
     /// <summary>Custom CSS content embedded for this assembly, bundled into the consuming stylesheet.</summary>
     public string Css { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Custom utility-sheet content (CSS <c>@utility</c>) embedded for this assembly. A library's
+    /// definitions reach the consuming application through this property and extend its registry.
+    /// </summary>
+    public string Utilities { get; set; } = string.Empty;
 }

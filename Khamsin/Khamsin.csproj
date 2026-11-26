@@ -9,7 +9,7 @@
     <!-- The task assemblies intentionally live under tasks/, not lib/. -->
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
     <PackageId>Khamsin</PackageId>
-    <Version>0.4.1</Version>
+    <Version>0.5.0</Version>
     <Authors>lllggghhhaaa</Authors>
     <Copyright>Copyright (c) 2026 Khamsin contributors</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
@@ -18,7 +18,7 @@
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>0.4.1 changes animate-in to a backwards animation fill: the enter keyframes include a transform, and the previous forwards fill left an identity transform on the element after the animation, making it a containing block that broke position:fixed descendants (popover panels, non-modal dialogs) anchored inside animated containers. animate-out keeps its forwards fill because exits unmount right after the animation. 0.4.1: fixes class extraction from markup attributes whose value is a call expression with embedded quotes (class="@Cn.Of("...", (cond, "a", "b")).Value"); transition-transform covers the individual transform, translate, scale and rotate properties; duration-* emits the --tw-duration variable that animate-in/animate-out consume.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.5.0 moves the built-in utility table into a declarative format: Utilities/builtins.css is embedded in Khamsin.Core and parsed by UtilitySheet into the same registry, with cascade order derived from the emitted CSS properties (file position as fallback, an explicit order clause as override). The khamsin.json "utilities" key now accepts CSS @utility sheets that extend the built-in registry: custom utilities work with every variant, join conflict resolution through their group, get KHM005 validation and @property registration, ride library attributes to consuming apps, and reach the runtime merger through the generated ThemeRegistration. 0.5.0 also fixes: nothing else; the table migration is behavior-preserving (structural equivalence was verified entry-by-entry against the retired C# table).</PackageReleaseNotes>
     <PackageTags>blazor;css;utility-css;dotnet;msbuild;source-generator</PackageTags>
   </PropertyGroup>
 

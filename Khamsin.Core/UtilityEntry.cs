@@ -33,7 +33,9 @@ public sealed class UtilityEntry
         string[]? arbitraryTypes = null,
         string[]? arbitraryInferenceTypes = null,
         bool arbitraryFallback = false,
-        bool arbitraryNumberToLength = false)
+        bool arbitraryNumberToLength = false,
+        string? numberScale = null,
+        string? childDeclarations = null)
     {
         Prefix = prefix ?? throw new ArgumentNullException(nameof(prefix));
         Kind = kind;
@@ -53,6 +55,8 @@ public sealed class UtilityEntry
         ArbitraryInferenceTypes = arbitraryInferenceTypes ?? arbitraryTypes;
         ArbitraryFallback = arbitraryFallback;
         ArbitraryNumberToLength = arbitraryNumberToLength;
+        NumberScale = numberScale;
+        ChildDeclarations = childDeclarations;
     }
 
     public string Prefix { get; }
@@ -91,6 +95,12 @@ public sealed class UtilityEntry
     public string? ChildSelector { get; }
 
     /// <summary>
+    /// Declarations of a nested <c>&amp; sel {'{'}</c> block, emitted as their own rule under
+    /// <see cref="ChildSelector"/>; when null the entry's declarations ride the child selector.
+    /// </summary>
+    public string? ChildDeclarations { get; }
+
+    /// <summary>
     /// Tailwind type hints this entry claims. When a candidate carries a hint from this list it is
     /// selected over every other shape in the same family (for example <c>text-[length:2rem]</c>).
     /// </summary>
@@ -108,6 +118,13 @@ public sealed class UtilityEntry
 
     /// <summary>Bare numbers are lengths and receive a <c>px</c> unit (stroke/outline widths).</summary>
     public bool ArbitraryNumberToLength { get; }
+
+    /// <summary>
+    /// Factor applied to bare-number values at emission (the <c>calc(--value(integer) * f)</c>
+    /// idiom); <c>null</c> leaves the raw digits. The formatted result mirrors the factor's
+    /// leading-zero style, so <c>* 0.01</c> yields <c>0.75</c> and <c>* .01</c> yields <c>.75</c>.
+    /// </summary>
+    public string? NumberScale { get; }
 
     internal bool HasArbitraryType(string type)
     {

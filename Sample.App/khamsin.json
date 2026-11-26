@@ -18,5 +18,8 @@
   },
   "breakpoints": {
     "3xl": "112rem"
-  }
+  },
+  "utilities": [
+    "utilities/custom.css"
+  ]
 }

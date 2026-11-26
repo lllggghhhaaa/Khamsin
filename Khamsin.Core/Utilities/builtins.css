@@ -1,0 +1,4031 @@
+/* Khamsin built-in utility table, in Tailwind v4's CSS @utility grammar.
+ *
+ * One @utility block per utility; the declarations are the emitted CSS. Functional
+ * utilities end in -* and bind through --value(); values and keywords live in an
+ * ordered @khamsin-values map or a shared @khamsin-set list. Conflict groups are @khamsin-family trees, so the
+ * group is written once per tree instead of per entry. --khamsin-* metadata is
+ * consumed by the parser and never emitted. Composed families declare the canonical
+ * engine tail (filter, backdrop, ring, mask-*, translate-*, scale-*) once.
+ *
+ * This file is the behavior: order, value order and file position decide arbitration.
+ */
+
+@khamsin-set --percent-scale {
+    --0: 0;
+    --50: .5;
+    --75: .75;
+    --90: .9;
+    --95: .95;
+    --100: 1;
+    --105: 1.05;
+    --110: 1.1;
+    --125: 1.25;
+    --150: 1.5;
+    --200: 2;
+}
+@khamsin-set --blur-scale {
+    --none: 0;
+    --sm: 4px;
+    --_: 8px;
+    --md: 12px;
+    --lg: 16px;
+    --xl: 24px;
+    --2xl: 40px;
+    --3xl: 64px;
+}
+
+@khamsin-family display {
+    @utility block {
+        display:block;
+    }
+    @utility inline-block {
+        display:inline-block;
+    }
+    @utility inline {
+        display:inline;
+    }
+    @utility flex {
+        display:flex;
+    }
+    @utility inline-flex {
+        display:inline-flex;
+    }
+    @utility grid {
+        display:grid;
+    }
+    @utility inline-grid {
+        display:inline-grid;
+    }
+    @utility contents {
+        display:contents;
+    }
+    @utility table {
+        display:table;
+    }
+    @utility flow-root {
+        display:flow-root;
+    }
+    @utility hidden {
+        display:none;
+    }
+}
+@khamsin-family visibility {
+    @utility invisible {
+        visibility:hidden;
+    }
+    @utility visible {
+        visibility:visible;
+    }
+    @utility sr-only {
+        position:absolute;
+        width:1px;
+        height:1px;
+        padding:0;
+        margin:-1px;
+        overflow:hidden;
+        clip:rect(0,0,0,0);
+        white-space:nowrap;
+        border-width:0;
+    }
+    @utility not-sr-only {
+        position:static;
+        width:auto;
+        height:auto;
+        padding:0;
+        margin:0;
+        overflow:visible;
+        clip:auto;
+        white-space:normal;
+    }
+}
+@khamsin-family position {
+    @utility static {
+        position:static;
+    }
+    @utility fixed {
+        position:fixed;
+    }
+    @utility absolute {
+        position:absolute;
+    }
+    @utility relative {
+        position:relative;
+    }
+    @utility sticky {
+        position:sticky;
+    }
+}
+@khamsin-family box-sizing {
+    @utility box-border {
+        box-sizing:border-box;
+    }
+    @utility box-content {
+        box-sizing:content-box;
+    }
+}
+@khamsin-family overflow {
+    @utility overflow-* {
+        overflow:{v};
+        @khamsin-values {
+            auto     overflow:auto
+            hidden   overflow:hidden
+            visible  overflow:visible
+            scroll   overflow:scroll
+            clip     overflow:clip
+        }
+    }
+}
+@khamsin-family overflow-x {
+    @utility overflow-x-* {
+        overflow-x:{v};
+        @khamsin-values {
+            auto     overflow-x:auto
+            hidden   overflow-x:hidden
+            visible  overflow-x:visible
+            scroll   overflow-x:scroll
+            clip     overflow-x:clip
+        }
+    }
+}
+@khamsin-family overflow-y {
+    @utility overflow-y-* {
+        overflow-y:{v};
+        @khamsin-values {
+            auto     overflow-y:auto
+            hidden   overflow-y:hidden
+            visible  overflow-y:visible
+            scroll   overflow-y:scroll
+            clip     overflow-y:clip
+        }
+    }
+}
+@khamsin-family scroll-behavior {
+    @utility scroll-smooth {
+        scroll-behavior:smooth;
+    }
+    @utility scroll-auto {
+        scroll-behavior:auto;
+    }
+}
+@khamsin-family object-fit {
+    @utility object-* {
+        object-fit:{v};
+        @khamsin-values {
+            contain     object-fit:contain
+            cover       object-fit:cover
+            fill        object-fit:fill
+            none        object-fit:none
+            scale-down  object-fit:scale-down
+        }
+    }
+}
+@khamsin-family aspect {
+    @utility aspect-* {
+        aspect-ratio:{v};
+        --khamsin-arbitrary: aspect-ratio:{v};
+        @khamsin-values {
+            square  aspect-ratio:1/1
+            video   aspect-ratio:16/9
+            1/2     aspect-ratio:1/2
+            1/3     aspect-ratio:1/3
+            2/3     aspect-ratio:2/3
+            1/4     aspect-ratio:1/4
+            2/4     aspect-ratio:2/4
+            3/4     aspect-ratio:3/4
+            1/5     aspect-ratio:1/5
+            2/5     aspect-ratio:2/5
+            3/5     aspect-ratio:3/5
+            4/5     aspect-ratio:4/5
+            1/6     aspect-ratio:1/6
+            2/6     aspect-ratio:2/6
+            3/6     aspect-ratio:3/6
+            4/6     aspect-ratio:4/6
+            5/6     aspect-ratio:5/6
+            1/7     aspect-ratio:1/7
+            2/7     aspect-ratio:2/7
+            3/7     aspect-ratio:3/7
+            4/7     aspect-ratio:4/7
+            5/7     aspect-ratio:5/7
+            6/7     aspect-ratio:6/7
+            1/8     aspect-ratio:1/8
+            2/8     aspect-ratio:2/8
+            3/8     aspect-ratio:3/8
+            4/8     aspect-ratio:4/8
+            5/8     aspect-ratio:5/8
+            6/8     aspect-ratio:6/8
+            7/8     aspect-ratio:7/8
+            1/9     aspect-ratio:1/9
+            2/9     aspect-ratio:2/9
+            3/9     aspect-ratio:3/9
+            4/9     aspect-ratio:4/9
+            5/9     aspect-ratio:5/9
+            6/9     aspect-ratio:6/9
+            7/9     aspect-ratio:7/9
+            8/9     aspect-ratio:8/9
+            1/10    aspect-ratio:1/10
+            2/10    aspect-ratio:2/10
+            3/10    aspect-ratio:3/10
+            4/10    aspect-ratio:4/10
+            5/10    aspect-ratio:5/10
+            6/10    aspect-ratio:6/10
+            7/10    aspect-ratio:7/10
+            8/10    aspect-ratio:8/10
+            9/10    aspect-ratio:9/10
+            1/11    aspect-ratio:1/11
+            2/11    aspect-ratio:2/11
+            3/11    aspect-ratio:3/11
+            4/11    aspect-ratio:4/11
+            5/11    aspect-ratio:5/11
+            6/11    aspect-ratio:6/11
+            7/11    aspect-ratio:7/11
+            8/11    aspect-ratio:8/11
+            9/11    aspect-ratio:9/11
+            10/11   aspect-ratio:10/11
+            1/12    aspect-ratio:1/12
+            2/12    aspect-ratio:2/12
+            3/12    aspect-ratio:3/12
+            4/12    aspect-ratio:4/12
+            5/12    aspect-ratio:5/12
+            6/12    aspect-ratio:6/12
+            7/12    aspect-ratio:7/12
+            8/12    aspect-ratio:8/12
+            9/12    aspect-ratio:9/12
+            10/12   aspect-ratio:10/12
+            11/12   aspect-ratio:11/12
+        }
+    }
+}
+@khamsin-family inset {
+    @utility -inset-* {
+        inset:{v};
+        --khamsin-flags: spacing, fraction;
+        @khamsin-values {
+            auto  auto
+            full  100%
+        }
+    }
+    @khamsin-family x {
+        @utility -inset-x-* {
+            inset-inline:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+        @khamsin-family start {
+            @utility -start-* {
+                inset-inline-start:{v};
+                --khamsin-flags: spacing, fraction;
+                @khamsin-values {
+                    auto  auto
+                    full  100%
+                }
+            }
+        }
+        @khamsin-family end {
+            @utility -end-* {
+                inset-inline-end:{v};
+                --khamsin-flags: spacing, fraction;
+                @khamsin-values {
+                    auto  auto
+                    full  100%
+                }
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility -inset-y-* {
+            inset-block:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+    }
+    @khamsin-family top {
+        @utility -top-* {
+            top:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+    }
+    @khamsin-family right {
+        @utility -right-* {
+            right:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+    }
+    @khamsin-family bottom {
+        @utility -bottom-* {
+            bottom:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+    }
+    @khamsin-family left {
+        @utility -left-* {
+            left:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto  auto
+                full  100%
+            }
+        }
+    }
+}
+@khamsin-family z {
+    @utility z-* {
+        z-index:{v};
+        --khamsin-flags: number;
+        @khamsin-values {
+            0     z-index:0
+            10    z-index:10
+            20    z-index:20
+            30    z-index:30
+            40    z-index:40
+            50    z-index:50
+            auto  z-index:auto
+        }
+    }
+}
+@khamsin-family container {
+    @utility @container {
+        container-type:inline-size;
+        --khamsin-template: container-type:inline-size|container-name:{v};
+        --khamsin-flags: label;
+    }
+    @utility @container/ {
+        --khamsin-template: container-type:inline-size|container-name:{v};
+        --khamsin-flags: label;
+    }
+}
+@khamsin-family float {
+    @utility float-* {
+        float:{v};
+        @khamsin-values {
+            left   float:left
+            right  float:right
+            none   float:none
+            start  float:inline-start
+            end    float:inline-end
+        }
+    }
+}
+@khamsin-family clear {
+    @utility clear-* {
+        clear:{v};
+        @khamsin-values {
+            left   clear:left
+            right  clear:right
+            both   clear:both
+            none   clear:none
+            start  clear:inline-start
+            end    clear:inline-end
+        }
+    }
+}
+@khamsin-family flex-direction {
+    @utility flex-row {
+        flex-direction:row;
+    }
+    @utility flex-row-reverse {
+        flex-direction:row-reverse;
+    }
+    @utility flex-col {
+        flex-direction:column;
+    }
+    @utility flex-col-reverse {
+        flex-direction:column-reverse;
+    }
+}
+@khamsin-family flex-wrap {
+    @utility flex-wrap {
+        flex-wrap:wrap;
+    }
+    @utility flex-wrap-reverse {
+        flex-wrap:wrap-reverse;
+    }
+    @utility flex-nowrap {
+        flex-wrap:nowrap;
+    }
+}
+@khamsin-family flex {
+    @utility flex-* {
+        flex:{v};
+        @khamsin-values {
+            1        flex:1 1 0%
+            auto     flex:1 1 auto
+            initial  flex:0 1 auto
+            none     flex:none
+        }
+    }
+}
+@khamsin-family flex-grow {
+    @utility grow-* {
+        flex-grow:{v};
+        @khamsin-values {
+            _  flex-grow:1
+            0  flex-grow:0
+        }
+    }
+}
+@khamsin-family flex-shrink {
+    @utility shrink-* {
+        flex-shrink:{v};
+        @khamsin-values {
+            _  flex-shrink:1
+            0  flex-shrink:0
+        }
+    }
+}
+@khamsin-family flex-basis {
+    @utility basis-* {
+        flex-basis:{v};
+        --khamsin-flags: spacing, fraction;
+        @khamsin-values {
+            auto  auto
+            full  100%
+        }
+    }
+}
+@khamsin-family align-items {
+    @utility items-* {
+        align-items:{v};
+        @khamsin-values {
+            start     align-items:flex-start
+            end       align-items:flex-end
+            center    align-items:center
+            baseline  align-items:baseline
+            stretch   align-items:stretch
+        }
+    }
+}
+@khamsin-family justify-content {
+    @utility justify-* {
+        justify-content:{v};
+        @khamsin-values {
+            start    justify-content:flex-start
+            end      justify-content:flex-end
+            center   justify-content:center
+            between  justify-content:space-between
+            around   justify-content:space-around
+            evenly   justify-content:space-evenly
+            stretch  justify-content:stretch
+        }
+    }
+}
+@khamsin-family content {
+    @utility content-* {
+        content:{v};
+        --khamsin-arbitrary: --khamsin-content:{v}|content:var(--khamsin-content);
+        @khamsin-values {
+            none  content:none
+        }
+    }
+}
+@khamsin-family align-content {
+    @utility content-* {
+        align-content:{v};
+        @khamsin-values {
+            start     align-content:flex-start
+            end       align-content:flex-end
+            center    align-content:center
+            between   align-content:space-between
+            around    align-content:space-around
+            evenly    align-content:space-evenly
+            baseline  align-content:baseline
+            stretch   align-content:stretch
+        }
+    }
+}
+@khamsin-family align-self {
+    @utility self-* {
+        align-self:{v};
+        @khamsin-values {
+            auto      align-self:auto
+            start     align-self:flex-start
+            end       align-self:flex-end
+            center    align-self:center
+            stretch   align-self:stretch
+            baseline  align-self:baseline
+        }
+    }
+}
+@khamsin-family order {
+    @utility -order-* {
+        order:{v};
+        --khamsin-flags: number;
+        @khamsin-values {
+            1      order:1
+            2      order:2
+            3      order:3
+            4      order:4
+            5      order:5
+            6      order:6
+            7      order:7
+            8      order:8
+            9      order:9
+            10     order:10
+            11     order:11
+            12     order:12
+            first  order:-9999
+            last   order:9999
+            none   order:0
+        }
+    }
+}
+@khamsin-family grid-cols {
+    @utility grid-cols-* {
+        grid-template-columns:repeat({v},minmax(0,1fr));
+        --khamsin-arbitrary: grid-template-columns:{v};
+        --khamsin-flags: number;
+        @khamsin-values {
+            1        grid-template-columns:repeat(1,minmax(0,1fr))
+            2        grid-template-columns:repeat(2,minmax(0,1fr))
+            3        grid-template-columns:repeat(3,minmax(0,1fr))
+            4        grid-template-columns:repeat(4,minmax(0,1fr))
+            5        grid-template-columns:repeat(5,minmax(0,1fr))
+            6        grid-template-columns:repeat(6,minmax(0,1fr))
+            7        grid-template-columns:repeat(7,minmax(0,1fr))
+            8        grid-template-columns:repeat(8,minmax(0,1fr))
+            9        grid-template-columns:repeat(9,minmax(0,1fr))
+            10       grid-template-columns:repeat(10,minmax(0,1fr))
+            11       grid-template-columns:repeat(11,minmax(0,1fr))
+            12       grid-template-columns:repeat(12,minmax(0,1fr))
+            subgrid  grid-template-columns:subgrid
+        }
+    }
+}
+@khamsin-family grid-rows {
+    @utility grid-rows-* {
+        grid-template-rows:repeat({v},minmax(0,1fr));
+        --khamsin-arbitrary: grid-template-rows:{v};
+        --khamsin-flags: number;
+        @khamsin-values {
+            1        grid-template-rows:repeat(1,minmax(0,1fr))
+            2        grid-template-rows:repeat(2,minmax(0,1fr))
+            3        grid-template-rows:repeat(3,minmax(0,1fr))
+            4        grid-template-rows:repeat(4,minmax(0,1fr))
+            5        grid-template-rows:repeat(5,minmax(0,1fr))
+            6        grid-template-rows:repeat(6,minmax(0,1fr))
+            subgrid  grid-template-rows:subgrid
+        }
+    }
+}
+@khamsin-family grid-flow {
+    @utility grid-flow-row {
+        grid-auto-flow:row;
+    }
+    @utility grid-flow-col {
+        grid-auto-flow:column;
+    }
+    @utility grid-flow-dense {
+        grid-auto-flow:dense;
+    }
+    @utility grid-flow-row-dense {
+        grid-auto-flow:row dense;
+    }
+    @utility grid-flow-col-dense {
+        grid-auto-flow:column dense;
+    }
+}
+@khamsin-family grid-column {
+    @utility col-auto {
+        grid-column:auto;
+    }
+    @utility col-span-* {
+        grid-column:span {v}/span {v};
+        @khamsin-values {
+            1     grid-column:span 1/span 1
+            2     grid-column:span 2/span 2
+            3     grid-column:span 3/span 3
+            4     grid-column:span 4/span 4
+            5     grid-column:span 5/span 5
+            6     grid-column:span 6/span 6
+            7     grid-column:span 7/span 7
+            8     grid-column:span 8/span 8
+            9     grid-column:span 9/span 9
+            10    grid-column:span 10/span 10
+            11    grid-column:span 11/span 11
+            12    grid-column:span 12/span 12
+            full  grid-column:1/-1
+        }
+    }
+}
+@khamsin-family grid-column-start {
+    @utility col-start-* {
+        grid-column-start:{v};
+        @khamsin-values {
+            1     grid-column-start:1
+            2     grid-column-start:2
+            3     grid-column-start:3
+            4     grid-column-start:4
+            5     grid-column-start:5
+            6     grid-column-start:6
+            7     grid-column-start:7
+            8     grid-column-start:8
+            9     grid-column-start:9
+            10    grid-column-start:10
+            11    grid-column-start:11
+            12    grid-column-start:12
+            auto  grid-column-start:auto
+        }
+    }
+}
+@khamsin-family grid-column-end {
+    @utility col-end-* {
+        grid-column-end:{v};
+        @khamsin-values {
+            1     grid-column-end:1
+            2     grid-column-end:2
+            3     grid-column-end:3
+            4     grid-column-end:4
+            5     grid-column-end:5
+            6     grid-column-end:6
+            7     grid-column-end:7
+            8     grid-column-end:8
+            9     grid-column-end:9
+            10    grid-column-end:10
+            11    grid-column-end:11
+            12    grid-column-end:12
+            auto  grid-column-end:auto
+        }
+    }
+}
+@khamsin-family grid-row {
+    @utility row-auto {
+        grid-row:auto;
+    }
+    @utility row-span-* {
+        grid-row:span {v}/span {v};
+        @khamsin-values {
+            1     grid-row:span 1/span 1
+            2     grid-row:span 2/span 2
+            3     grid-row:span 3/span 3
+            4     grid-row:span 4/span 4
+            5     grid-row:span 5/span 5
+            6     grid-row:span 6/span 6
+            7     grid-row:span 7/span 7
+            8     grid-row:span 8/span 8
+            9     grid-row:span 9/span 9
+            10    grid-row:span 10/span 10
+            11    grid-row:span 11/span 11
+            12    grid-row:span 12/span 12
+            full  grid-row:1/-1
+        }
+    }
+}
+@khamsin-family grid-row-start {
+    @utility row-start-* {
+        grid-row-start:{v};
+        @khamsin-values {
+            1     grid-row-start:1
+            2     grid-row-start:2
+            3     grid-row-start:3
+            4     grid-row-start:4
+            5     grid-row-start:5
+            6     grid-row-start:6
+            7     grid-row-start:7
+            8     grid-row-start:8
+            9     grid-row-start:9
+            10    grid-row-start:10
+            11    grid-row-start:11
+            12    grid-row-start:12
+            auto  grid-row-start:auto
+        }
+    }
+}
+@khamsin-family grid-row-end {
+    @utility row-end-* {
+        grid-row-end:{v};
+        @khamsin-values {
+            1     grid-row-end:1
+            2     grid-row-end:2
+            3     grid-row-end:3
+            4     grid-row-end:4
+            5     grid-row-end:5
+            6     grid-row-end:6
+            7     grid-row-end:7
+            8     grid-row-end:8
+            9     grid-row-end:9
+            10    grid-row-end:10
+            11    grid-row-end:11
+            12    grid-row-end:12
+            auto  grid-row-end:auto
+        }
+    }
+}
+@khamsin-family gap {
+    @utility gap-* {
+        gap:{v};
+        --khamsin-flags: spacing;
+    }
+    @khamsin-family x {
+        @utility gap-x-* {
+            column-gap:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family y {
+        @utility gap-y-* {
+            row-gap:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+}
+@khamsin-family padding {
+    @utility p-* {
+        padding:{v};
+        --khamsin-flags: spacing;
+    }
+    @khamsin-family x {
+        @utility px-* {
+            padding-inline:{v};
+            --khamsin-flags: spacing;
+        }
+        @khamsin-family start {
+            @utility ps-* {
+                padding-inline-start:{v};
+                --khamsin-flags: spacing;
+            }
+        }
+        @khamsin-family end {
+            @utility pe-* {
+                padding-inline-end:{v};
+                --khamsin-flags: spacing;
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility py-* {
+            padding-block:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family t {
+        @utility pt-* {
+            padding-top:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family r {
+        @utility pr-* {
+            padding-right:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family b {
+        @utility pb-* {
+            padding-bottom:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family l {
+        @utility pl-* {
+            padding-left:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+}
+@khamsin-family margin {
+    @utility -m-* {
+        margin:{v};
+        --khamsin-flags: spacing;
+        @khamsin-values {
+            auto  auto
+        }
+    }
+    @khamsin-family x {
+        @utility -mx-* {
+            margin-inline:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+        @khamsin-family start {
+            @utility -ms-* {
+                margin-inline-start:{v};
+                --khamsin-flags: spacing;
+                @khamsin-values {
+                    auto  auto
+                }
+            }
+        }
+        @khamsin-family end {
+            @utility -me-* {
+                margin-inline-end:{v};
+                --khamsin-flags: spacing;
+                @khamsin-values {
+                    auto  auto
+                }
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility -my-* {
+            margin-block:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+    }
+    @khamsin-family t {
+        @utility -mt-* {
+            margin-top:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+    }
+    @khamsin-family r {
+        @utility -mr-* {
+            margin-right:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+    }
+    @khamsin-family b {
+        @utility -mb-* {
+            margin-bottom:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+    }
+    @khamsin-family l {
+        @utility -ml-* {
+            margin-left:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto  auto
+            }
+        }
+    }
+}
+@khamsin-family space {
+    @khamsin-family x {
+        @utility -space-x-* {
+            margin-inline-start:{v};
+            --khamsin-child: >*+*;
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family y {
+        @utility -space-y-* {
+            margin-block-start:{v};
+            --khamsin-child: >*+*;
+            --khamsin-order: 442;
+            --khamsin-flags: spacing;
+        }
+    }
+}
+@khamsin-family scroll-margin {
+    @utility -scroll-m-* {
+        scroll-margin:{v};
+        --khamsin-flags: spacing;
+    }
+    @khamsin-family x {
+        @utility -scroll-mx-* {
+            scroll-margin-inline:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family y {
+        @utility -scroll-my-* {
+            scroll-margin-block:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family t {
+        @utility -scroll-mt-* {
+            scroll-margin-top:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family r {
+        @utility -scroll-mr-* {
+            scroll-margin-right:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family b {
+        @utility -scroll-mb-* {
+            scroll-margin-bottom:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family l {
+        @utility -scroll-ml-* {
+            scroll-margin-left:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+}
+@khamsin-family scroll-padding {
+    @utility scroll-p-* {
+        scroll-padding:{v};
+        --khamsin-flags: spacing;
+    }
+    @khamsin-family x {
+        @utility scroll-px-* {
+            scroll-padding-inline:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family y {
+        @utility scroll-py-* {
+            scroll-padding-block:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family t {
+        @utility scroll-pt-* {
+            scroll-padding-top:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family r {
+        @utility scroll-pr-* {
+            scroll-padding-right:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family b {
+        @utility scroll-pb-* {
+            scroll-padding-bottom:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family l {
+        @utility scroll-pl-* {
+            scroll-padding-left:{v};
+            --khamsin-flags: spacing;
+        }
+    }
+}
+@khamsin-family scroll-snap-type {
+    @utility snap-* {
+        scroll-snap-type:{v} var(--khamsin-snap-strictness,proximity);
+        @khamsin-values {
+            x     scroll-snap-type:x var(--khamsin-snap-strictness,proximity)
+            y     scroll-snap-type:y var(--khamsin-snap-strictness,proximity)
+            both  scroll-snap-type:both var(--khamsin-snap-strictness,proximity)
+        }
+    }
+    @utility snap-* {
+        scroll-snap-type:{v};
+        @khamsin-values {
+            none  scroll-snap-type:none
+        }
+    }
+}
+@khamsin-family snap-strictness {
+    @utility snap-* {
+        --khamsin-order: 460;
+        @khamsin-values {
+            mandatory  --khamsin-snap-strictness:mandatory
+            proximity  --khamsin-snap-strictness:proximity
+        }
+    }
+}
+@khamsin-family scroll-snap-align {
+    @utility snap-* {
+        scroll-snap-align:{v};
+        @khamsin-values {
+            start       scroll-snap-align:start
+            end         scroll-snap-align:end
+            center      scroll-snap-align:center
+            align-none  scroll-snap-align:none
+        }
+    }
+}
+@khamsin-family size {
+    @utility size-* {
+        width:{v};
+        height:{v};
+        --khamsin-flags: spacing, fraction;
+        @khamsin-values {
+            auto  auto
+            full  100%
+            min   min-content
+            max   max-content
+            fit   fit-content
+        }
+    }
+    @khamsin-family w {
+        @utility w-* {
+            width:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto    auto
+                full    100%
+                screen  100vw
+                min     min-content
+                max     max-content
+                fit     fit-content
+            }
+        }
+    }
+    @khamsin-family h {
+        @utility h-* {
+            height:{v};
+            --khamsin-flags: spacing, fraction;
+            @khamsin-values {
+                auto    auto
+                full    100%
+                screen  100vh
+                dvh     100dvh
+                svh     100svh
+                lvh     100lvh
+                min     min-content
+                max     max-content
+                fit     fit-content
+            }
+        }
+    }
+}
+@khamsin-family min-size {
+    @khamsin-family w {
+        @utility min-w-* {
+            min-width:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                0     0
+                full  100%
+                min   min-content
+                max   max-content
+                fit   fit-content
+            }
+        }
+    }
+    @khamsin-family h {
+        @utility min-h-* {
+            min-height:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto    auto
+                full    100%
+                screen  100vh
+                dvh     100dvh
+                svh     100svh
+                lvh     100lvh
+                min     min-content
+                max     max-content
+                fit     fit-content
+            }
+        }
+    }
+}
+@khamsin-family max-size {
+    @khamsin-family w {
+        @utility max-w-* {
+            --khamsin-template: max-width:{v};
+            --khamsin-token: container;
+            --khamsin-token-template: var(--container-{v});
+            --khamsin-token-index: 6;
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                none    none
+                full    100%
+                screen  100vw
+                min     min-content
+                max     max-content
+                fit     fit-content
+            }
+        }
+    }
+    @khamsin-family h {
+        @utility max-h-* {
+            max-height:{v};
+            --khamsin-flags: spacing;
+            @khamsin-values {
+                auto    auto
+                full    100%
+                screen  100vh
+                dvh     100dvh
+                svh     100svh
+                lvh     100lvh
+                min     min-content
+                max     max-content
+                fit     fit-content
+            }
+        }
+    }
+}
+@khamsin-family text-size {
+    @utility text-* {
+        font-size:var(--text-{v});
+        line-height:var(--text-{v}--line-height);
+        --value([length], [percentage], [absolute-size], [relative-size]);
+        --khamsin-template: font-size:{v};
+        --khamsin-arbitrary: font-size:{v};
+        --khamsin-token: text;
+        --khamsin-token-index: 0;
+    }
+}
+@khamsin-family font-family {
+    @utility font-* {
+        font-family:var(--font-{v});
+        --value([family-name], [generic-name]);
+        --khamsin-template: font-family:{v};
+        --khamsin-arbitrary: font-family:{v};
+        --khamsin-token: font;
+        --khamsin-token-index: 0;
+    }
+}
+@khamsin-family font-weight {
+    @utility font-* {
+        font-weight:{v};
+        --value([number], [weight], [*]);
+        --khamsin-arbitrary: font-weight:{v};
+        --khamsin-infer: number;
+        @khamsin-values {
+            thin        font-weight:100
+            extralight  font-weight:200
+            light       font-weight:300
+            normal      font-weight:400
+            medium      font-weight:500
+            semibold    font-weight:600
+            bold        font-weight:700
+            extrabold   font-weight:800
+            black       font-weight:900
+        }
+    }
+}
+@khamsin-family font-stretch {
+    @utility font-stretch-* {
+        font-stretch:{v}%;
+        @khamsin-values {
+            50   font-stretch:50%
+            75   font-stretch:75%
+            100  font-stretch:100%
+            125  font-stretch:125%
+            150  font-stretch:150%
+            175  font-stretch:175%
+            200  font-stretch:200%
+        }
+    }
+}
+@khamsin-family font-smoothing {
+    @utility antialiased {
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+    }
+    @utility subpixel-antialiased {
+        -webkit-font-smoothing:auto;
+        -moz-osx-font-smoothing:auto;
+    }
+}
+@khamsin-family line-height {
+    @utility leading-* {
+        line-height:{v};
+        @khamsin-values {
+            none     line-height:1
+            tight    line-height:1.25
+            snug     line-height:1.375
+            normal   line-height:1.5
+            relaxed  line-height:1.625
+            loose    line-height:2
+        }
+    }
+}
+@khamsin-family letter-spacing {
+    @utility tracking-* {
+        letter-spacing:{v};
+        @khamsin-values {
+            tighter  letter-spacing:-0.05em
+            tight    letter-spacing:-0.025em
+            normal   letter-spacing:0
+            wide     letter-spacing:0.025em
+            wider    letter-spacing:0.05em
+            widest   letter-spacing:0.1em
+        }
+    }
+}
+@khamsin-family text-align {
+    @utility text-* {
+        text-align:{v};
+        --khamsin-flags: no-arbitrary;
+        @khamsin-values {
+            left     text-align:left
+            center   text-align:center
+            right    text-align:right
+            justify  text-align:justify
+            start    text-align:start
+            end      text-align:end
+        }
+    }
+}
+@khamsin-family text-transform {
+    @utility uppercase {
+        text-transform:uppercase;
+    }
+    @utility lowercase {
+        text-transform:lowercase;
+    }
+    @utility capitalize {
+        text-transform:capitalize;
+    }
+    @utility normal-case {
+        text-transform:none;
+    }
+}
+@khamsin-family font-style {
+    @utility italic {
+        font-style:italic;
+    }
+    @utility not-italic {
+        font-style:normal;
+    }
+}
+@khamsin-family text-decoration {
+    @utility underline {
+        text-decoration-line:underline;
+    }
+    @utility overline {
+        text-decoration-line:overline;
+    }
+    @utility line-through {
+        text-decoration-line:line-through;
+    }
+    @utility no-underline {
+        text-decoration-line:none;
+    }
+}
+@khamsin-family text-decoration-color {
+    @utility decoration-* {
+        text-decoration-color:{v};
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family text-decoration-thickness {
+    @utility decoration-* {
+        text-decoration-thickness:{v};
+        @khamsin-values {
+            auto       text-decoration-thickness:auto
+            from-font  text-decoration-thickness:from-font
+            0          text-decoration-thickness:0
+            1          text-decoration-thickness:1px
+            2          text-decoration-thickness:2px
+            4          text-decoration-thickness:4px
+            8          text-decoration-thickness:8px
+        }
+    }
+}
+@khamsin-family text-decoration-style {
+    @utility decoration-* {
+        text-decoration-style:{v};
+        @khamsin-values {
+            solid   text-decoration-style:solid
+            double  text-decoration-style:double
+            dotted  text-decoration-style:dotted
+            dashed  text-decoration-style:dashed
+            wavy    text-decoration-style:wavy
+            none    text-decoration-style:none
+        }
+    }
+}
+@khamsin-family text-underline-offset {
+    @utility underline-offset-* {
+        text-underline-offset:{v};
+        @khamsin-values {
+            auto  text-underline-offset:auto
+            0     text-underline-offset:0
+            1     text-underline-offset:1px
+            2     text-underline-offset:2px
+            4     text-underline-offset:4px
+            8     text-underline-offset:8px
+        }
+    }
+}
+@khamsin-family text-overflow {
+    @utility truncate {
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+    }
+    @utility text-ellipsis {
+        text-overflow:ellipsis;
+    }
+    @utility text-clip {
+        text-overflow:clip;
+    }
+}
+@khamsin-family white-space {
+    @utility whitespace-* {
+        white-space:{v};
+        @khamsin-values {
+            normal        white-space:normal
+            nowrap        white-space:nowrap
+            pre           white-space:pre
+            pre-line      white-space:pre-line
+            pre-wrap      white-space:pre-wrap
+            break-spaces  white-space:break-spaces
+        }
+    }
+}
+@khamsin-family word-break {
+    @utility break-* {
+        overflow-wrap:{v};
+        @khamsin-values {
+            normal  overflow-wrap:normal;word-break:normal
+            words   overflow-wrap:break-word
+            all     word-break:break-all
+            keep    word-break:keep-all
+        }
+    }
+}
+@khamsin-family list-style {
+    @utility list-* {
+        list-style-type:{v};
+        @khamsin-values {
+            none     list-style-type:none
+            disc     list-style-type:disc
+            decimal  list-style-type:decimal
+            inside   list-style-position:inside
+            outside  list-style-position:outside
+        }
+    }
+}
+@khamsin-family list-style-image {
+    @utility list-image-none {
+        list-style-image:none;
+    }
+    @utility list-image-* {
+        --khamsin-arbitrary: list-style-image:{v};
+    }
+}
+@khamsin-family hyphens {
+    @utility hyphens-* {
+        hyphens:{v};
+        @khamsin-values {
+            none    hyphens:none
+            manual  hyphens:manual
+            auto    hyphens:auto
+        }
+    }
+}
+@khamsin-family vertical-align {
+    @utility align-* {
+        vertical-align:{v};
+        @khamsin-values {
+            baseline     vertical-align:baseline
+            top          vertical-align:top
+            middle       vertical-align:middle
+            bottom       vertical-align:bottom
+            text-top     vertical-align:text-top
+            text-bottom  vertical-align:text-bottom
+        }
+    }
+}
+@khamsin-family bg-color {
+    @utility bg-* {
+        background-color:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family text-color {
+    @utility text-* {
+        color:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family border-color {
+    @utility border-* {
+        border-color:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+    @khamsin-family x {
+        @utility border-x-* {
+            border-inline-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family y {
+        @utility border-y-* {
+            border-block-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family t {
+        @utility border-t-* {
+            border-top-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family r {
+        @utility border-r-* {
+            border-right-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family b {
+        @utility border-b-* {
+            border-bottom-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family l {
+        @utility border-l-* {
+            border-left-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family s {
+        @utility border-s-* {
+            border-inline-start-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family e {
+        @utility border-e-* {
+            border-inline-end-color:{v};
+            --value([color], [*]);
+            --khamsin-flags: color;
+        }
+    }
+}
+@khamsin-family ring-color {
+    @utility ring-* {
+        --khamsin-ring-color:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+    @utility inset-ring-* {
+        --khamsin-ring-color:{v};
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family outline-color {
+    @utility outline-* {
+        outline-color:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family fill {
+    @utility fill-* {
+        fill:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+    @utility fill-none {
+        fill:none;
+    }
+}
+@khamsin-family stroke {
+    @utility stroke-* {
+        stroke:{v};
+        --value([color], [*]);
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family accent {
+    @utility accent-* {
+        accent-color:{v};
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family caret {
+    @utility caret-* {
+        caret-color:{v};
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family bg-image {
+    @utility bg-* {
+        --value([image], [url]);
+        --khamsin-arbitrary: background-image:{v};
+    }
+}
+@khamsin-family bg-position {
+    @utility bg-* {
+        --value([position]);
+        --khamsin-arbitrary: background-position:{v};
+    }
+}
+@khamsin-family bg-size {
+    @utility bg-* {
+        --value([bg-size], [size], [length]);
+        --khamsin-arbitrary: background-size:{v};
+        --khamsin-infer: bg-size;
+    }
+}
+@khamsin-family border-width {
+    @utility border {
+        border-width:1px;
+        border-style:solid;
+    }
+    @utility border-* {
+        border-width:{v};
+        border-style:solid;
+        --value([length], [line-width]);
+        --khamsin-arbitrary: border-width:{v}|border-style:solid;
+        @khamsin-values {
+            0  border-width:0
+            2  border-width:2px;border-style:solid
+            4  border-width:4px;border-style:solid
+            8  border-width:8px;border-style:solid
+        }
+    }
+    @khamsin-family x {
+        @utility border-x {
+            border-inline-width:1px;
+            border-style:solid;
+        }
+        @utility border-x-* {
+            border-inline-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-inline-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-inline-width:0
+                2  border-inline-width:2px
+                4  border-inline-width:4px
+                8  border-inline-width:8px
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility border-y {
+            border-block-width:1px;
+            border-style:solid;
+        }
+        @utility border-y-* {
+            border-block-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-block-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-block-width:0
+                2  border-block-width:2px
+                4  border-block-width:4px
+                8  border-block-width:8px
+            }
+        }
+    }
+    @khamsin-family t {
+        @utility border-t {
+            border-top-width:1px;
+            border-style:solid;
+        }
+        @utility border-t-* {
+            border-top-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-top-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-top-width:0;border-style:solid
+                2  border-top-width:2px;border-style:solid
+                4  border-top-width:4px;border-style:solid
+                8  border-top-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family r {
+        @utility border-r {
+            border-right-width:1px;
+            border-style:solid;
+        }
+        @utility border-r-* {
+            border-right-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-right-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-right-width:0;border-style:solid
+                2  border-right-width:2px;border-style:solid
+                4  border-right-width:4px;border-style:solid
+                8  border-right-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family b {
+        @utility border-b {
+            border-bottom-width:1px;
+            border-style:solid;
+        }
+        @utility border-b-* {
+            border-bottom-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-bottom-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-bottom-width:0;border-style:solid
+                2  border-bottom-width:2px;border-style:solid
+                4  border-bottom-width:4px;border-style:solid
+                8  border-bottom-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family l {
+        @utility border-l {
+            border-left-width:1px;
+            border-style:solid;
+        }
+        @utility border-l-* {
+            border-left-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-left-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-left-width:0;border-style:solid
+                2  border-left-width:2px;border-style:solid
+                4  border-left-width:4px;border-style:solid
+                8  border-left-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family s {
+        @utility border-s {
+            border-inline-start-width:1px;
+            border-style:solid;
+        }
+        @utility border-s-* {
+            border-inline-start-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-inline-start-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-inline-start-width:0;border-style:solid
+                2  border-inline-start-width:2px;border-style:solid
+                4  border-inline-start-width:4px;border-style:solid
+                8  border-inline-start-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family e {
+        @utility border-e {
+            border-inline-end-width:1px;
+            border-style:solid;
+        }
+        @utility border-e-* {
+            border-inline-end-width:{v};
+            border-style:solid;
+            --value([length], [line-width]);
+            --khamsin-arbitrary: border-inline-end-width:{v}|border-style:solid;
+            @khamsin-values {
+                0  border-inline-end-width:0;border-style:solid
+                2  border-inline-end-width:2px;border-style:solid
+                4  border-inline-end-width:4px;border-style:solid
+                8  border-inline-end-width:8px;border-style:solid
+            }
+        }
+    }
+}
+@khamsin-family border-style {
+    @utility border-* {
+        border-style:{v};
+        @khamsin-values {
+            solid   border-style:solid
+            dashed  border-style:dashed
+            dotted  border-style:dotted
+            double  border-style:double
+            none    border-style:none
+        }
+    }
+}
+@khamsin-family radius {
+    @utility rounded-* {
+        border-radius:var(--radius-{v});
+        --khamsin-template: border-radius:{v};
+        --khamsin-token: radius;
+        --khamsin-token-index: 0;
+    }
+    @khamsin-family t {
+        @utility rounded-t-* {
+            border-start-start-radius:var(--radius-{v});
+            border-start-end-radius:var(--radius-{v});
+            --khamsin-template: border-start-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family r {
+        @utility rounded-r-* {
+            border-start-end-radius:var(--radius-{v});
+            border-end-end-radius:var(--radius-{v});
+            --khamsin-template: border-start-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family b {
+        @utility rounded-b-* {
+            border-end-start-radius:var(--radius-{v});
+            border-end-end-radius:var(--radius-{v});
+            --khamsin-template: border-end-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family l {
+        @utility rounded-l-* {
+            border-start-start-radius:var(--radius-{v});
+            border-end-start-radius:var(--radius-{v});
+            --khamsin-template: border-start-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family tl {
+        @utility rounded-tl-* {
+            border-start-start-radius:var(--radius-{v});
+            --khamsin-template: border-start-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family tr {
+        @utility rounded-tr-* {
+            border-start-end-radius:var(--radius-{v});
+            --khamsin-template: border-start-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family br {
+        @utility rounded-br-* {
+            border-end-end-radius:var(--radius-{v});
+            --khamsin-template: border-end-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family bl {
+        @utility rounded-bl-* {
+            border-end-start-radius:var(--radius-{v});
+            --khamsin-template: border-end-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family s {
+        @utility rounded-s-* {
+            border-start-start-radius:var(--radius-{v});
+            border-end-start-radius:var(--radius-{v});
+            --khamsin-template: border-start-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family e {
+        @utility rounded-e-* {
+            border-start-end-radius:var(--radius-{v});
+            border-end-end-radius:var(--radius-{v});
+            --khamsin-template: border-start-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+}
+@khamsin-family shadow {
+    @utility shadow-* {
+        --khamsin-shadow-colored:{colored};
+        box-shadow:var(--shadow-{v});
+        --value([*]);
+        --khamsin-template: box-shadow:{v};
+        --khamsin-arbitrary: box-shadow:{v};
+        --khamsin-token: shadow;
+        --khamsin-token-index: 0;
+        --khamsin-flags: colored-shadow;
+    }
+}
+@khamsin-family shadow-color {
+    @utility shadow-* {
+        --khamsin-shadow-color:{v};
+        box-shadow:var(--khamsin-shadow-colored,0 0 #0000);
+        --value([color]);
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family opacity {
+    @utility opacity-* {
+        opacity:{v}%;
+        @khamsin-values {
+            0    opacity:0
+            5    opacity:0.05
+            10   opacity:0.1
+            15   opacity:0.15
+            20   opacity:0.2
+            25   opacity:0.25
+            30   opacity:0.3
+            35   opacity:0.35
+            40   opacity:0.4
+            45   opacity:0.45
+            50   opacity:0.5
+            55   opacity:0.55
+            60   opacity:0.6
+            65   opacity:0.65
+            70   opacity:0.7
+            75   opacity:0.75
+            80   opacity:0.8
+            85   opacity:0.85
+            90   opacity:0.9
+            95   opacity:0.95
+            100  opacity:1
+        }
+    }
+}
+@khamsin-family ring-width {
+    @utility ring {
+        box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 3px var(--khamsin-ring-color,currentColor);
+    }
+    @utility ring-* {
+        --khamsin-ring-width:{v};
+        box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor);
+        --value([length]);
+        --khamsin-arbitrary: --khamsin-ring-width:{v}|box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor);
+        @khamsin-values {
+            0  --khamsin-ring-width:0;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 0 var(--khamsin-ring-color,currentColor)
+            1  --khamsin-ring-width:1px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 1px var(--khamsin-ring-color,currentColor)
+            2  --khamsin-ring-width:2px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 2px var(--khamsin-ring-color,currentColor)
+            4  --khamsin-ring-width:4px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 4px var(--khamsin-ring-color,currentColor)
+            8  --khamsin-ring-width:8px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-offset-width,0px) var(--khamsin-ring-offset-color,#fff), var(--khamsin-ring-inset,) 0 0 0 8px var(--khamsin-ring-color,currentColor)
+        }
+    }
+}
+@khamsin-family ring-inset {
+    @utility ring-inset {
+        --khamsin-ring-inset:inset;
+        --khamsin-order: 925;
+    }
+}
+@khamsin-family outline-width {
+    @utility outline {
+        outline-style:solid;
+        outline-width:2px;
+    }
+    @utility outline-hidden {
+        outline:2px solid transparent;
+        outline-offset:2px;
+    }
+    @utility outline-* {
+        outline-style:solid;
+        outline-width:{v};
+        --value([length], [number], [percentage]);
+        --khamsin-arbitrary: outline-style:solid|outline-width:{v};
+        --khamsin-flags: number-to-length;
+        @khamsin-values {
+            0  outline-width:0
+            1  outline-style:solid;outline-width:1px
+            2  outline-style:solid;outline-width:2px
+            4  outline-style:solid;outline-width:4px
+            8  outline-style:solid;outline-width:8px
+        }
+    }
+}
+@khamsin-family outline-style {
+    @utility outline-* {
+        outline-style:{v};
+        --khamsin-order: 933;
+        @khamsin-values {
+            solid   outline-style:solid
+            dashed  outline-style:dashed
+            dotted  outline-style:dotted
+            double  outline-style:double
+            none    outline-style:none
+        }
+    }
+}
+@khamsin-family outline-offset {
+    @utility outline-offset-* {
+        outline-offset:{v};
+        @khamsin-values {
+            0  outline-offset:0
+            1  outline-offset:1px
+            2  outline-offset:2px
+            4  outline-offset:4px
+            8  outline-offset:8px
+        }
+    }
+}
+@khamsin-family transition {
+    @utility transition {
+        transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
+    @utility transition-all {
+        transition-property:all;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
+    @utility transition-colors {
+        transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
+    @utility transition-opacity {
+        transition-property:opacity;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
+    @utility transition-transform {
+        transition-property:transform,translate,scale,rotate;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
+    @utility transition-none {
+        transition-property:none;
+    }
+}
+@khamsin-family duration {
+    @utility duration-* {
+        --tw-duration:{v}ms;
+        transition-duration:{v}ms;
+        --khamsin-arbitrary: --tw-duration:{v}|transition-duration:{v};
+        @khamsin-values {
+            75    --tw-duration:75ms;transition-duration:75ms
+            100   --tw-duration:100ms;transition-duration:100ms
+            150   --tw-duration:150ms;transition-duration:150ms
+            200   --tw-duration:200ms;transition-duration:200ms
+            300   --tw-duration:300ms;transition-duration:300ms
+            500   --tw-duration:500ms;transition-duration:500ms
+            700   --tw-duration:700ms;transition-duration:700ms
+            1000  --tw-duration:1000ms;transition-duration:1000ms
+        }
+    }
+}
+@khamsin-family ease {
+    @utility ease-* {
+        transition-timing-function:var(--ease-{v});
+        --khamsin-template: transition-timing-function:{v};
+        --khamsin-token: ease;
+        --khamsin-token-index: 0;
+    }
+}
+@khamsin-family delay {
+    @utility delay-* {
+        transition-delay:{v}ms;
+        --khamsin-arbitrary: transition-delay:{v};
+        @khamsin-values {
+            75    transition-delay:75ms
+            100   transition-delay:100ms
+            150   transition-delay:150ms
+            200   transition-delay:200ms
+            300   transition-delay:300ms
+            500   transition-delay:500ms
+            700   transition-delay:700ms
+            1000  transition-delay:1000ms
+        }
+    }
+}
+@khamsin-family cursor {
+    @utility cursor-* {
+        cursor:{v};
+        @khamsin-values {
+            auto         cursor:auto
+            default      cursor:default
+            pointer      cursor:pointer
+            wait         cursor:wait
+            text         cursor:text
+            move         cursor:move
+            help         cursor:help
+            not-allowed  cursor:not-allowed
+            none         cursor:none
+            grab         cursor:grab
+            grabbing     cursor:grabbing
+            zoom-in      cursor:zoom-in
+            zoom-out     cursor:zoom-out
+            crosshair    cursor:crosshair
+            progress     cursor:progress
+        }
+    }
+}
+@khamsin-family select {
+    @utility select-* {
+        user-select:{v};
+        --khamsin-order: 1010;
+        @khamsin-values {
+            none  user-select:none
+            text  user-select:text
+            all   user-select:all
+            auto  user-select:auto
+        }
+    }
+}
+@khamsin-family pointer-events {
+    @utility pointer-events-* {
+        pointer-events:{v};
+        @khamsin-values {
+            none  pointer-events:none
+            auto  pointer-events:auto
+        }
+    }
+}
+@khamsin-family resize {
+    @utility resize-* {
+        resize:{v};
+        @khamsin-values {
+            none  resize:none
+            y     resize:vertical
+            x     resize:horizontal
+            both  resize:both
+        }
+    }
+}
+@khamsin-family field-sizing {
+    @utility field-sizing-* {
+        field-sizing:{v};
+        @khamsin-values {
+            content  field-sizing:content
+            fixed    field-sizing:fixed
+        }
+    }
+}
+@khamsin-family translate {
+    @khamsin-family x {
+        @utility -translate-x-* {
+            --khamsin-translate-x:{v};
+            --khamsin-flags: spacing, fraction;
+            --khamsin-composes: translate-x;
+        }
+    }
+    @khamsin-family y {
+        @utility -translate-y-* {
+            --khamsin-translate-y:{v};
+            --khamsin-flags: spacing, fraction;
+            --khamsin-composes: translate-y;
+        }
+    }
+    @khamsin-family z {
+        @utility -translate-z-* {
+            --khamsin-translate-z:{v};
+            --khamsin-flags: spacing;
+            --khamsin-composes: translate-z;
+        }
+    }
+}
+@khamsin-family scale {
+    @utility scale-* {
+        scale:{v};
+        --khamsin-arbitrary: --khamsin-scale-x:{v}|--khamsin-scale-y:{v}|scale:var(--khamsin-scale-x) var(--khamsin-scale-y);
+        @khamsin-values {
+            0    --khamsin-scale-x:0;--khamsin-scale-y:0;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            50   --khamsin-scale-x:.5;--khamsin-scale-y:.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            75   --khamsin-scale-x:.75;--khamsin-scale-y:.75;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            90   --khamsin-scale-x:.9;--khamsin-scale-y:.9;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            95   --khamsin-scale-x:.95;--khamsin-scale-y:.95;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            100  --khamsin-scale-x:1;--khamsin-scale-y:1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            105  --khamsin-scale-x:1.05;--khamsin-scale-y:1.05;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            110  --khamsin-scale-x:1.1;--khamsin-scale-y:1.1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            125  --khamsin-scale-x:1.25;--khamsin-scale-y:1.25;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            150  --khamsin-scale-x:1.5;--khamsin-scale-y:1.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+            200  --khamsin-scale-x:2;--khamsin-scale-y:2;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
+        }
+    }
+    @khamsin-family x {
+        @utility scale-x-* {
+            scale:{v};
+            --khamsin-arbitrary: --khamsin-scale-x:{v}|scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1);
+            @khamsin-values {
+                0    --khamsin-scale-x:0;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                50   --khamsin-scale-x:.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                75   --khamsin-scale-x:.75;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                90   --khamsin-scale-x:.9;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                95   --khamsin-scale-x:.95;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                100  --khamsin-scale-x:1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                105  --khamsin-scale-x:1.05;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                110  --khamsin-scale-x:1.1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                125  --khamsin-scale-x:1.25;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                150  --khamsin-scale-x:1.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+                200  --khamsin-scale-x:2;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility scale-y-* {
+            scale:{v};
+            --khamsin-arbitrary: --khamsin-scale-y:{v}|scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y);
+            @khamsin-values {
+                0    --khamsin-scale-y:0;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                50   --khamsin-scale-y:.5;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                75   --khamsin-scale-y:.75;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                90   --khamsin-scale-y:.9;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                95   --khamsin-scale-y:.95;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                100  --khamsin-scale-y:1;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                105  --khamsin-scale-y:1.05;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                110  --khamsin-scale-y:1.1;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                125  --khamsin-scale-y:1.25;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                150  --khamsin-scale-y:1.5;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+                200  --khamsin-scale-y:2;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
+            }
+        }
+    }
+}
+@khamsin-family rotate {
+    @utility -rotate-* {
+        rotate:{v}deg;
+        --khamsin-arbitrary: rotate:{v};
+        @khamsin-values {
+            0    rotate:0deg
+            1    rotate:1deg
+            2    rotate:2deg
+            3    rotate:3deg
+            6    rotate:6deg
+            12   rotate:12deg
+            45   rotate:45deg
+            90   rotate:90deg
+            180  rotate:180deg
+        }
+    }
+    @khamsin-family x {
+        @utility -rotate-x-* {
+            rotate:x {v}deg;
+            --khamsin-arbitrary: rotate:x {v}deg;
+            @khamsin-values {
+                0    rotate:x 0deg
+                1    rotate:x 1deg
+                2    rotate:x 2deg
+                3    rotate:x 3deg
+                6    rotate:x 6deg
+                12   rotate:x 12deg
+                45   rotate:x 45deg
+                90   rotate:x 90deg
+                180  rotate:x 180deg
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility -rotate-y-* {
+            rotate:y {v}deg;
+            --khamsin-arbitrary: rotate:y {v}deg;
+            @khamsin-values {
+                0    rotate:y 0deg
+                1    rotate:y 1deg
+                2    rotate:y 2deg
+                3    rotate:y 3deg
+                6    rotate:y 6deg
+                12   rotate:y 12deg
+                45   rotate:y 45deg
+                90   rotate:y 90deg
+                180  rotate:y 180deg
+            }
+        }
+    }
+    @khamsin-family z {
+        @utility -rotate-z-* {
+            rotate:z {v}deg;
+            --khamsin-arbitrary: rotate:z {v}deg;
+            @khamsin-values {
+                0    rotate:z 0deg
+                1    rotate:z 1deg
+                2    rotate:z 2deg
+                3    rotate:z 3deg
+                6    rotate:z 6deg
+                12   rotate:z 12deg
+                45   rotate:z 45deg
+                90   rotate:z 90deg
+                180  rotate:z 180deg
+            }
+        }
+    }
+}
+@khamsin-family skew {
+    @khamsin-family x {
+        @utility -skew-x-* {
+            transform:skewX({v}deg);
+            --khamsin-arbitrary: transform:skewX({v});
+            @khamsin-values {
+                0   transform:skewX(0deg)
+                1   transform:skewX(1deg)
+                2   transform:skewX(2deg)
+                3   transform:skewX(3deg)
+                6   transform:skewX(6deg)
+                12  transform:skewX(12deg)
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility -skew-y-* {
+            transform:skewY({v}deg);
+            --khamsin-arbitrary: transform:skewY({v});
+            @khamsin-values {
+                0   transform:skewY(0deg)
+                1   transform:skewY(1deg)
+                2   transform:skewY(2deg)
+                3   transform:skewY(3deg)
+                6   transform:skewY(6deg)
+                12  transform:skewY(12deg)
+            }
+        }
+    }
+}
+@khamsin-family perspective {
+    @utility perspective-* {
+        perspective:{v};
+        --khamsin-order: 571;
+        @khamsin-values {
+            dramatic  perspective:100px
+            near      perspective:300px
+            normal    perspective:500px
+            midrange  perspective:800px
+            distant   perspective:1200px
+            none      perspective:none
+        }
+    }
+}
+@khamsin-family perspective-origin {
+    @utility perspective-origin-* {
+        perspective-origin:{v};
+        --khamsin-order: 572;
+        @khamsin-values {
+            center  perspective-origin:center
+            top     perspective-origin:top
+            bottom  perspective-origin:bottom
+            left    perspective-origin:left
+            right   perspective-origin:right
+        }
+    }
+}
+@khamsin-family transform-style {
+    @utility transform-3d {
+        transform-style:preserve-3d;
+        --khamsin-order: 573;
+    }
+    @utility transform-flat {
+        transform-style:flat;
+        --khamsin-order: 574;
+    }
+}
+@khamsin-family backface-visibility {
+    @utility backface-visible {
+        backface-visibility:visible;
+        --khamsin-order: 575;
+    }
+    @utility backface-hidden {
+        backface-visibility:hidden;
+        --khamsin-order: 576;
+    }
+}
+@khamsin-family transform {
+    @utility transform-none {
+        transform:none;
+    }
+}
+@khamsin-family transform-origin {
+    @utility origin-* {
+        transform-origin:{v};
+        @khamsin-values {
+            center        transform-origin:center
+            top           transform-origin:top
+            top-right     transform-origin:top right
+            right         transform-origin:right
+            bottom-right  transform-origin:bottom right
+            bottom        transform-origin:bottom
+            bottom-left   transform-origin:bottom left
+            left          transform-origin:left
+            top-left      transform-origin:top left
+        }
+    }
+}
+@khamsin-family divide {
+    @khamsin-family x {
+        @utility divide-x {
+            border-inline-start-width:1px;
+            border-style:solid;
+            --khamsin-child: >*+*;
+        }
+        @utility divide-x-* {
+            border-inline-start-width:{v};
+            border-style:solid;
+            --khamsin-child: >*+*;
+            @khamsin-values {
+                0  border-inline-start-width:0;border-style:solid
+                2  border-inline-start-width:2px;border-style:solid
+                4  border-inline-start-width:4px;border-style:solid
+                8  border-inline-start-width:8px;border-style:solid
+            }
+        }
+    }
+    @khamsin-family y {
+        @utility divide-y {
+            border-block-start-width:1px;
+            border-style:solid;
+            --khamsin-child: >*+*;
+        }
+        @utility divide-y-* {
+            border-block-start-width:{v};
+            border-style:solid;
+            --khamsin-child: >*+*;
+            @khamsin-values {
+                0  border-block-start-width:0;border-style:solid
+                2  border-block-start-width:2px;border-style:solid
+                4  border-block-start-width:4px;border-style:solid
+                8  border-block-start-width:8px;border-style:solid
+            }
+        }
+    }
+}
+@khamsin-family divide-color {
+    @utility divide-* {
+        border-color:{v};
+        --khamsin-child: >*+*;
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family line-clamp {
+    @utility line-clamp-* {
+        display:-webkit-box;
+        overflow:hidden;
+        -webkit-box-orient:vertical;
+        -webkit-line-clamp:{v};
+        --khamsin-arbitrary: display:-webkit-box|overflow:hidden|-webkit-box-orient:vertical|-webkit-line-clamp:{v};
+        @khamsin-values {
+            none  display:block;overflow:visible;-webkit-line-clamp:unset
+            1     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1
+            2     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2
+            3     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3
+            4     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:4
+            5     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:5
+            6     display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:6
+        }
+    }
+}
+@khamsin-family place-items {
+    @utility place-items-* {
+        place-items:{v};
+        @khamsin-values {
+            start     place-items:start
+            end       place-items:end
+            center    place-items:center
+            baseline  place-items:baseline
+            stretch   place-items:stretch
+        }
+    }
+}
+@khamsin-family place-content {
+    @utility place-content-* {
+        place-content:{v};
+        @khamsin-values {
+            start     place-content:start
+            end       place-content:end
+            center    place-content:center
+            between   place-content:space-between
+            around    place-content:space-around
+            evenly    place-content:space-evenly
+            baseline  place-content:baseline
+            stretch   place-content:stretch
+        }
+    }
+}
+@khamsin-family place-self {
+    @utility place-self-* {
+        place-self:{v};
+        @khamsin-values {
+            auto     place-self:auto
+            start    place-self:start
+            end      place-self:end
+            center   place-self:center
+            stretch  place-self:stretch
+        }
+    }
+}
+@khamsin-family grid-auto-columns {
+    @utility auto-cols-* {
+        grid-auto-columns:{v};
+        @khamsin-values {
+            auto  grid-auto-columns:auto
+            min   grid-auto-columns:min-content
+            max   grid-auto-columns:max-content
+            fr    grid-auto-columns:minmax(0,1fr)
+        }
+    }
+}
+@khamsin-family grid-auto-rows {
+    @utility auto-rows-* {
+        grid-auto-rows:{v};
+        @khamsin-values {
+            auto  grid-auto-rows:auto
+            min   grid-auto-rows:min-content
+            max   grid-auto-rows:max-content
+            fr    grid-auto-rows:minmax(0,1fr)
+        }
+    }
+}
+@khamsin-family background-attachment {
+    @utility bg-fixed {
+        background-attachment:fixed;
+    }
+    @utility bg-local {
+        background-attachment:local;
+    }
+    @utility bg-scroll {
+        background-attachment:scroll;
+    }
+}
+@khamsin-family background-clip {
+    @utility bg-clip-border {
+        background-clip:border-box;
+    }
+    @utility bg-clip-padding {
+        background-clip:padding-box;
+    }
+    @utility bg-clip-content {
+        background-clip:content-box;
+    }
+    @utility bg-clip-text {
+        background-clip:text;
+        -webkit-background-clip:text;
+    }
+}
+@khamsin-family background-origin {
+    @utility bg-origin-border {
+        background-origin:border-box;
+    }
+    @utility bg-origin-padding {
+        background-origin:padding-box;
+    }
+    @utility bg-origin-content {
+        background-origin:content-box;
+    }
+}
+@khamsin-family background-position {
+    @utility bg-bottom {
+        background-position:bottom;
+    }
+    @utility bg-center {
+        background-position:center;
+    }
+    @utility bg-left {
+        background-position:left;
+    }
+    @utility bg-left-bottom {
+        background-position:left bottom;
+    }
+    @utility bg-left-top {
+        background-position:left top;
+    }
+    @utility bg-right {
+        background-position:right;
+    }
+    @utility bg-right-bottom {
+        background-position:right bottom;
+    }
+    @utility bg-right-top {
+        background-position:right top;
+    }
+    @utility bg-top {
+        background-position:top;
+    }
+}
+@khamsin-family background-repeat {
+    @utility bg-repeat {
+        background-repeat:repeat;
+    }
+    @utility bg-no-repeat {
+        background-repeat:no-repeat;
+    }
+    @utility bg-repeat-x {
+        background-repeat:repeat-x;
+    }
+    @utility bg-repeat-y {
+        background-repeat:repeat-y;
+    }
+    @utility bg-repeat-round {
+        background-repeat:round;
+    }
+    @utility bg-repeat-space {
+        background-repeat:space;
+    }
+}
+@khamsin-family background-size {
+    @utility bg-auto {
+        background-size:auto;
+    }
+    @utility bg-cover {
+        background-size:cover;
+    }
+    @utility bg-contain {
+        background-size:contain;
+    }
+}
+@khamsin-family gradient {
+    @khamsin-family direction {
+        @utility bg-gradient-to-* {
+            background-image:linear-gradient(to {v},var(--khamsin-gradient-stops,transparent));
+            @khamsin-values {
+                t   background-image:linear-gradient(to top,var(--khamsin-gradient-stops,transparent))
+                tr  background-image:linear-gradient(to top right,var(--khamsin-gradient-stops,transparent))
+                r   background-image:linear-gradient(to right,var(--khamsin-gradient-stops,transparent))
+                br  background-image:linear-gradient(to bottom right,var(--khamsin-gradient-stops,transparent))
+                b   background-image:linear-gradient(to bottom,var(--khamsin-gradient-stops,transparent))
+                bl  background-image:linear-gradient(to bottom left,var(--khamsin-gradient-stops,transparent))
+                l   background-image:linear-gradient(to left,var(--khamsin-gradient-stops,transparent))
+                tl  background-image:linear-gradient(to top left,var(--khamsin-gradient-stops,transparent))
+            }
+        }
+        @utility bg-linear-to-* {
+            background-image:linear-gradient(to {v},var(--khamsin-gradient-stops,transparent));
+            @khamsin-values {
+                t   background-image:linear-gradient(to top,var(--khamsin-gradient-stops,transparent))
+                tr  background-image:linear-gradient(to top right,var(--khamsin-gradient-stops,transparent))
+                r   background-image:linear-gradient(to right,var(--khamsin-gradient-stops,transparent))
+                br  background-image:linear-gradient(to bottom right,var(--khamsin-gradient-stops,transparent))
+                b   background-image:linear-gradient(to bottom,var(--khamsin-gradient-stops,transparent))
+                bl  background-image:linear-gradient(to bottom left,var(--khamsin-gradient-stops,transparent))
+                l   background-image:linear-gradient(to left,var(--khamsin-gradient-stops,transparent))
+                tl  background-image:linear-gradient(to top left,var(--khamsin-gradient-stops,transparent))
+            }
+        }
+        @utility bg-none {
+            background-image:none;
+        }
+        @utility bg-radial {
+            background-image:radial-gradient(circle,var(--khamsin-gradient-stops,transparent));
+        }
+        @utility bg-conic {
+            background-image:conic-gradient(var(--khamsin-gradient-stops,transparent));
+        }
+        @utility bg-linear-* {
+            background-image:linear-gradient({v}deg,var(--khamsin-gradient-stops,transparent));
+            @khamsin-values {
+                0    background-image:linear-gradient(0deg,var(--khamsin-gradient-stops,transparent))
+                15   background-image:linear-gradient(15deg,var(--khamsin-gradient-stops,transparent))
+                30   background-image:linear-gradient(30deg,var(--khamsin-gradient-stops,transparent))
+                45   background-image:linear-gradient(45deg,var(--khamsin-gradient-stops,transparent))
+                60   background-image:linear-gradient(60deg,var(--khamsin-gradient-stops,transparent))
+                75   background-image:linear-gradient(75deg,var(--khamsin-gradient-stops,transparent))
+                90   background-image:linear-gradient(90deg,var(--khamsin-gradient-stops,transparent))
+                105  background-image:linear-gradient(105deg,var(--khamsin-gradient-stops,transparent))
+                120  background-image:linear-gradient(120deg,var(--khamsin-gradient-stops,transparent))
+                135  background-image:linear-gradient(135deg,var(--khamsin-gradient-stops,transparent))
+                150  background-image:linear-gradient(150deg,var(--khamsin-gradient-stops,transparent))
+                165  background-image:linear-gradient(165deg,var(--khamsin-gradient-stops,transparent))
+                180  background-image:linear-gradient(180deg,var(--khamsin-gradient-stops,transparent))
+                195  background-image:linear-gradient(195deg,var(--khamsin-gradient-stops,transparent))
+                210  background-image:linear-gradient(210deg,var(--khamsin-gradient-stops,transparent))
+                225  background-image:linear-gradient(225deg,var(--khamsin-gradient-stops,transparent))
+                240  background-image:linear-gradient(240deg,var(--khamsin-gradient-stops,transparent))
+                255  background-image:linear-gradient(255deg,var(--khamsin-gradient-stops,transparent))
+                270  background-image:linear-gradient(270deg,var(--khamsin-gradient-stops,transparent))
+                285  background-image:linear-gradient(285deg,var(--khamsin-gradient-stops,transparent))
+                300  background-image:linear-gradient(300deg,var(--khamsin-gradient-stops,transparent))
+                315  background-image:linear-gradient(315deg,var(--khamsin-gradient-stops,transparent))
+                330  background-image:linear-gradient(330deg,var(--khamsin-gradient-stops,transparent))
+                345  background-image:linear-gradient(345deg,var(--khamsin-gradient-stops,transparent))
+                360  background-image:linear-gradient(360deg,var(--khamsin-gradient-stops,transparent))
+            }
+        }
+    }
+    @khamsin-family from {
+        @utility from-* {
+            --khamsin-gradient-from:{v};
+            --khamsin-gradient-from-position:0%;
+            --khamsin-gradient-to:color-mix(in oklab,{v} 0%,transparent);
+            --khamsin-gradient-to-position:100%;
+            --khamsin-gradient-stops:var(--khamsin-gradient-from) var(--khamsin-gradient-from-position),var(--khamsin-gradient-to) var(--khamsin-gradient-to-position);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family via {
+        @utility via-* {
+            --khamsin-gradient-via:{v};
+            --khamsin-gradient-via-position:50%;
+            --khamsin-gradient-stops:var(--khamsin-gradient-from) var(--khamsin-gradient-from-position),var(--khamsin-gradient-via) var(--khamsin-gradient-via-position),var(--khamsin-gradient-to) var(--khamsin-gradient-to-position);
+            --khamsin-flags: color;
+        }
+    }
+    @khamsin-family to {
+        @utility to-* {
+            --khamsin-gradient-to:{v};
+            --khamsin-flags: color;
+        }
+    }
+}
+@khamsin-family from-position {
+    @utility from-* {
+        @khamsin-values {
+            0%    --khamsin-gradient-from-position:0%
+            5%    --khamsin-gradient-from-position:5%
+            10%   --khamsin-gradient-from-position:10%
+            15%   --khamsin-gradient-from-position:15%
+            20%   --khamsin-gradient-from-position:20%
+            25%   --khamsin-gradient-from-position:25%
+            30%   --khamsin-gradient-from-position:30%
+            35%   --khamsin-gradient-from-position:35%
+            40%   --khamsin-gradient-from-position:40%
+            45%   --khamsin-gradient-from-position:45%
+            50%   --khamsin-gradient-from-position:50%
+            55%   --khamsin-gradient-from-position:55%
+            60%   --khamsin-gradient-from-position:60%
+            65%   --khamsin-gradient-from-position:65%
+            70%   --khamsin-gradient-from-position:70%
+            75%   --khamsin-gradient-from-position:75%
+            80%   --khamsin-gradient-from-position:80%
+            85%   --khamsin-gradient-from-position:85%
+            90%   --khamsin-gradient-from-position:90%
+            95%   --khamsin-gradient-from-position:95%
+            100%  --khamsin-gradient-from-position:100%
+        }
+    }
+}
+@khamsin-family via-position {
+    @utility via-* {
+        @khamsin-values {
+            0%    --khamsin-gradient-via-position:0%
+            5%    --khamsin-gradient-via-position:5%
+            10%   --khamsin-gradient-via-position:10%
+            15%   --khamsin-gradient-via-position:15%
+            20%   --khamsin-gradient-via-position:20%
+            25%   --khamsin-gradient-via-position:25%
+            30%   --khamsin-gradient-via-position:30%
+            35%   --khamsin-gradient-via-position:35%
+            40%   --khamsin-gradient-via-position:40%
+            45%   --khamsin-gradient-via-position:45%
+            50%   --khamsin-gradient-via-position:50%
+            55%   --khamsin-gradient-via-position:55%
+            60%   --khamsin-gradient-via-position:60%
+            65%   --khamsin-gradient-via-position:65%
+            70%   --khamsin-gradient-via-position:70%
+            75%   --khamsin-gradient-via-position:75%
+            80%   --khamsin-gradient-via-position:80%
+            85%   --khamsin-gradient-via-position:85%
+            90%   --khamsin-gradient-via-position:90%
+            95%   --khamsin-gradient-via-position:95%
+            100%  --khamsin-gradient-via-position:100%
+        }
+    }
+}
+@khamsin-family to-position {
+    @utility to-* {
+        @khamsin-values {
+            0%    --khamsin-gradient-to-position:0%
+            5%    --khamsin-gradient-to-position:5%
+            10%   --khamsin-gradient-to-position:10%
+            15%   --khamsin-gradient-to-position:15%
+            20%   --khamsin-gradient-to-position:20%
+            25%   --khamsin-gradient-to-position:25%
+            30%   --khamsin-gradient-to-position:30%
+            35%   --khamsin-gradient-to-position:35%
+            40%   --khamsin-gradient-to-position:40%
+            45%   --khamsin-gradient-to-position:45%
+            50%   --khamsin-gradient-to-position:50%
+            55%   --khamsin-gradient-to-position:55%
+            60%   --khamsin-gradient-to-position:60%
+            65%   --khamsin-gradient-to-position:65%
+            70%   --khamsin-gradient-to-position:70%
+            75%   --khamsin-gradient-to-position:75%
+            80%   --khamsin-gradient-to-position:80%
+            85%   --khamsin-gradient-to-position:85%
+            90%   --khamsin-gradient-to-position:90%
+            95%   --khamsin-gradient-to-position:95%
+            100%  --khamsin-gradient-to-position:100%
+        }
+    }
+}
+@khamsin-family object-position {
+    @utility object-* {
+        object-position:{v};
+        @khamsin-values {
+            bottom        object-position:bottom
+            center        object-position:center
+            left          object-position:left
+            left-bottom   object-position:left bottom
+            left-top      object-position:left top
+            right         object-position:right
+            right-bottom  object-position:right bottom
+            right-top     object-position:right top
+            top           object-position:top
+        }
+    }
+}
+@khamsin-family table-layout {
+    @utility table-auto {
+        table-layout:auto;
+    }
+    @utility table-fixed {
+        table-layout:fixed;
+    }
+}
+@khamsin-family border-collapse {
+    @utility border-collapse {
+        border-collapse:collapse;
+    }
+    @utility border-separate {
+        border-collapse:separate;
+    }
+}
+@khamsin-family caption-side {
+    @utility caption-top {
+        caption-side:top;
+    }
+    @utility caption-bottom {
+        caption-side:bottom;
+    }
+}
+@khamsin-family empty-cells {
+    @utility empty-cells-show {
+        empty-cells:show;
+        --khamsin-order: 856;
+    }
+    @utility empty-cells-hide {
+        empty-cells:hide;
+        --khamsin-order: 857;
+    }
+}
+@khamsin-family text-wrap {
+    @utility text-wrap {
+        text-wrap:wrap;
+    }
+    @utility text-nowrap {
+        text-wrap:nowrap;
+    }
+    @utility text-balance {
+        text-wrap:balance;
+    }
+    @utility text-pretty {
+        text-wrap:pretty;
+    }
+}
+@khamsin-family isolation {
+    @utility isolate {
+        isolation:isolate;
+    }
+    @utility isolation-auto {
+        isolation:auto;
+    }
+}
+@khamsin-family mix-blend-mode {
+    @utility mix-blend-* {
+        mix-blend-mode:{v};
+        @khamsin-values {
+            normal        mix-blend-mode:normal
+            multiply      mix-blend-mode:multiply
+            screen        mix-blend-mode:screen
+            overlay       mix-blend-mode:overlay
+            darken        mix-blend-mode:darken
+            lighten       mix-blend-mode:lighten
+            color-dodge   mix-blend-mode:color-dodge
+            color-burn    mix-blend-mode:color-burn
+            hard-light    mix-blend-mode:hard-light
+            soft-light    mix-blend-mode:soft-light
+            difference    mix-blend-mode:difference
+            exclusion     mix-blend-mode:exclusion
+            hue           mix-blend-mode:hue
+            saturation    mix-blend-mode:saturation
+            color         mix-blend-mode:color
+            luminosity    mix-blend-mode:luminosity
+            plus-lighter  mix-blend-mode:plus-lighter
+        }
+    }
+}
+@khamsin-family background-blend-mode {
+    @utility bg-blend-* {
+        background-blend-mode:{v};
+        @khamsin-values {
+            normal       background-blend-mode:normal
+            multiply     background-blend-mode:multiply
+            screen       background-blend-mode:screen
+            overlay      background-blend-mode:overlay
+            darken       background-blend-mode:darken
+            lighten      background-blend-mode:lighten
+            color-dodge  background-blend-mode:color-dodge
+            color-burn   background-blend-mode:color-burn
+            hard-light   background-blend-mode:hard-light
+            soft-light   background-blend-mode:soft-light
+            difference   background-blend-mode:difference
+            exclusion    background-blend-mode:exclusion
+            hue          background-blend-mode:hue
+            saturation   background-blend-mode:saturation
+            color        background-blend-mode:color
+            luminosity   background-blend-mode:luminosity
+        }
+    }
+}
+@khamsin-family appearance {
+    @utility appearance-* {
+        appearance:{v};
+        @khamsin-values {
+            none  appearance:none
+            auto  appearance:auto
+        }
+    }
+}
+@khamsin-family forced-color-adjust {
+    @utility forced-color-adjust-* {
+        forced-color-adjust:{v};
+        @khamsin-values {
+            auto  forced-color-adjust:auto
+            none  forced-color-adjust:none
+        }
+    }
+}
+@khamsin-family color-scheme {
+    @utility scheme-* {
+        color-scheme:{v};
+        @khamsin-values {
+            light   color-scheme:light
+            dark    color-scheme:dark
+            normal  color-scheme:normal
+        }
+    }
+}
+@khamsin-family overscroll-behavior {
+    @utility overscroll-* {
+        overscroll-behavior:{v};
+        @khamsin-values {
+            auto     overscroll-behavior:auto
+            contain  overscroll-behavior:contain
+            none     overscroll-behavior:none
+        }
+    }
+}
+@khamsin-family overscroll-behavior-x {
+    @utility overscroll-x-* {
+        overscroll-behavior-x:{v};
+        @khamsin-values {
+            auto     overscroll-behavior-x:auto
+            contain  overscroll-behavior-x:contain
+            none     overscroll-behavior-x:none
+        }
+    }
+}
+@khamsin-family overscroll-behavior-y {
+    @utility overscroll-y-* {
+        overscroll-behavior-y:{v};
+        @khamsin-values {
+            auto     overscroll-behavior-y:auto
+            contain  overscroll-behavior-y:contain
+            none     overscroll-behavior-y:none
+        }
+    }
+}
+@khamsin-family touch-action {
+    @utility touch-* {
+        touch-action:{v};
+        @khamsin-values {
+            auto          touch-action:auto
+            none          touch-action:none
+            pan-x         touch-action:pan-x
+            pan-y         touch-action:pan-y
+            pan-left      touch-action:pan-left
+            pan-right     touch-action:pan-right
+            pan-up        touch-action:pan-up
+            pan-down      touch-action:pan-down
+            manipulation  touch-action:manipulation
+            pinch-zoom    touch-action:pinch-zoom
+        }
+    }
+}
+@khamsin-family will-change {
+    @utility will-change-* {
+        will-change:{v};
+        @khamsin-values {
+            auto       will-change:auto
+            scroll     will-change:scroll-position
+            contents   will-change:contents
+            transform  will-change:transform
+        }
+    }
+}
+@khamsin-family columns {
+    @utility columns-* {
+        columns:{v};
+        @khamsin-values {
+            auto  columns:auto
+            1     columns:1
+            2     columns:2
+            3     columns:3
+            4     columns:4
+            5     columns:5
+            6     columns:6
+            7     columns:7
+            8     columns:8
+            9     columns:9
+            10    columns:10
+            11    columns:11
+            12    columns:12
+        }
+    }
+}
+@khamsin-family break-before {
+    @utility break-before-* {
+        break-before:{v};
+        @khamsin-values {
+            auto        break-before:auto
+            avoid       break-before:avoid
+            all         break-before:all
+            avoid-page  break-before:avoid-page
+            page        break-before:page
+            left        break-before:left
+            right       break-before:right
+            column      break-before:column
+        }
+    }
+}
+@khamsin-family break-after {
+    @utility break-after-* {
+        break-after:{v};
+        @khamsin-values {
+            auto        break-after:auto
+            avoid       break-after:avoid
+            all         break-after:all
+            avoid-page  break-after:avoid-page
+            page        break-after:page
+            left        break-after:left
+            right       break-after:right
+            column      break-after:column
+        }
+    }
+}
+@khamsin-family break-inside {
+    @utility break-inside-* {
+        break-inside:{v};
+        @khamsin-values {
+            auto          break-inside:auto
+            avoid         break-inside:avoid
+            avoid-page    break-inside:avoid-page
+            avoid-column  break-inside:avoid-column
+        }
+    }
+}
+@khamsin-family stroke-width {
+    @utility stroke-* {
+        stroke-width:{v};
+        --value([number], [length], [percentage]);
+        --khamsin-arbitrary: stroke-width:{v};
+        --khamsin-flags: number-to-length;
+        @khamsin-values {
+            0  stroke-width:0
+            1  stroke-width:1
+            2  stroke-width:2
+        }
+    }
+}
+@khamsin-family indent {
+    @utility -indent-* {
+        text-indent:{v};
+        --khamsin-flags: spacing, fraction;
+    }
+}
+@khamsin-family animation {
+    @utility animate-* {
+        animation:{v};
+        --khamsin-template: animation:{v};
+        --khamsin-arbitrary: animation:{v};
+        --khamsin-token: animation;
+        --khamsin-token-index: 0;
+        @khamsin-values {
+            none  animation:none
+        }
+    }
+}
+@khamsin-family filter {
+    @khamsin-family blur {
+        @utility blur-* {
+            --khamsin-blur:blur({v});
+            --khamsin-arbitrary: --khamsin-blur:blur({v});
+            --khamsin-composes: filter;
+            --value(--blur-scale);
+        }
+    }
+    @khamsin-family brightness {
+        @utility brightness-* {
+            --khamsin-brightness:brightness({v});
+            --khamsin-arbitrary: --khamsin-brightness:brightness({v});
+            --khamsin-composes: filter;
+            --value(--percent-scale);
+        }
+    }
+    @khamsin-family contrast {
+        @utility contrast-* {
+            --khamsin-contrast:contrast({v});
+            --khamsin-arbitrary: --khamsin-contrast:contrast({v});
+            --khamsin-composes: filter;
+            --value(--percent-scale);
+        }
+    }
+    @khamsin-family grayscale {
+        @utility grayscale-* {
+            --khamsin-grayscale:grayscale({v});
+            --khamsin-arbitrary: --khamsin-grayscale:grayscale({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                _  --khamsin-grayscale:grayscale(100%)
+                0  --khamsin-grayscale:grayscale(0)
+            }
+        }
+    }
+    @khamsin-family hue-rotate {
+        @utility hue-rotate-* {
+            --khamsin-hue-rotate:hue-rotate({v});
+            --khamsin-arbitrary: --khamsin-hue-rotate:hue-rotate({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                0    --khamsin-hue-rotate:hue-rotate(0deg)
+                15   --khamsin-hue-rotate:hue-rotate(15deg)
+                30   --khamsin-hue-rotate:hue-rotate(30deg)
+                60   --khamsin-hue-rotate:hue-rotate(60deg)
+                90   --khamsin-hue-rotate:hue-rotate(90deg)
+                180  --khamsin-hue-rotate:hue-rotate(180deg)
+            }
+        }
+    }
+    @khamsin-family invert {
+        @utility invert-* {
+            --khamsin-invert:invert({v});
+            --khamsin-arbitrary: --khamsin-invert:invert({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                _  --khamsin-invert:invert(100%)
+                0  --khamsin-invert:invert(0)
+            }
+        }
+    }
+    @khamsin-family saturate {
+        @utility saturate-* {
+            --khamsin-saturate:saturate({v});
+            --khamsin-arbitrary: --khamsin-saturate:saturate({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                0    --khamsin-saturate:saturate(0)
+                50   --khamsin-saturate:saturate(.5)
+                100  --khamsin-saturate:saturate(1)
+                150  --khamsin-saturate:saturate(1.5)
+                200  --khamsin-saturate:saturate(2)
+            }
+        }
+    }
+    @khamsin-family sepia {
+        @utility sepia-* {
+            --khamsin-sepia:sepia({v});
+            --khamsin-arbitrary: --khamsin-sepia:sepia({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                _  --khamsin-sepia:sepia(100%)
+                0  --khamsin-sepia:sepia(0)
+            }
+        }
+    }
+    @khamsin-family drop-shadow {
+        @utility drop-shadow-* {
+            --khamsin-drop-shadow:drop-shadow({v});
+            --khamsin-arbitrary: --khamsin-drop-shadow:drop-shadow({v});
+            --khamsin-composes: filter;
+            @khamsin-values {
+                none  --khamsin-drop-shadow:drop-shadow(0 0 #0000)
+                sm    --khamsin-drop-shadow:drop-shadow(0 1px 1px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.05)))
+                _     --khamsin-drop-shadow:drop-shadow(0 1px 2px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.1))) drop-shadow(0 1px 1px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.06)))
+                md    --khamsin-drop-shadow:drop-shadow(0 3px 3px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.12)))
+                lg    --khamsin-drop-shadow:drop-shadow(0 4px 4px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.15)))
+                xl    --khamsin-drop-shadow:drop-shadow(0 9px 7px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.1)))
+                2xl   --khamsin-drop-shadow:drop-shadow(0 25px 25px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.15)))
+            }
+        }
+    }
+    @khamsin-family drop-shadow-color {
+        @utility drop-shadow-* {
+            --khamsin-drop-shadow-color:{v};
+            --khamsin-order: 962;
+            --khamsin-flags: color;
+        }
+    }
+}
+@khamsin-family backdrop {
+    @khamsin-family blur {
+        @utility backdrop-blur-* {
+            --khamsin-backdrop-blur:blur({v});
+            --khamsin-arbitrary: --khamsin-backdrop-blur:blur({v});
+            --khamsin-composes: backdrop;
+            --value(--blur-scale);
+        }
+    }
+    @khamsin-family brightness {
+        @utility backdrop-brightness-* {
+            --khamsin-backdrop-brightness:brightness({v});
+            --khamsin-arbitrary: --khamsin-backdrop-brightness:brightness({v});
+            --khamsin-composes: backdrop;
+            --value(--percent-scale);
+        }
+    }
+    @khamsin-family contrast {
+        @utility backdrop-contrast-* {
+            --khamsin-backdrop-contrast:contrast({v});
+            --khamsin-arbitrary: --khamsin-backdrop-contrast:contrast({v});
+            --khamsin-composes: backdrop;
+            --value(--percent-scale);
+        }
+    }
+    @khamsin-family grayscale {
+        @utility backdrop-grayscale-* {
+            --khamsin-backdrop-grayscale:grayscale({v});
+            --khamsin-arbitrary: --khamsin-backdrop-grayscale:grayscale({v});
+            --khamsin-composes: backdrop;
+            @khamsin-values {
+                _  --khamsin-backdrop-grayscale:grayscale(100%)
+                0  --khamsin-backdrop-grayscale:grayscale(0)
+            }
+        }
+    }
+    @khamsin-family hue-rotate {
+        @utility backdrop-hue-rotate-* {
+            --khamsin-backdrop-hue-rotate:hue-rotate({v});
+            --khamsin-arbitrary: --khamsin-backdrop-hue-rotate:hue-rotate({v});
+            --khamsin-composes: backdrop;
+            @khamsin-values {
+                0    --khamsin-backdrop-hue-rotate:hue-rotate(0deg)
+                15   --khamsin-backdrop-hue-rotate:hue-rotate(15deg)
+                30   --khamsin-backdrop-hue-rotate:hue-rotate(30deg)
+                60   --khamsin-backdrop-hue-rotate:hue-rotate(60deg)
+                90   --khamsin-backdrop-hue-rotate:hue-rotate(90deg)
+                180  --khamsin-backdrop-hue-rotate:hue-rotate(180deg)
+            }
+        }
+    }
+    @khamsin-family invert {
+        @utility backdrop-invert-* {
+            --khamsin-backdrop-invert:invert({v});
+            --khamsin-arbitrary: --khamsin-backdrop-invert:invert({v});
+            --khamsin-composes: backdrop;
+            @khamsin-values {
+                _  --khamsin-backdrop-invert:invert(100%)
+                0  --khamsin-backdrop-invert:invert(0)
+            }
+        }
+    }
+    @khamsin-family saturate {
+        @utility backdrop-saturate-* {
+            --khamsin-backdrop-saturate:saturate({v});
+            --khamsin-arbitrary: --khamsin-backdrop-saturate:saturate({v});
+            --khamsin-composes: backdrop;
+            @khamsin-values {
+                0    --khamsin-backdrop-saturate:saturate(0)
+                50   --khamsin-backdrop-saturate:saturate(.5)
+                100  --khamsin-backdrop-saturate:saturate(1)
+                150  --khamsin-backdrop-saturate:saturate(1.5)
+                200  --khamsin-backdrop-saturate:saturate(2)
+            }
+        }
+    }
+    @khamsin-family sepia {
+        @utility backdrop-sepia-* {
+            --khamsin-backdrop-sepia:sepia({v});
+            --khamsin-arbitrary: --khamsin-backdrop-sepia:sepia({v});
+            --khamsin-composes: backdrop;
+            @khamsin-values {
+                _  --khamsin-backdrop-sepia:sepia(100%)
+                0  --khamsin-backdrop-sepia:sepia(0)
+            }
+        }
+    }
+}
+@khamsin-family numeric {
+    @khamsin-family tabular {
+        @utility tabular-nums-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-numeric:tabular-nums
+            }
+        }
+        @utility proportional-nums-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-numeric:proportional-nums
+            }
+        }
+    }
+    @khamsin-family lining {
+        @utility lining-nums-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-numeric:lining-nums
+            }
+        }
+        @utility oldstyle-nums-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-numeric:oldstyle-nums
+            }
+        }
+    }
+    @khamsin-family ordinal {
+        @utility ordinal-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-ordinal:ordinal
+            }
+        }
+    }
+    @khamsin-family slashed-zero {
+        @utility slashed-zero-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-slashed-zero:slashed-zero
+            }
+        }
+    }
+    @khamsin-family fraction {
+        @utility diagonal-fractions-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-fraction:diagonal-fractions
+            }
+        }
+        @utility stacked-fractions-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-fraction:stacked-fractions
+            }
+        }
+    }
+    @khamsin-family normal {
+        @utility normal-nums-* {
+            --khamsin-composes: numeric;
+            @khamsin-values {
+                _  --khamsin-numeric:normal;--khamsin-ordinal:normal;--khamsin-slashed-zero:normal;--khamsin-fraction:normal
+            }
+        }
+    }
+}
+@khamsin-family mask {
+    @utility mask-none {
+        mask-image:none;
+    }
+    @utility mask-* {
+        --khamsin-arbitrary: mask-image:{v};
+    }
+    @khamsin-family top-from {
+        @utility mask-t-from-* {
+            --khamsin-composes: mask-top;
+            @khamsin-values {
+                0%    --khamsin-mask-top-from:0%
+                5%    --khamsin-mask-top-from:5%
+                10%   --khamsin-mask-top-from:10%
+                15%   --khamsin-mask-top-from:15%
+                20%   --khamsin-mask-top-from:20%
+                25%   --khamsin-mask-top-from:25%
+                30%   --khamsin-mask-top-from:30%
+                35%   --khamsin-mask-top-from:35%
+                40%   --khamsin-mask-top-from:40%
+                45%   --khamsin-mask-top-from:45%
+                50%   --khamsin-mask-top-from:50%
+                55%   --khamsin-mask-top-from:55%
+                60%   --khamsin-mask-top-from:60%
+                65%   --khamsin-mask-top-from:65%
+                70%   --khamsin-mask-top-from:70%
+                75%   --khamsin-mask-top-from:75%
+                80%   --khamsin-mask-top-from:80%
+                85%   --khamsin-mask-top-from:85%
+                90%   --khamsin-mask-top-from:90%
+                95%   --khamsin-mask-top-from:95%
+                100%  --khamsin-mask-top-from:100%
+            }
+        }
+    }
+    @khamsin-family top-to {
+        @utility mask-t-to-* {
+            --khamsin-composes: mask-top;
+            @khamsin-values {
+                0%    --khamsin-mask-top-to:0%
+                5%    --khamsin-mask-top-to:5%
+                10%   --khamsin-mask-top-to:10%
+                15%   --khamsin-mask-top-to:15%
+                20%   --khamsin-mask-top-to:20%
+                25%   --khamsin-mask-top-to:25%
+                30%   --khamsin-mask-top-to:30%
+                35%   --khamsin-mask-top-to:35%
+                40%   --khamsin-mask-top-to:40%
+                45%   --khamsin-mask-top-to:45%
+                50%   --khamsin-mask-top-to:50%
+                55%   --khamsin-mask-top-to:55%
+                60%   --khamsin-mask-top-to:60%
+                65%   --khamsin-mask-top-to:65%
+                70%   --khamsin-mask-top-to:70%
+                75%   --khamsin-mask-top-to:75%
+                80%   --khamsin-mask-top-to:80%
+                85%   --khamsin-mask-top-to:85%
+                90%   --khamsin-mask-top-to:90%
+                95%   --khamsin-mask-top-to:95%
+                100%  --khamsin-mask-top-to:100%
+            }
+        }
+    }
+    @khamsin-family right-from {
+        @utility mask-r-from-* {
+            --khamsin-composes: mask-right;
+            @khamsin-values {
+                0%    --khamsin-mask-right-from:0%
+                5%    --khamsin-mask-right-from:5%
+                10%   --khamsin-mask-right-from:10%
+                15%   --khamsin-mask-right-from:15%
+                20%   --khamsin-mask-right-from:20%
+                25%   --khamsin-mask-right-from:25%
+                30%   --khamsin-mask-right-from:30%
+                35%   --khamsin-mask-right-from:35%
+                40%   --khamsin-mask-right-from:40%
+                45%   --khamsin-mask-right-from:45%
+                50%   --khamsin-mask-right-from:50%
+                55%   --khamsin-mask-right-from:55%
+                60%   --khamsin-mask-right-from:60%
+                65%   --khamsin-mask-right-from:65%
+                70%   --khamsin-mask-right-from:70%
+                75%   --khamsin-mask-right-from:75%
+                80%   --khamsin-mask-right-from:80%
+                85%   --khamsin-mask-right-from:85%
+                90%   --khamsin-mask-right-from:90%
+                95%   --khamsin-mask-right-from:95%
+                100%  --khamsin-mask-right-from:100%
+            }
+        }
+    }
+    @khamsin-family right-to {
+        @utility mask-r-to-* {
+            --khamsin-composes: mask-right;
+            @khamsin-values {
+                0%    --khamsin-mask-right-to:0%
+                5%    --khamsin-mask-right-to:5%
+                10%   --khamsin-mask-right-to:10%
+                15%   --khamsin-mask-right-to:15%
+                20%   --khamsin-mask-right-to:20%
+                25%   --khamsin-mask-right-to:25%
+                30%   --khamsin-mask-right-to:30%
+                35%   --khamsin-mask-right-to:35%
+                40%   --khamsin-mask-right-to:40%
+                45%   --khamsin-mask-right-to:45%
+                50%   --khamsin-mask-right-to:50%
+                55%   --khamsin-mask-right-to:55%
+                60%   --khamsin-mask-right-to:60%
+                65%   --khamsin-mask-right-to:65%
+                70%   --khamsin-mask-right-to:70%
+                75%   --khamsin-mask-right-to:75%
+                80%   --khamsin-mask-right-to:80%
+                85%   --khamsin-mask-right-to:85%
+                90%   --khamsin-mask-right-to:90%
+                95%   --khamsin-mask-right-to:95%
+                100%  --khamsin-mask-right-to:100%
+            }
+        }
+    }
+    @khamsin-family bottom-from {
+        @utility mask-b-from-* {
+            --khamsin-composes: mask-bottom;
+            @khamsin-values {
+                0%    --khamsin-mask-bottom-from:0%
+                5%    --khamsin-mask-bottom-from:5%
+                10%   --khamsin-mask-bottom-from:10%
+                15%   --khamsin-mask-bottom-from:15%
+                20%   --khamsin-mask-bottom-from:20%
+                25%   --khamsin-mask-bottom-from:25%
+                30%   --khamsin-mask-bottom-from:30%
+                35%   --khamsin-mask-bottom-from:35%
+                40%   --khamsin-mask-bottom-from:40%
+                45%   --khamsin-mask-bottom-from:45%
+                50%   --khamsin-mask-bottom-from:50%
+                55%   --khamsin-mask-bottom-from:55%
+                60%   --khamsin-mask-bottom-from:60%
+                65%   --khamsin-mask-bottom-from:65%
+                70%   --khamsin-mask-bottom-from:70%
+                75%   --khamsin-mask-bottom-from:75%
+                80%   --khamsin-mask-bottom-from:80%
+                85%   --khamsin-mask-bottom-from:85%
+                90%   --khamsin-mask-bottom-from:90%
+                95%   --khamsin-mask-bottom-from:95%
+                100%  --khamsin-mask-bottom-from:100%
+            }
+        }
+    }
+    @khamsin-family bottom-to {
+        @utility mask-b-to-* {
+            --khamsin-composes: mask-bottom;
+            @khamsin-values {
+                0%    --khamsin-mask-bottom-to:0%
+                5%    --khamsin-mask-bottom-to:5%
+                10%   --khamsin-mask-bottom-to:10%
+                15%   --khamsin-mask-bottom-to:15%
+                20%   --khamsin-mask-bottom-to:20%
+                25%   --khamsin-mask-bottom-to:25%
+                30%   --khamsin-mask-bottom-to:30%
+                35%   --khamsin-mask-bottom-to:35%
+                40%   --khamsin-mask-bottom-to:40%
+                45%   --khamsin-mask-bottom-to:45%
+                50%   --khamsin-mask-bottom-to:50%
+                55%   --khamsin-mask-bottom-to:55%
+                60%   --khamsin-mask-bottom-to:60%
+                65%   --khamsin-mask-bottom-to:65%
+                70%   --khamsin-mask-bottom-to:70%
+                75%   --khamsin-mask-bottom-to:75%
+                80%   --khamsin-mask-bottom-to:80%
+                85%   --khamsin-mask-bottom-to:85%
+                90%   --khamsin-mask-bottom-to:90%
+                95%   --khamsin-mask-bottom-to:95%
+                100%  --khamsin-mask-bottom-to:100%
+            }
+        }
+    }
+    @khamsin-family left-from {
+        @utility mask-l-from-* {
+            --khamsin-composes: mask-left;
+            @khamsin-values {
+                0%    --khamsin-mask-left-from:0%
+                5%    --khamsin-mask-left-from:5%
+                10%   --khamsin-mask-left-from:10%
+                15%   --khamsin-mask-left-from:15%
+                20%   --khamsin-mask-left-from:20%
+                25%   --khamsin-mask-left-from:25%
+                30%   --khamsin-mask-left-from:30%
+                35%   --khamsin-mask-left-from:35%
+                40%   --khamsin-mask-left-from:40%
+                45%   --khamsin-mask-left-from:45%
+                50%   --khamsin-mask-left-from:50%
+                55%   --khamsin-mask-left-from:55%
+                60%   --khamsin-mask-left-from:60%
+                65%   --khamsin-mask-left-from:65%
+                70%   --khamsin-mask-left-from:70%
+                75%   --khamsin-mask-left-from:75%
+                80%   --khamsin-mask-left-from:80%
+                85%   --khamsin-mask-left-from:85%
+                90%   --khamsin-mask-left-from:90%
+                95%   --khamsin-mask-left-from:95%
+                100%  --khamsin-mask-left-from:100%
+            }
+        }
+    }
+    @khamsin-family left-to {
+        @utility mask-l-to-* {
+            --khamsin-composes: mask-left;
+            @khamsin-values {
+                0%    --khamsin-mask-left-to:0%
+                5%    --khamsin-mask-left-to:5%
+                10%   --khamsin-mask-left-to:10%
+                15%   --khamsin-mask-left-to:15%
+                20%   --khamsin-mask-left-to:20%
+                25%   --khamsin-mask-left-to:25%
+                30%   --khamsin-mask-left-to:30%
+                35%   --khamsin-mask-left-to:35%
+                40%   --khamsin-mask-left-to:40%
+                45%   --khamsin-mask-left-to:45%
+                50%   --khamsin-mask-left-to:50%
+                55%   --khamsin-mask-left-to:55%
+                60%   --khamsin-mask-left-to:60%
+                65%   --khamsin-mask-left-to:65%
+                70%   --khamsin-mask-left-to:70%
+                75%   --khamsin-mask-left-to:75%
+                80%   --khamsin-mask-left-to:80%
+                85%   --khamsin-mask-left-to:85%
+                90%   --khamsin-mask-left-to:90%
+                95%   --khamsin-mask-left-to:95%
+                100%  --khamsin-mask-left-to:100%
+            }
+        }
+    }
+    @khamsin-family mask-x-from {
+        @utility mask-x-from-* {
+            --khamsin-composes: mask-x;
+            @khamsin-values {
+                0%    --khamsin-mask-left-from:0%;--khamsin-mask-right-from:0%
+                5%    --khamsin-mask-left-from:5%;--khamsin-mask-right-from:5%
+                10%   --khamsin-mask-left-from:10%;--khamsin-mask-right-from:10%
+                15%   --khamsin-mask-left-from:15%;--khamsin-mask-right-from:15%
+                20%   --khamsin-mask-left-from:20%;--khamsin-mask-right-from:20%
+                25%   --khamsin-mask-left-from:25%;--khamsin-mask-right-from:25%
+                30%   --khamsin-mask-left-from:30%;--khamsin-mask-right-from:30%
+                35%   --khamsin-mask-left-from:35%;--khamsin-mask-right-from:35%
+                40%   --khamsin-mask-left-from:40%;--khamsin-mask-right-from:40%
+                45%   --khamsin-mask-left-from:45%;--khamsin-mask-right-from:45%
+                50%   --khamsin-mask-left-from:50%;--khamsin-mask-right-from:50%
+                55%   --khamsin-mask-left-from:55%;--khamsin-mask-right-from:55%
+                60%   --khamsin-mask-left-from:60%;--khamsin-mask-right-from:60%
+                65%   --khamsin-mask-left-from:65%;--khamsin-mask-right-from:65%
+                70%   --khamsin-mask-left-from:70%;--khamsin-mask-right-from:70%
+                75%   --khamsin-mask-left-from:75%;--khamsin-mask-right-from:75%
+                80%   --khamsin-mask-left-from:80%;--khamsin-mask-right-from:80%
+                85%   --khamsin-mask-left-from:85%;--khamsin-mask-right-from:85%
+                90%   --khamsin-mask-left-from:90%;--khamsin-mask-right-from:90%
+                95%   --khamsin-mask-left-from:95%;--khamsin-mask-right-from:95%
+                100%  --khamsin-mask-left-from:100%;--khamsin-mask-right-from:100%
+            }
+        }
+    }
+    @khamsin-family mask-x-to {
+        @utility mask-x-to-* {
+            --khamsin-composes: mask-x;
+            @khamsin-values {
+                0%    --khamsin-mask-left-to:0%;--khamsin-mask-right-to:0%
+                5%    --khamsin-mask-left-to:5%;--khamsin-mask-right-to:5%
+                10%   --khamsin-mask-left-to:10%;--khamsin-mask-right-to:10%
+                15%   --khamsin-mask-left-to:15%;--khamsin-mask-right-to:15%
+                20%   --khamsin-mask-left-to:20%;--khamsin-mask-right-to:20%
+                25%   --khamsin-mask-left-to:25%;--khamsin-mask-right-to:25%
+                30%   --khamsin-mask-left-to:30%;--khamsin-mask-right-to:30%
+                35%   --khamsin-mask-left-to:35%;--khamsin-mask-right-to:35%
+                40%   --khamsin-mask-left-to:40%;--khamsin-mask-right-to:40%
+                45%   --khamsin-mask-left-to:45%;--khamsin-mask-right-to:45%
+                50%   --khamsin-mask-left-to:50%;--khamsin-mask-right-to:50%
+                55%   --khamsin-mask-left-to:55%;--khamsin-mask-right-to:55%
+                60%   --khamsin-mask-left-to:60%;--khamsin-mask-right-to:60%
+                65%   --khamsin-mask-left-to:65%;--khamsin-mask-right-to:65%
+                70%   --khamsin-mask-left-to:70%;--khamsin-mask-right-to:70%
+                75%   --khamsin-mask-left-to:75%;--khamsin-mask-right-to:75%
+                80%   --khamsin-mask-left-to:80%;--khamsin-mask-right-to:80%
+                85%   --khamsin-mask-left-to:85%;--khamsin-mask-right-to:85%
+                90%   --khamsin-mask-left-to:90%;--khamsin-mask-right-to:90%
+                95%   --khamsin-mask-left-to:95%;--khamsin-mask-right-to:95%
+                100%  --khamsin-mask-left-to:100%;--khamsin-mask-right-to:100%
+            }
+        }
+    }
+    @khamsin-family mask-y-from {
+        @utility mask-y-from-* {
+            --khamsin-composes: mask-y;
+            @khamsin-values {
+                0%    --khamsin-mask-top-from:0%;--khamsin-mask-bottom-from:0%
+                5%    --khamsin-mask-top-from:5%;--khamsin-mask-bottom-from:5%
+                10%   --khamsin-mask-top-from:10%;--khamsin-mask-bottom-from:10%
+                15%   --khamsin-mask-top-from:15%;--khamsin-mask-bottom-from:15%
+                20%   --khamsin-mask-top-from:20%;--khamsin-mask-bottom-from:20%
+                25%   --khamsin-mask-top-from:25%;--khamsin-mask-bottom-from:25%
+                30%   --khamsin-mask-top-from:30%;--khamsin-mask-bottom-from:30%
+                35%   --khamsin-mask-top-from:35%;--khamsin-mask-bottom-from:35%
+                40%   --khamsin-mask-top-from:40%;--khamsin-mask-bottom-from:40%
+                45%   --khamsin-mask-top-from:45%;--khamsin-mask-bottom-from:45%
+                50%   --khamsin-mask-top-from:50%;--khamsin-mask-bottom-from:50%
+                55%   --khamsin-mask-top-from:55%;--khamsin-mask-bottom-from:55%
+                60%   --khamsin-mask-top-from:60%;--khamsin-mask-bottom-from:60%
+                65%   --khamsin-mask-top-from:65%;--khamsin-mask-bottom-from:65%
+                70%   --khamsin-mask-top-from:70%;--khamsin-mask-bottom-from:70%
+                75%   --khamsin-mask-top-from:75%;--khamsin-mask-bottom-from:75%
+                80%   --khamsin-mask-top-from:80%;--khamsin-mask-bottom-from:80%
+                85%   --khamsin-mask-top-from:85%;--khamsin-mask-bottom-from:85%
+                90%   --khamsin-mask-top-from:90%;--khamsin-mask-bottom-from:90%
+                95%   --khamsin-mask-top-from:95%;--khamsin-mask-bottom-from:95%
+                100%  --khamsin-mask-top-from:100%;--khamsin-mask-bottom-from:100%
+            }
+        }
+    }
+    @khamsin-family mask-y-to {
+        @utility mask-y-to-* {
+            --khamsin-composes: mask-y;
+            @khamsin-values {
+                0%    --khamsin-mask-top-to:0%;--khamsin-mask-bottom-to:0%
+                5%    --khamsin-mask-top-to:5%;--khamsin-mask-bottom-to:5%
+                10%   --khamsin-mask-top-to:10%;--khamsin-mask-bottom-to:10%
+                15%   --khamsin-mask-top-to:15%;--khamsin-mask-bottom-to:15%
+                20%   --khamsin-mask-top-to:20%;--khamsin-mask-bottom-to:20%
+                25%   --khamsin-mask-top-to:25%;--khamsin-mask-bottom-to:25%
+                30%   --khamsin-mask-top-to:30%;--khamsin-mask-bottom-to:30%
+                35%   --khamsin-mask-top-to:35%;--khamsin-mask-bottom-to:35%
+                40%   --khamsin-mask-top-to:40%;--khamsin-mask-bottom-to:40%
+                45%   --khamsin-mask-top-to:45%;--khamsin-mask-bottom-to:45%
+                50%   --khamsin-mask-top-to:50%;--khamsin-mask-bottom-to:50%
+                55%   --khamsin-mask-top-to:55%;--khamsin-mask-bottom-to:55%
+                60%   --khamsin-mask-top-to:60%;--khamsin-mask-bottom-to:60%
+                65%   --khamsin-mask-top-to:65%;--khamsin-mask-bottom-to:65%
+                70%   --khamsin-mask-top-to:70%;--khamsin-mask-bottom-to:70%
+                75%   --khamsin-mask-top-to:75%;--khamsin-mask-bottom-to:75%
+                80%   --khamsin-mask-top-to:80%;--khamsin-mask-bottom-to:80%
+                85%   --khamsin-mask-top-to:85%;--khamsin-mask-bottom-to:85%
+                90%   --khamsin-mask-top-to:90%;--khamsin-mask-bottom-to:90%
+                95%   --khamsin-mask-top-to:95%;--khamsin-mask-bottom-to:95%
+                100%  --khamsin-mask-top-to:100%;--khamsin-mask-bottom-to:100%
+            }
+        }
+    }
+    @khamsin-family radial-from {
+        @utility mask-radial-from-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                0%    --khamsin-mask-radial-from:0%
+                5%    --khamsin-mask-radial-from:5%
+                10%   --khamsin-mask-radial-from:10%
+                15%   --khamsin-mask-radial-from:15%
+                20%   --khamsin-mask-radial-from:20%
+                25%   --khamsin-mask-radial-from:25%
+                30%   --khamsin-mask-radial-from:30%
+                35%   --khamsin-mask-radial-from:35%
+                40%   --khamsin-mask-radial-from:40%
+                45%   --khamsin-mask-radial-from:45%
+                50%   --khamsin-mask-radial-from:50%
+                55%   --khamsin-mask-radial-from:55%
+                60%   --khamsin-mask-radial-from:60%
+                65%   --khamsin-mask-radial-from:65%
+                70%   --khamsin-mask-radial-from:70%
+                75%   --khamsin-mask-radial-from:75%
+                80%   --khamsin-mask-radial-from:80%
+                85%   --khamsin-mask-radial-from:85%
+                90%   --khamsin-mask-radial-from:90%
+                95%   --khamsin-mask-radial-from:95%
+                100%  --khamsin-mask-radial-from:100%
+            }
+        }
+    }
+    @khamsin-family radial-to {
+        @utility mask-radial-to-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                0%    --khamsin-mask-radial-to:0%
+                5%    --khamsin-mask-radial-to:5%
+                10%   --khamsin-mask-radial-to:10%
+                15%   --khamsin-mask-radial-to:15%
+                20%   --khamsin-mask-radial-to:20%
+                25%   --khamsin-mask-radial-to:25%
+                30%   --khamsin-mask-radial-to:30%
+                35%   --khamsin-mask-radial-to:35%
+                40%   --khamsin-mask-radial-to:40%
+                45%   --khamsin-mask-radial-to:45%
+                50%   --khamsin-mask-radial-to:50%
+                55%   --khamsin-mask-radial-to:55%
+                60%   --khamsin-mask-radial-to:60%
+                65%   --khamsin-mask-radial-to:65%
+                70%   --khamsin-mask-radial-to:70%
+                75%   --khamsin-mask-radial-to:75%
+                80%   --khamsin-mask-radial-to:80%
+                85%   --khamsin-mask-radial-to:85%
+                90%   --khamsin-mask-radial-to:90%
+                95%   --khamsin-mask-radial-to:95%
+                100%  --khamsin-mask-radial-to:100%
+            }
+        }
+    }
+    @khamsin-family radial-shape {
+        @utility mask-circle-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-shape:circle
+            }
+        }
+        @utility mask-ellipse-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-shape:ellipse
+            }
+        }
+    }
+    @khamsin-family radial-size {
+        @utility mask-closest-side-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-size:closest-side
+            }
+        }
+        @utility mask-closest-corner-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-size:closest-corner
+            }
+        }
+        @utility mask-farthest-side-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-size:farthest-side
+            }
+        }
+        @utility mask-farthest-corner-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-size:farthest-corner
+            }
+        }
+    }
+    @khamsin-family radial-position {
+        @utility mask-radial-at-center-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-position:center
+            }
+        }
+        @utility mask-radial-at-top-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-position:top
+            }
+        }
+        @utility mask-radial-at-bottom-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-position:bottom
+            }
+        }
+        @utility mask-radial-at-left-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-position:left
+            }
+        }
+        @utility mask-radial-at-right-* {
+            --khamsin-composes: mask-radial;
+            @khamsin-values {
+                _  --khamsin-mask-radial-position:right
+            }
+        }
+    }
+    @khamsin-family linear-from {
+        @utility mask-linear-from-* {
+            --khamsin-composes: mask-linear;
+            @khamsin-values {
+                0%    --khamsin-mask-linear-from:0%
+                5%    --khamsin-mask-linear-from:5%
+                10%   --khamsin-mask-linear-from:10%
+                15%   --khamsin-mask-linear-from:15%
+                20%   --khamsin-mask-linear-from:20%
+                25%   --khamsin-mask-linear-from:25%
+                30%   --khamsin-mask-linear-from:30%
+                35%   --khamsin-mask-linear-from:35%
+                40%   --khamsin-mask-linear-from:40%
+                45%   --khamsin-mask-linear-from:45%
+                50%   --khamsin-mask-linear-from:50%
+                55%   --khamsin-mask-linear-from:55%
+                60%   --khamsin-mask-linear-from:60%
+                65%   --khamsin-mask-linear-from:65%
+                70%   --khamsin-mask-linear-from:70%
+                75%   --khamsin-mask-linear-from:75%
+                80%   --khamsin-mask-linear-from:80%
+                85%   --khamsin-mask-linear-from:85%
+                90%   --khamsin-mask-linear-from:90%
+                95%   --khamsin-mask-linear-from:95%
+                100%  --khamsin-mask-linear-from:100%
+            }
+        }
+    }
+    @khamsin-family linear-to {
+        @utility mask-linear-to-* {
+            --khamsin-composes: mask-linear;
+            @khamsin-values {
+                0%    --khamsin-mask-linear-to:0%
+                5%    --khamsin-mask-linear-to:5%
+                10%   --khamsin-mask-linear-to:10%
+                15%   --khamsin-mask-linear-to:15%
+                20%   --khamsin-mask-linear-to:20%
+                25%   --khamsin-mask-linear-to:25%
+                30%   --khamsin-mask-linear-to:30%
+                35%   --khamsin-mask-linear-to:35%
+                40%   --khamsin-mask-linear-to:40%
+                45%   --khamsin-mask-linear-to:45%
+                50%   --khamsin-mask-linear-to:50%
+                55%   --khamsin-mask-linear-to:55%
+                60%   --khamsin-mask-linear-to:60%
+                65%   --khamsin-mask-linear-to:65%
+                70%   --khamsin-mask-linear-to:70%
+                75%   --khamsin-mask-linear-to:75%
+                80%   --khamsin-mask-linear-to:80%
+                85%   --khamsin-mask-linear-to:85%
+                90%   --khamsin-mask-linear-to:90%
+                95%   --khamsin-mask-linear-to:95%
+                100%  --khamsin-mask-linear-to:100%
+            }
+        }
+    }
+    @khamsin-family linear-angle {
+        @utility mask-linear-* {
+            --khamsin-arbitrary: --khamsin-mask-linear-angle:{v};
+            --khamsin-composes: mask-linear;
+            @khamsin-values {
+                0    --khamsin-mask-linear-angle:0deg
+                15   --khamsin-mask-linear-angle:15deg
+                30   --khamsin-mask-linear-angle:30deg
+                45   --khamsin-mask-linear-angle:45deg
+                60   --khamsin-mask-linear-angle:60deg
+                75   --khamsin-mask-linear-angle:75deg
+                90   --khamsin-mask-linear-angle:90deg
+                105  --khamsin-mask-linear-angle:105deg
+                120  --khamsin-mask-linear-angle:120deg
+                135  --khamsin-mask-linear-angle:135deg
+                150  --khamsin-mask-linear-angle:150deg
+                165  --khamsin-mask-linear-angle:165deg
+                180  --khamsin-mask-linear-angle:180deg
+                195  --khamsin-mask-linear-angle:195deg
+                210  --khamsin-mask-linear-angle:210deg
+                225  --khamsin-mask-linear-angle:225deg
+                240  --khamsin-mask-linear-angle:240deg
+                255  --khamsin-mask-linear-angle:255deg
+                270  --khamsin-mask-linear-angle:270deg
+                285  --khamsin-mask-linear-angle:285deg
+                300  --khamsin-mask-linear-angle:300deg
+                315  --khamsin-mask-linear-angle:315deg
+                330  --khamsin-mask-linear-angle:330deg
+                345  --khamsin-mask-linear-angle:345deg
+                360  --khamsin-mask-linear-angle:360deg
+            }
+        }
+    }
+    @khamsin-family conic-from {
+        @utility mask-conic-from-* {
+            --khamsin-composes: mask-conic;
+            @khamsin-values {
+                0%    --khamsin-mask-conic-from:0%
+                5%    --khamsin-mask-conic-from:5%
+                10%   --khamsin-mask-conic-from:10%
+                15%   --khamsin-mask-conic-from:15%
+                20%   --khamsin-mask-conic-from:20%
+                25%   --khamsin-mask-conic-from:25%
+                30%   --khamsin-mask-conic-from:30%
+                35%   --khamsin-mask-conic-from:35%
+                40%   --khamsin-mask-conic-from:40%
+                45%   --khamsin-mask-conic-from:45%
+                50%   --khamsin-mask-conic-from:50%
+                55%   --khamsin-mask-conic-from:55%
+                60%   --khamsin-mask-conic-from:60%
+                65%   --khamsin-mask-conic-from:65%
+                70%   --khamsin-mask-conic-from:70%
+                75%   --khamsin-mask-conic-from:75%
+                80%   --khamsin-mask-conic-from:80%
+                85%   --khamsin-mask-conic-from:85%
+                90%   --khamsin-mask-conic-from:90%
+                95%   --khamsin-mask-conic-from:95%
+                100%  --khamsin-mask-conic-from:100%
+            }
+        }
+    }
+    @khamsin-family conic-to {
+        @utility mask-conic-to-* {
+            --khamsin-composes: mask-conic;
+            @khamsin-values {
+                0%    --khamsin-mask-conic-to:0%
+                5%    --khamsin-mask-conic-to:5%
+                10%   --khamsin-mask-conic-to:10%
+                15%   --khamsin-mask-conic-to:15%
+                20%   --khamsin-mask-conic-to:20%
+                25%   --khamsin-mask-conic-to:25%
+                30%   --khamsin-mask-conic-to:30%
+                35%   --khamsin-mask-conic-to:35%
+                40%   --khamsin-mask-conic-to:40%
+                45%   --khamsin-mask-conic-to:45%
+                50%   --khamsin-mask-conic-to:50%
+                55%   --khamsin-mask-conic-to:55%
+                60%   --khamsin-mask-conic-to:60%
+                65%   --khamsin-mask-conic-to:65%
+                70%   --khamsin-mask-conic-to:70%
+                75%   --khamsin-mask-conic-to:75%
+                80%   --khamsin-mask-conic-to:80%
+                85%   --khamsin-mask-conic-to:85%
+                90%   --khamsin-mask-conic-to:90%
+                95%   --khamsin-mask-conic-to:95%
+                100%  --khamsin-mask-conic-to:100%
+            }
+        }
+    }
+    @khamsin-family conic-angle {
+        @utility mask-conic-* {
+            --khamsin-arbitrary: --khamsin-mask-conic-angle:{v};
+            --khamsin-composes: mask-conic;
+            @khamsin-values {
+                0    --khamsin-mask-conic-angle:0deg
+                15   --khamsin-mask-conic-angle:15deg
+                30   --khamsin-mask-conic-angle:30deg
+                45   --khamsin-mask-conic-angle:45deg
+                60   --khamsin-mask-conic-angle:60deg
+                75   --khamsin-mask-conic-angle:75deg
+                90   --khamsin-mask-conic-angle:90deg
+                105  --khamsin-mask-conic-angle:105deg
+                120  --khamsin-mask-conic-angle:120deg
+                135  --khamsin-mask-conic-angle:135deg
+                150  --khamsin-mask-conic-angle:150deg
+                165  --khamsin-mask-conic-angle:165deg
+                180  --khamsin-mask-conic-angle:180deg
+                195  --khamsin-mask-conic-angle:195deg
+                210  --khamsin-mask-conic-angle:210deg
+                225  --khamsin-mask-conic-angle:225deg
+                240  --khamsin-mask-conic-angle:240deg
+                255  --khamsin-mask-conic-angle:255deg
+                270  --khamsin-mask-conic-angle:270deg
+                285  --khamsin-mask-conic-angle:285deg
+                300  --khamsin-mask-conic-angle:300deg
+                315  --khamsin-mask-conic-angle:315deg
+                330  --khamsin-mask-conic-angle:330deg
+                345  --khamsin-mask-conic-angle:345deg
+                360  --khamsin-mask-conic-angle:360deg
+            }
+        }
+    }
+    @khamsin-family clip {
+        @utility mask-clip-* {
+            mask-clip:{v};
+            @khamsin-values {
+                border   mask-clip:border-box
+                padding  mask-clip:padding-box
+                content  mask-clip:content-box
+                fill     mask-clip:fill-box
+                stroke   mask-clip:stroke-box
+                view     mask-clip:view-box
+            }
+        }
+    }
+    @khamsin-family composite {
+        @utility mask-composite-* {
+            mask-composite:{v};
+            @khamsin-values {
+                add        mask-composite:add
+                subtract   mask-composite:subtract
+                intersect  mask-composite:intersect
+                exclude    mask-composite:exclude
+            }
+        }
+    }
+    @khamsin-family mode {
+        @utility mask-mode-* {
+            mask-mode:{v};
+            @khamsin-values {
+                alpha         mask-mode:alpha
+                luminance     mask-mode:luminance
+                match-source  mask-mode:match-source
+            }
+        }
+    }
+}
+@khamsin-family inset-ring {
+    @utility inset-ring-* {
+        --khamsin-ring-inset:inset;
+        --khamsin-ring-width:{v};
+        box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor);
+        --khamsin-arbitrary: --khamsin-ring-inset:inset|--khamsin-ring-width:{v}|box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor);
+        @khamsin-values {
+            0  --khamsin-ring-inset:inset;--khamsin-ring-width:0;box-shadow:var(--khamsin-ring-inset,) 0 0 0 0 var(--khamsin-ring-color,currentColor)
+            1  --khamsin-ring-inset:inset;--khamsin-ring-width:1px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor)
+            2  --khamsin-ring-inset:inset;--khamsin-ring-width:2px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor)
+            4  --khamsin-ring-inset:inset;--khamsin-ring-width:4px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor)
+            8  --khamsin-ring-inset:inset;--khamsin-ring-width:8px;box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor)
+        }
+    }
+}
+@khamsin-family inset-shadow {
+    @utility inset-shadow-* {
+        --khamsin-inset-shadow:{v};
+        box-shadow:var(--khamsin-inset-shadow);
+        --khamsin-arbitrary: --khamsin-inset-shadow:{v}|box-shadow:var(--khamsin-inset-shadow);
+        @khamsin-values {
+            2xs   --khamsin-inset-shadow:inset 0 1px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.05));box-shadow:var(--khamsin-inset-shadow)
+            xs    --khamsin-inset-shadow:inset 0 1px 1px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.05));box-shadow:var(--khamsin-inset-shadow)
+            sm    --khamsin-inset-shadow:inset 0 2px 4px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.05));box-shadow:var(--khamsin-inset-shadow)
+            md    --khamsin-inset-shadow:inset 0 4px 8px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.06));box-shadow:var(--khamsin-inset-shadow)
+            lg    --khamsin-inset-shadow:inset 0 8px 12px var(--khamsin-inset-shadow-color,rgb(0 0 0 / 0.08));box-shadow:var(--khamsin-inset-shadow)
+            none  --khamsin-inset-shadow:0 0 #0000;box-shadow:var(--khamsin-inset-shadow)
+        }
+    }
+}
+@khamsin-family inset-shadow-color {
+    @utility inset-shadow-* {
+        --khamsin-inset-shadow-color:{v};
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family text-shadow {
+    @utility text-shadow-* {
+        text-shadow:{v};
+        --khamsin-arbitrary: text-shadow:{v};
+        --khamsin-order: 715;
+        @khamsin-values {
+            2xs   text-shadow:0 1px 0 var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.15))
+            xs    text-shadow:0 1px 1px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.2))
+            sm    text-shadow:0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))
+            md    text-shadow:0 2px 4px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))
+            lg    text-shadow:0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.3))
+            none  text-shadow:none
+        }
+    }
+}
+@khamsin-family text-shadow-color {
+    @utility text-shadow-* {
+        --khamsin-text-shadow-color:{v};
+        --khamsin-order: 716;
+        --khamsin-flags: color;
+    }
+}
+@khamsin-family ring-offset {
+    @utility ring-offset-* {
+        --khamsin-arbitrary: --khamsin-ring-offset-width:{v};
+        --khamsin-composes: ring;
+        @khamsin-values {
+            0  --khamsin-ring-offset-width:0px
+            1  --khamsin-ring-offset-width:1px
+            2  --khamsin-ring-offset-width:2px
+            4  --khamsin-ring-offset-width:4px
+            8  --khamsin-ring-offset-width:8px
+        }
+    }
+}
+@khamsin-family ring-offset-color {
+    @utility ring-offset-* {
+        --khamsin-ring-offset-color:{v};
+        --khamsin-flags: color;
+        --khamsin-composes: ring;
+    }
+}

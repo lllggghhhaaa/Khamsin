@@ -19,19 +19,33 @@ public static class KhamsinMerger
 
     /// <summary>
     /// Registers a configuration-aware engine so merging resolves conflict groups for custom theme
-    /// tokens (for example <c>bg-primary</c>). The first call wins: libraries generated against
-    /// their own configuration must not fight the application's registration, so generated
-    /// registrations only run in the entry assembly.
+    /// tokens (for example <c>bg-primary</c>) and custom utilities declared in the configuration.
+    /// The first call wins: libraries generated against their own configuration must not fight the
+    /// application's registration, so generated registrations only run in the entry assembly.
     /// </summary>
     public static void Configure(KhamsinConfig config)
     {
         if (config is null)
             throw new ArgumentNullException(nameof(config));
 
-        if (Interlocked.CompareExchange(ref _configured, new KhamsinEngine(config.ToTheme()), null) != null)
+        if (Interlocked.CompareExchange(ref _configured, CreateConfiguredEngine(config), null) != null)
             return;
 
         Cache.Clear();
+    }
+
+    private static KhamsinEngine CreateConfiguredEngine(KhamsinConfig config)
+    {
+        if (config.Utilities is not { Count: > 0 })
+            return new KhamsinEngine(config.ToTheme());
+
+        // The generated registration embeds sources already validated at build time; a parse
+        // failure here means an assembly was built before its configuration was.
+        if (!KhamsinEngine.TryParseUtilities(config.Utilities, out var definitions, out var errors))
+            throw new InvalidOperationException(
+                "Khamsin: the configured custom utilities are invalid; rebuild the application: " + string.Join(" ", errors));
+
+        return new KhamsinEngine(config.ToTheme(), definitions);
     }
 
     public static string Merge(string? defaults, string? overrides)

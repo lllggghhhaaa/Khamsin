@@ -111,6 +111,13 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             var css = ResolveCssFromAdditionalTexts(additionalFiles, config);
             if (css.Length > 0)
                 config.Css = css;
+
+            var utilities = ResolveUtilitiesFromAdditionalTexts(additionalFiles, config, out var utilityErrors);
+            if (utilityErrors.Count > 0)
+                return ConfigInput.From(config, [.. utilityErrors], match.Path, text);
+
+            if (utilities.Count > 0)
+                config.Utilities = utilities;
         }
 
         return ConfigInput.From(config, [], match.Path, text);
@@ -138,13 +145,13 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
     private static void Execute(SourceProductionContext context, GeneratorInputs inputs)
     {
         var config = inputs.Config;
+        var configLocation = config.FilePath.Length > 0
+            ? Location.Create(config.FilePath, new TextSpan(0, 0), new LinePositionSpan(new LinePosition(0, 0), new LinePosition(0, 0)))
+            : Location.None;
         if (config is { Errors.Length: > 0 })
         {
-            var location = config.FilePath.Length > 0
-                ? Location.Create(config.FilePath, new TextSpan(0, 0), new LinePositionSpan(new LinePosition(0, 0), new LinePosition(0, 0)))
-                : Location.None;
             foreach (var error in config.Errors)
-                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.InvalidConfiguration, location, error));
+                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.InvalidConfiguration, configLocation, error));
         }
 
         var referenced = ConfigDiscovery.Read(inputs.Compilation);
@@ -169,10 +176,26 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
             configurations.Add(config.Config);
 
         var merged = configurations.Count == 0 ? null : KhamsinConfig.Merge(configurations);
-        var engine = merged is null ? KhamsinEngine.Default : new KhamsinEngine(merged.ToTheme());
+        KhamsinEngine engine;
+        if (merged is null)
+        {
+            engine = KhamsinEngine.Default;
+        }
+        else if (KhamsinEngine.TryParseUtilities(merged.Utilities, out var definitions, out var utilityErrors))
+        {
+            engine = new KhamsinEngine(merged.ToTheme(), definitions);
+            foreach (var collision in UtilityCollisions.Find(definitions))
+                context.ReportDiagnostic(Diagnostic.Create(Diagnostics.PrefixCollision, configLocation, collision));
+        }
+        else
+        {
+            // Malformed custom utilities are already reported: the project's own tables surface as
+            // KHM005 above and referenced ones as KHM006, so validation falls back to built-ins.
+            engine = new KhamsinEngine(merged.ToTheme());
+        }
 
         if (config.Config is not null && config.Json.Length > 0)
-            EmitConfigAttribute(context, config.Json, config.Config.Css ?? "");
+            EmitConfigAttribute(context, config.Json, config.Config.Css ?? "", config.Config.Utilities);
 
         if (merged is not null &&
             inputs.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") is not null)
@@ -560,10 +583,58 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
         return builder.ToString();
     }
 
+    /// <summary>
+    /// Resolves the utility-table file paths from the config against the AdditionalTexts, mirroring
+    /// the CSS resolution. Every resolved source is validated so a malformed table fails at compile
+    /// time as an invalid configuration.
+    /// </summary>
+    private static List<string> ResolveUtilitiesFromAdditionalTexts(
+        ImmutableArray<AdditionalText> additionalTexts, KhamsinConfig config, out List<string> errors)
+    {
+        errors = [];
+        var sources = new List<string>();
+        if (config.UtilityFiles is not { Count: > 0 })
+            return sources;
+
+        foreach (var utilityPath in config.UtilityFiles)
+        {
+            if (string.IsNullOrWhiteSpace(utilityPath))
+                continue;
+
+            var fileName = Path.GetFileName(utilityPath);
+            var suffix = "/" + NormalizeSeparators(utilityPath).TrimStart('/', '~', '.');
+
+            AdditionalText? byName = null;
+            AdditionalText? byPath = null;
+            foreach (var file in additionalTexts)
+            {
+                if (!string.Equals(Path.GetFileName(file.Path), fileName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                byName ??= file;
+                if (("/" + NormalizeSeparators(file.Path)).EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                {
+                    byPath = file;
+                    break;
+                }
+            }
+
+            if ((byPath ?? byName)?.GetText() is { } text)
+                sources.Add(text.ToString());
+            else
+                errors.Add($"Utility file '{utilityPath}' was not found among the project files.");
+        }
+
+        if (sources.Count > 0 && !KhamsinEngine.TryParseUtilities(sources, out _, out var parseErrors))
+            errors.AddRange(parseErrors);
+
+        return sources;
+    }
+
     private static string NormalizeSeparators(string path)
         => path.Replace('\\', '/');
 
-    private static void EmitConfigAttribute(SourceProductionContext context, string json, string css = "")
+    private static void EmitConfigAttribute(SourceProductionContext context, string json, string css = "", List<string>? utilities = null)
     {
         var source = new StringBuilder();
         source.AppendLine("// <auto-generated/>");
@@ -575,6 +646,12 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
         {
             source.Append(", Css=\"");
             source.Append(Escape(css));
+            source.Append('"');
+        }
+        if (utilities is { Count: > 0 })
+        {
+            source.Append(", Utilities=\"");
+            source.Append(Escape(string.Join("\n", utilities)));
             source.Append('"');
         }
         source.AppendLine(")]");
@@ -635,6 +712,15 @@ public sealed class KhamsinManifestGenerator : IIncrementalGenerator
                 source.AppendLine($"                    {{ {Quote(pair.Key)}, new global::Khamsin.AnimationDefinition({Quote(pair.Value.Value)}{keyframes}) }},");
             }
 
+            source.AppendLine("                },");
+        }
+
+        if (config.Utilities is { Count: > 0 })
+        {
+            source.AppendLine("                Utilities = new global::System.Collections.Generic.List<string>");
+            source.AppendLine("                {");
+            foreach (var utility in config.Utilities)
+                source.AppendLine("                    " + Quote(utility) + ",");
             source.AppendLine("                },");
         }
 

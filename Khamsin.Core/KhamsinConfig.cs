@@ -51,6 +51,17 @@ public sealed class KhamsinConfig
     /// <summary>Raw <c>css</c> file paths from the JSON, resolved by the caller against the project directory.</summary>
     public List<string>? CssFiles { get; set; }
 
+    /// <summary>Raw <c>utilities</c> file paths from the JSON, resolved by the caller against the project directory.</summary>
+    public List<string>? UtilityFiles { get; set; }
+
+    /// <summary>
+    /// Resolved utility-sheet sources (CSS <c>@utility</c> content) that extend the built-in registry.
+    /// Set by each consumer after resolving <see cref="UtilityFiles"/> against the project
+    /// directory or decoding the content embedded in referenced assemblies; libraries have the
+    /// content embedded by the generator.
+    /// </summary>
+    public List<string>? Utilities { get; set; }
+
     /// <summary>Parses configuration JSON. Returns false and fills <paramref name="errors"/> when the document or any entry is invalid.</summary>
     public static bool TryParse(string json, out KhamsinConfig? config, out IReadOnlyList<string> errors)
     {
@@ -101,6 +112,9 @@ public sealed class KhamsinConfig
                     break;
                 case "css":
                     parsed.CssFiles = ReadStringArray(member, "css", collected);
+                    break;
+                case "utilities":
+                    parsed.UtilityFiles = ReadStringArray(member, "utilities", collected);
                     break;
                 default:
                     collected.Add($"Unknown configuration key '{member.Key}'.");
@@ -153,9 +167,21 @@ public sealed class KhamsinConfig
             merged.Breakpoints = MergeEntries(merged.Breakpoints, config.Breakpoints);
             merged.Containers = MergeEntries(merged.Containers, config.Containers);
             merged.Animations = MergeEntries(merged.Animations, config.Animations);
+            // Utility sources append in merge order — later configurations extend the table.
+            merged.Utilities = AppendAll(merged.Utilities, config.Utilities);
         }
 
         return merged;
+    }
+
+    private static List<string>? AppendAll(List<string>? target, List<string>? source)
+    {
+        if (source is null || source.Count == 0)
+            return target;
+
+        target ??= [];
+        target.AddRange(source);
+        return target;
     }
 
     private static Dictionary<string, TValue>? MergeEntries<TValue>(

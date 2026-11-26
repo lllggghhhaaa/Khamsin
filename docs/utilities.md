@@ -1,10 +1,11 @@
 # Utilities
 
-The closed class set. The registry in `Khamsin.Core/BuiltInUtilities.cs` is the source of truth;
-unknown classes in typed positions are KHM002 errors, unknown classes in plain `class="..."`
-attributes are ignored (they are assumed to be your own CSS). Token entries from `khamsin.json`
-extend the set - see [config.md](config.md). For the few Tailwind features Khamsin does not have,
-see [tailwind-compatibility.md](tailwind-compatibility.md).
+The closed class set. The declarative table `Khamsin.Core/Utilities/builtins.css` is the source of
+truth (CSS `@utility` blocks parsed at registry build time); unknown classes in typed positions are KHM002 errors, unknown
+classes in plain `class="..."` attributes are ignored (they are assumed to be your own CSS). Token
+entries and custom utility tables from `khamsin.json` extend the set - see [config.md](config.md).
+For the few Tailwind features Khamsin does not have, see
+[tailwind-compatibility.md](tailwind-compatibility.md).
 
 ## Class syntax
 

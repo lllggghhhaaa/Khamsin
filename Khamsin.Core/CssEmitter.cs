@@ -22,7 +22,12 @@ public static class CssEmitter
     /// Emit Tailwind v4-compatible Preflight. Pass <c>false</c> when the host application already
     /// ships its own reset and you want to avoid duplicate global rules.
     /// </param>
-    public static string Emit(IEnumerable<ParsedClass> classes, Theme theme, bool includeTheme = true, bool minify = true, string customCss = "", bool includePreflight = true)
+    /// <param name="entries">
+    /// The utility table the classes were parsed against, used to register the internal
+    /// <c>--khamsin-*</c> variables. Pass the registry's entries so custom utilities register
+    /// theirs; defaults to the built-in table.
+    /// </param>
+    public static string Emit(IEnumerable<ParsedClass> classes, Theme theme, bool includeTheme = true, bool minify = true, string customCss = "", bool includePreflight = true, IReadOnlyList<UtilityEntry>? entries = null)
     {
         if (classes is null)
             throw new ArgumentNullException(nameof(classes));
@@ -36,7 +41,7 @@ public static class CssEmitter
         var animations = UsedAnimations(classes, theme);
 
         var builder = new StringBuilder(minify ? 4096 : 8192);
-        var properties = includeTheme ? InternalProperties(theme) : [];
+        var properties = includeTheme ? InternalProperties(theme, entries) : [];
         if (minify)
             EmitMinified(builder, rules, theme, includeTheme, properties, includePreflight);
         else
@@ -192,13 +197,14 @@ public static class CssEmitter
     }
 
     /// <summary>
-    /// Collects the internal <c>--khamsin-*</c> variables from the declarative utility table and
-    /// the theme's animation keyframes, so the registered set never drifts from emitted CSS.
+    /// Collects the internal <c>--khamsin-</c> variables from the utility table (built-ins plus
+    /// any custom entries the caller parsed against) and the theme's animation keyframes, so the
+    /// registered set never drifts from emitted CSS.
     /// </summary>
-    private static List<string> InternalProperties(Theme theme)
+    private static List<string> InternalProperties(Theme theme, IReadOnlyList<UtilityEntry>? entries)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var entry in BuiltInUtilities.Create(theme))
+        foreach (var entry in entries ?? BuiltInTable.Create(theme))
         {
             CollectVariableNames(entry.Template, names);
             CollectVariableNames(entry.ArbitraryTemplate, names);
@@ -485,7 +491,8 @@ public static class CssEmitter
                     wrappers.Add(("@media " + variant.Media, variant.Weight, order));
             }
 
-            if (parsed.Entry.ChildSelector != null) selector += parsed.Entry.ChildSelector;
+            if (parsed.Entry.ChildSelector != null && parsed.Entry.ChildDeclarations is not { Length: > 0 })
+                selector += parsed.Entry.ChildSelector;
 
             if (NeedsGeneratedContent(parsed.Variants) &&
                 declarations.IndexOf("content:", StringComparison.Ordinal) < 0) declarations += ";content:var(--khamsin-content,\"\")";
@@ -501,6 +508,9 @@ public static class CssEmitter
             for (var i = 0; i < wrappers.Count; i++) wrapperText[i] = wrappers[i].Text;
 
             var wrapperKey = string.Join("|", wrapperText);
+            if (declarations.Length == 0)
+                continue; // A child-only static emits its child rule alone.
+
             rules.Add(new CssRule(
                 parsed.Raw,
                 selector,
@@ -510,6 +520,21 @@ public static class CssEmitter
                 mask,
                 PropertyOrder.Of(declarations, parsed.Entry.Order),
                 ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
+
+            if (parsed.Entry.ChildDeclarations is { Length: > 0 } childDeclarations)
+            {
+                // A nested `& sel { … }` block emits its own rule; the `>` suffix keeps it sorted
+                // directly after the parent rule under the ordinal tie-break.
+                rules.Add(new CssRule(
+                    parsed.Raw + ">",
+                    selector + parsed.Entry.ChildSelector,
+                    UtilityCss.ApplyImportant(childDeclarations, parsed.Important),
+                    wrapperText,
+                    wrapperKey,
+                    mask,
+                    PropertyOrder.Of(childDeclarations, parsed.Entry.Order),
+                    ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
+            }
         }
 
         return rules;

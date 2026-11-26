@@ -30,6 +30,7 @@
     -->
     <KhamsinResolveConfigCss ConfigPath="$(KhamsinConfigFullPath)">
       <Output TaskParameter="CssFiles" ItemName="_KhamsinCssInput" />
+      <Output TaskParameter="UtilityFiles" ItemName="_KhamsinUtilityInput" />
     </KhamsinResolveConfigCss>
   </Target>
 
@@ -41,7 +42,7 @@
           AfterTargets="CoreCompile"
           DependsOnTargets="KhamsinPrepareSources"
           Condition="'$(KhamsinEmitCss)' == 'true' and '$(DesignTimeBuild)' != 'true'"
-          Inputs="$(IntermediateOutputPath)$(TargetFileName);$(_KhamsinSettingsPath);$(KhamsinConfigFullPath);@(ReferencePath);@(_KhamsinCssInput);@(ReferenceCopyLocalPaths)"
+          Inputs="$(IntermediateOutputPath)$(TargetFileName);$(_KhamsinSettingsPath);$(KhamsinConfigFullPath);@(ReferencePath);@(_KhamsinCssInput);@(_KhamsinUtilityInput);@(ReferenceCopyLocalPaths)"
           Outputs="$(KhamsinCssOutputPath)">
     <KhamsinEmitCss AssemblyPath="$(IntermediateOutputPath)$(TargetFileName)"
                     ReferenceAssemblies="@(ReferencePathWithRefAssemblies)"

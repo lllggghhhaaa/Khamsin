@@ -159,6 +159,127 @@ public class ConfigGeneratorTests
 
     private const string RazorPath = @"C:\proj\Components\Home.razor";
 
+    [Fact]
+    public void Configured_utilities_embed_in_the_attribute_and_registration()
+    {
+        const string table = """
+            @utility frame {
+                border: 1px solid red;
+                --khamsin-path: frame;
+            }
+            @utility stack-* {
+                gap: --spacing(--value(integer));
+                --khamsin-path: stack;
+            }
+            """;
+
+        var (result, output, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="frame stack-4">Home</p>""")],
+            configJson: """{ "utilities": ["utilities/custom.css"] }""",
+            extraTexts: [("C:\\proj\\utilities\\custom.css", table)]);
+
+        Assert.DoesNotContain(diagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        // No KHM002: the custom classes join the closed set.
+        Assert.DoesNotContain(diagnostics, d => d.Id == "KHM002");
+
+        var attribute = Generated(result, "Khamsin.Config.g.cs");
+        Assert.Contains("Utilities=", attribute);
+        Assert.Contains("@utility frame {", attribute);
+
+        var registration = Generated(result, "Khamsin.ThemeRegistration.g.cs");
+        Assert.Contains("Utilities = new global::System.Collections.Generic.List<string>", registration);
+        Assert.Contains("@utility stack-* {", registration);
+
+        var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+        Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors.Select(e => e.ToString())));
+    }
+
+    [Fact]
+    public void Multi_family_stem_collision_warns_KHM009()
+    {
+        var (result, _, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="text-lg">Home</p>""")],
+            configJson: """{ "utilities": ["utilities/custom.css"] }""",
+            extraTexts: [("C:\\proj\\utilities\\custom.css", "@utility text-* {\n    font-size: --value(integer);\n    --khamsin-path: text;\n}")]);
+
+        var collision = diagnostics.Single(d => d.Id == "KHM009");
+        Assert.Contains("'text-color'", collision.GetMessage());
+        Assert.Contains("'text-size'", collision.GetMessage());
+        Assert.Contains("'text-*'", collision.GetMessage());
+        _ = result;
+    }
+
+    [Fact]
+    public void Custom_stem_collision_warns_KHM009()
+    {
+        var (result, _, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="text-lg">Home</p>""")],
+            configJson: """{ "utilities": ["utilities/custom.css"] }""",
+            extraTexts: [("C:\\proj\\utilities\\custom.css", "@utility chip-* {\n    background-color: --value(\"solid\", \"soft\");\n    --khamsin-path: chip;\n}\n@utility chip {\n    background-color: var(--color-primary);\n    --khamsin-path: chip;\n}")]);
+
+        Assert.Contains(diagnostics, d => d.Id == "KHM009");
+        _ = result;
+    }
+
+    [Fact]
+    public void New_stems_do_not_warn_KHM009()
+    {
+        var (result, _, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="ribbon-2">Home</p>""")],
+            configJson: """{ "utilities": ["utilities/custom.css"] }""",
+            extraTexts: [("C:\\proj\\utilities\\custom.css", "@utility ribbon-* {\n    border-top-width: --value(integer);\n    --khamsin-path: ribbon;\n}")]);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == "KHM009");
+        Assert.DoesNotContain(diagnostics, d => d.Id == "KHM002");
+        _ = result;
+    }
+
+    [Fact]
+    public void Missing_utility_file_reports_KHM005()
+    {
+        var (result, _, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="text-lg">Home</p>""")],
+            configJson: """{ "utilities": ["utilities/absent.css"] }""");
+
+        Assert.Contains(diagnostics, d => d.Id == "KHM005");
+        _ = result;
+    }
+
+    [Fact]
+    public void Malformed_utility_table_reports_KHM005()
+    {
+        var (result, _, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p class="text-lg">Home</p>""")],
+            configJson: """{ "utilities": ["custom.css"] }""",
+            extraTexts: [("C:\\proj\\custom.css", "@utility broken {\n    no-placeholder-here\n}")]);
+
+        Assert.Contains(diagnostics, d => d.Id == "KHM005");
+        _ = result;
+    }
+
+    [Fact]
+    public void Referenced_library_utilities_join_the_closed_set()
+    {
+        var library = GeneratorHarness.CreateAssemblyWithConfig(
+            "SampleLib",
+            """{ "utilities": ["lib.css"] }""",
+            utilities: "@utility badge {\n    border: 1px solid currentColor;\n    --khamsin-path: badge;\n}");
+
+        var (result, output, diagnostics) = GeneratorHarness.Run(
+            [(RazorPath, """<p Khamsin="badge">Home</p>""")],
+            extraReferences: [library]);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id is "KHM002" or "KHM006");
+        Assert.Contains("badge", Generated(result, "Home.Khamsin.g.cs"));
+
+        // The library's utilities reach the application's runtime registration.
+        var registration = Generated(result, "Khamsin.ThemeRegistration.g.cs");
+        Assert.Contains("border: 1px solid currentColor;", registration);
+
+        var errors = output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+        Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors.Select(e => e.ToString())));
+    }
+
     private static string Generated(GeneratorDriverRunResult result, string hintName)
     {
         var tree = result.GeneratedTrees.Single(tree => tree.FilePath.Replace('\\', '/').EndsWith(hintName, StringComparison.Ordinal));
