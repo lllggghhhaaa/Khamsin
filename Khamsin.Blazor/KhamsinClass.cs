@@ -26,8 +26,18 @@ public readonly struct KhamsinClass(string? value) : IEquatable<KhamsinClass>
     /// <summary>Applies consumer overrides to a component's defaults.</summary>
     public static KhamsinClass Merge(KhamsinClass defaults, KhamsinClass overrides) => defaults + overrides;
 
-    public static KhamsinClass Join(params KhamsinClass[] values) 
-        => values.Aggregate(Empty, (current, t) => current + t);
+    /// <summary>Merges any number of class lists in one pass; later values win.</summary>
+    public static KhamsinClass Join(params KhamsinClass[]? values)
+    {
+        if (values is null || values.Length == 0)
+            return Empty;
+
+        var lists = new string?[values.Length];
+        for (var i = 0; i < values.Length; i++)
+            lists[i] = values[i].Value;
+
+        return new KhamsinClass(KhamsinMerger.Merge(lists));
+    }
 
     public bool Equals(KhamsinClass other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
 

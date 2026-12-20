@@ -18,10 +18,28 @@ public static class Cn
     /// <summary>Applies the composed inputs over component defaults, then resolves conflicts.</summary>
     public static KhamsinClass Merge(KhamsinClass defaults, params object?[]? inputs)
     {
-        var builder = new StringBuilder(defaults.Value);
-        AppendInputs(builder, inputs);
-        return new KhamsinClass(KhamsinMerger.Merge(builder.ToString(), string.Empty));
+        // Interactive components compose on every render; reuse one buffer per thread. A lazy
+        // collection input can call Cn again while this buffer is in use, so nested calls take
+        // a fresh one.
+        var builder = _buffer;
+        _buffer = null;
+        builder ??= new StringBuilder(128);
+        builder.Clear();
+
+        try
+        {
+            AppendToken(builder, defaults.Value);
+            AppendInputs(builder, inputs);
+            return new KhamsinClass(KhamsinMerger.Merge(builder.ToString(), null));
+        }
+        finally
+        {
+            if (builder.Capacity <= 4096)
+                _buffer = builder;
+        }
     }
+
+    [ThreadStatic] private static StringBuilder? _buffer;
 
     private static void AppendInputs(StringBuilder builder, object?[]? inputs)
     {

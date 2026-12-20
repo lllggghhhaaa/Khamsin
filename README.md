@@ -77,6 +77,39 @@ String interpolation, concatenation of variables, or any other runtime string in
 
 The task is incremental: unchanged inputs skip it, and identical output is not rewritten.
 
+## Hot reload
+
+`dotnet watch` applies Razor and C# edits without running the build, so the stylesheet would miss
+new classes. Khamsin regenerates it at runtime in Development instead:
+
+```csharp
+builder.Services.AddKhamsinHotReload();   // no-op outside Development
+app.MapKhamsinHotReload();
+```
+
+```razor
+<link rel="stylesheet" href="khamsin.css" />
+<KhamsinHotReload />                        @* renders nothing when disabled *@
+```
+
+The service watches the project, referenced component libraries and `khamsin.json` (with its CSS
+and utility files). On a change it rescans only the files that moved, regenerates the stylesheet
+and the browser rewrites the rules of the linked `khamsin.css` in place: no page reload, and it
+survives enhanced navigation. Configuration edits also update runtime merging (`bg-brand` vs
+`bg-white`). The development stylesheet is a superset (every manifest plus every utility-shaped
+token in the sources); the build still produces the pruned one for production.
+
+Options (`AddKhamsinHotReload(o => ...)`): `Enabled`, `ProjectDirectory`, `AdditionalDirectories`,
+`WatchProjectReferences`, `ConfigPath`, `StylesheetNames`, `PathBase`, `Debounce`, `Minify`.
+
+## Runtime merging
+
+`Khamsin=` overrides, `Cn`, `Kx` and `KhamsinClass +` all resolve through `KhamsinMerger`, which
+interactive pages hit on every render. Tokens are parsed once, merges are cached in two
+generations (hot combinations survive when a page cycles through many), and conflict resolution
+is linear in the number of classes. `KhamsinClass.Join` and `KhamsinMerger.Merge(lists)` merge
+any number of lists in one pass.
+
 ## MSBuild properties
 
 | Property | Default | Purpose |

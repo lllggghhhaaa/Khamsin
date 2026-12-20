@@ -9,6 +9,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Khamsin.Core.Tests" />
     <InternalsVisibleTo Include="Khamsin.Generators" />
+    <InternalsVisibleTo Include="Khamsin.Blazor.Tests" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Utilities\builtins.css" LogicalName="Khamsin.builtins.css" />
