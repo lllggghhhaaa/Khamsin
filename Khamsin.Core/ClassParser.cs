@@ -224,8 +224,14 @@ public static class ClassParser
         if (start == 2 && property.Length == 2)
             return false;
 
-        if (!char.IsLetter(property[start]) && property[start] != '-')
-            return false;
+        // A standard property starts with a letter; a vendor prefix is a single dash followed by
+        // a letter (-webkit-mask). A lone "-" is not a property name.
+        if (start == 0)
+        {
+            var first = property[0] == '-' ? 1 : 0;
+            if (first >= property.Length || !char.IsLetter(property[first]))
+                return false;
+        }
 
         for (var i = start; i < property.Length; i++)
         {

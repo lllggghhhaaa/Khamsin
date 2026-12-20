@@ -1,0 +1,55 @@
+@page "/interactivity"
+
+<PageTitle>Interactivity &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Interactivity">
+    <p>Cursors, pointer events, selection, scrolling and scroll snap, form controls, tables and SVG.</p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Pointer and selection" Note="Hover and select the samples.">
+        <Demo Label="Cursors" Khamsin="@("grid grid-cols-3 gap-2 text-xs *:rounded *:border *:border-line *:p-2")"><span class="cursor-pointer">pointer</span><span class="cursor-wait">wait</span><span class="cursor-not-allowed">not-allowed</span><span class="cursor-grab">grab</span><span class="cursor-zoom-in">zoom-in</span><span class="cursor-help">help</span></Demo>
+        <Demo Label="pointer-events-none" Khamsin="@("pointer-events-none rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground opacity-60 hover:bg-violet-600")"><a href="">I ignore the mouse</a></Demo>
+        <Demo Label="select-all / select-none" Khamsin="@("space-y-2 text-sm")"><p class="rounded bg-muted px-2 py-1 font-mono select-all">npm-free install</p><p class="select-none">You cannot select this.</p></Demo>
+        <Demo Label="Resize" Khamsin="@("h-20 w-32 resize overflow-auto rounded-md border border-line p-2 text-xs")">Drag the corner.</Demo>
+        <Demo Label="Touch and will-change" Khamsin="@("touch-pan-x rounded-md border border-line p-3 text-xs will-change-transform")">touch-pan-x will-change-transform</Demo>
+        <Demo Label="user-select on children" Khamsin="@("text-sm *:select-none")"><p>Children with *:select-none</p></Demo>
+    </Section>
+
+    <Section Title="Scrolling" Note="Swipe or scroll the rows.">
+        <Demo Label="Snap to center" Khamsin="@("flex w-64 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2")">
+            @for (var i = 1; i <= 6; i++)
+            {
+                <div class="flex h-20 w-40 shrink-0 snap-center items-center justify-center rounded-lg bg-primary text-primary-foreground">@i</div>
+            }
+        </Demo>
+        <Demo Label="Scroll padding" Khamsin="@("flex w-64 snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto pb-2")">
+            @for (var i = 1; i <= 6; i++)
+            {
+                <div class="flex h-20 w-40 shrink-0 snap-start items-center justify-center rounded-lg bg-violet-500 text-white">@i</div>
+            }
+        </Demo>
+        <Demo Label="Overscroll and scrollbar" Khamsin="@("h-24 w-full overflow-y-auto overscroll-contain rounded-md border border-line p-2 text-xs scheme-light-dark [scrollbar-color:var(--primary)_transparent] [scrollbar-width:thin]")"><p class="h-60">overscroll-contain keeps the page still when this box hits its end.</p></Demo>
+    </Section>
+
+    <Section Title="Forms" Note="State variants style inputs without JavaScript. Type in the fields.">
+        <Demo Label="placeholder: and invalid:" Khamsin="@("w-full")"><input type="email" placeholder="you@example.com" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-fg-muted/70 placeholder:italic invalid:border-red-500 invalid:text-red-600" /></Demo>
+        <Demo Label="field-sizing-content" Khamsin="@("w-full")"><textarea class="field-sizing-content min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm" placeholder="Grows as you type"></textarea></Demo>
+        <Demo Label="appearance-none select" Khamsin="@("relative")"><select class="appearance-none rounded-md border border-line bg-surface py-2 ps-3 pe-8 text-sm"><option>Custom select</option><option>Option</option></select><span class="pointer-events-none absolute end-3 top-2 text-xs">&#9662;</span></Demo>
+        <Demo Label="file: button" Khamsin="@("w-full text-xs")"><input type="file" class="w-full text-fg-muted file:me-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-primary-foreground hover:file:bg-violet-600" /></Demo>
+        <Demo Label="disabled:" Khamsin="@("flex gap-2")"><button disabled class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40">Disabled</button><button class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-40">Enabled</button></Demo>
+        <Demo Label="required: and user-invalid:" Khamsin="@("w-full")"><input required placeholder="Required, type then clear" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm required:border-s-4 required:border-s-primary user-invalid:border-red-500" /></Demo>
+    </Section>
+
+    <Section Title="Tables and SVG">
+        <Demo Label="table-fixed, caption-bottom" Khamsin="@("w-full text-xs")">
+            <table class="w-full table-fixed caption-bottom border-collapse">
+                <caption class="pt-2 text-fg-muted">caption-bottom</caption>
+                <thead><tr class="border-b border-line text-start *:py-1 *:text-start"><th>Name</th><th>Role</th></tr></thead>
+                <tbody class="*:odd:bg-muted"><tr><td>Ana</td><td>Design</td></tr><tr><td>Bo</td><td>Code</td></tr><tr><td>Cy</td><td>Docs</td></tr></tbody>
+            </table>
+        </Demo>
+        <Demo Label="stroke widths" Khamsin="@("flex gap-2 stroke-primary *:size-10 *:fill-none")"><svg viewBox="0 0 24 24" class="stroke-1"><circle cx="12" cy="12" r="9" /></svg><svg viewBox="0 0 24 24" class="stroke-2"><circle cx="12" cy="12" r="9" /></svg><svg viewBox="0 0 24 24" class="stroke-[4]"><circle cx="12" cy="12" r="9" /></svg></Demo>
+        <Demo Label="currentColor icons" Khamsin="@("flex gap-3 text-primary *:size-8")"><svg viewBox="0 0 24 24" class="fill-current"><rect x="3" y="3" width="18" height="18" rx="4" /></svg><svg viewBox="0 0 24 24" class="fill-none stroke-current stroke-2"><rect x="3" y="3" width="18" height="18" rx="4" /></svg></Demo>
+    </Section>
+</div>

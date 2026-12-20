@@ -40,7 +40,7 @@ internal sealed class BuildFixture : IDisposable
 
     public string AppProject => Path.Combine(Root, "App", "App.csproj");
 
-    public string CssPath => Path.Combine(Root, "App", "obj", Configuration, "net8.0", "khamsin.css");
+    public string CssPath => Path.Combine(Root, "App", "obj", Configuration, "net10.0", "khamsin.css");
 
     public string Css => _css ??= File.ReadAllText(CssPath);
 
@@ -146,14 +146,14 @@ internal sealed class BuildFixture : IDisposable
         var core = Path.Combine(RepositoryRoot, "Khamsin.Core", "Khamsin.Core.csproj");
         var generators = Path.Combine(RepositoryRoot, "Khamsin.Generators", "Khamsin.Generators.csproj");
         var build = Path.Combine(RepositoryRoot, "Khamsin.Build", "Khamsin.Build.csproj");
-        var task = Path.Combine(RepositoryRoot, "Khamsin.Build", "bin", Configuration, "net8.0", "Khamsin.Build.dll");
+        var task = Path.Combine(RepositoryRoot, "Khamsin.Build", "bin", Configuration, "net10.0", "Khamsin.Build.dll");
         var props = Path.Combine(RepositoryRoot, "Khamsin.Build", "buildTransitive", "Khamsin.props");
         var targets = Path.Combine(RepositoryRoot, "Khamsin.Build", "buildTransitive", "Khamsin.targets");
 
         File.WriteAllText(Path.Combine(Root, "Lib", "Lib.csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk.Razor">
               <PropertyGroup>
-                <TargetFramework>net8.0</TargetFramework>
+                <TargetFramework>net10.0</TargetFramework>
                 <RootNamespace>SampleLib</RootNamespace>
                 <ImplicitUsings>enable</ImplicitUsings>
                 <KhamsinEmitCss>false</KhamsinEmitCss>
@@ -174,7 +174,7 @@ internal sealed class BuildFixture : IDisposable
         File.WriteAllText(AppProject, $"""
             <Project Sdk="Microsoft.NET.Sdk.Web">
               <PropertyGroup>
-                <TargetFramework>net8.0</TargetFramework>
+                <TargetFramework>net10.0</TargetFramework>
                 <RootNamespace>SampleApp</RootNamespace>
                 <ImplicitUsings>enable</ImplicitUsings>
                 <KhamsinEmitCss>true</KhamsinEmitCss>

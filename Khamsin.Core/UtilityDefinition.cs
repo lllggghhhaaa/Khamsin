@@ -44,6 +44,12 @@ public sealed class UtilityDefinition
 
     public string? ArbitraryTemplate { get; internal set; }
 
+    /// <summary>Template for ratio values such as <c>flex-1/2</c>; <c>{v}</c> is the ratio.</summary>
+    public string? FractionTemplate { get; internal set; }
+
+    /// <summary>Negative named values negate their declaration values (<c>-tracking-wide</c>).</summary>
+    public bool NegatesValues { get; internal set; }
+
     /// <summary>Fixed value declarations in sheet order; the emitter ranks named values by index.</summary>
     public IReadOnlyList<KeyValuePair<string, string>>? Values { get; internal set; }
 
@@ -58,7 +64,15 @@ public sealed class UtilityDefinition
 
     public bool AcceptsFraction { get; internal set; }
 
+    public bool AcceptsPercentage { get; internal set; }
+
     public bool AcceptsLabel { get; internal set; }
+
+    /// <summary>How a <c>/modifier</c> after a named value is read.</summary>
+    public UtilityModifier Modifier { get; internal set; }
+
+    /// <summary>Emits one max-width rule per breakpoint (the <c>container</c> utility).</summary>
+    public bool BreakpointContainer { get; internal set; }
 
     public bool ArbitraryFallback { get; internal set; }
 
@@ -120,8 +134,11 @@ public sealed class UtilityDefinition
         // mutating the definition here would append the composition tail again each time.
         var template = Template;
         var arbitraryTemplate = ArbitraryTemplate;
+        var fractionTemplate = FractionTemplate;
         if (Composes is { Count: > 0 })
         {
+            if (fractionTemplate is not null)
+                fractionTemplate += ";" + UtilityCompositions.Apply(string.Empty, Composes);
             if (template is not null)
                 template += ";" + UtilityCompositions.Apply(string.Empty, Composes);
             if (arbitraryTemplate is not null)
@@ -143,6 +160,7 @@ public sealed class UtilityDefinition
             acceptsNumber: AcceptsNumber,
             acceptsArbitrary: AcceptsArbitrary,
             acceptsFraction: AcceptsFraction,
+            acceptsPercentage: AcceptsPercentage,
             childSelector: ChildSelector,
             arbitraryTemplate: arbitraryTemplate,
             acceptsLabel: AcceptsLabel,
@@ -151,7 +169,11 @@ public sealed class UtilityDefinition
             arbitraryFallback: ArbitraryFallback,
             arbitraryNumberToLength: ArbitraryNumberToLength,
             numberScale: NumberScale,
-            childDeclarations: ChildDeclarations);
+            childDeclarations: ChildDeclarations,
+            modifier: Modifier,
+            fractionTemplate: fractionTemplate,
+            negatesValues: NegatesValues,
+            breakpointContainer: BreakpointContainer);
     }
 
     private Dictionary<string, string>? MergeTokens(Theme theme, IReadOnlyList<KeyValuePair<string, string>>? pairs, bool spaced)
@@ -171,7 +193,9 @@ public sealed class UtilityDefinition
             var replacement = TokenByValue || TokenFamily == UtilityTokenFamily.Animation
                 ? token.Value
                 : token.Key;
-            var declarations = pattern
+            // The bare token (empty key) references --radius / --shadow, not --radius-.
+            var tokenPattern = token.Key.Length == 0 && replacement.Length == 0 ? pattern.Replace("-{v}", string.Empty) : pattern;
+            var declarations = tokenPattern
                 .Replace("{colored}", colored)
                 .Replace("{tv}", token.Value)
                 .Replace("{v}", replacement);

@@ -313,6 +313,7 @@ namespace Khamsin.Extraction
 
             var cursor = start + 1;
             var fragmentStart = cursor;
+            var afterHole = false;
             while (cursor < text.Length)
             {
                 var c = text[cursor];
@@ -331,7 +332,7 @@ namespace Khamsin.Extraction
                     }
 
                     if (cursor > fragmentStart)
-                        AddClassTokens(literals, text.Substring(fragmentStart, cursor - fragmentStart), baseOffset + fragmentStart, group);
+                        AddFragmentTokens(literals, text, fragmentStart, cursor, baseOffset, group, afterHole, beforeHole: true);
 
                     var holeEnd = SkipInterpolationHole(text, cursor);
                     if (holeEnd > cursor + 1)
@@ -344,6 +345,7 @@ namespace Khamsin.Extraction
 
                     cursor = holeEnd + 1;
                     fragmentStart = cursor;
+                    afterHole = true;
                     continue;
                 }
 
@@ -354,9 +356,30 @@ namespace Khamsin.Extraction
             }
 
             if (cursor > fragmentStart)
-                AddClassTokens(literals, text.Substring(fragmentStart, cursor - fragmentStart), baseOffset + fragmentStart, group);
+                AddFragmentTokens(literals, text, fragmentStart, cursor, baseOffset, group, afterHole, beforeHole: false);
 
             index = Math.Min(cursor + 1, text.Length);
+        }
+
+        /// <summary>
+        /// Adds the tokens of one interpolated-string fragment. A token glued to a hole
+        /// (<c>p-</c> in <c>$"p-{size}"</c>) is only part of a class name built at runtime, so it is
+        /// dropped instead of being reported as a misspelt utility.
+        /// </summary>
+        private static void AddFragmentTokens(
+            List<RazorClassLiteral> literals, string text, int start, int end, int baseOffset, int group,
+            bool afterHole, bool beforeHole)
+        {
+            if (afterHole)
+                while (start < end && !char.IsWhiteSpace(text[start]))
+                    start++;
+
+            if (beforeHole)
+                while (end > start && !char.IsWhiteSpace(text[end - 1]))
+                    end--;
+
+            if (end > start)
+                AddClassTokens(literals, text.Substring(start, end - start), baseOffset + start, group);
         }
 
         public static void AddClassTokens(List<RazorClassLiteral> literals, string value, int offset, int group)

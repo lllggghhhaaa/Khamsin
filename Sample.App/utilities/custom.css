@@ -1,27 +1,26 @@
-/* Sample.App custom utilities, loaded through khamsin.json "utilities".
-   One @utility block per utility: the CSS after the selector is what the utility emits.
-   Functional utilities end in -* and bind through --value(). */
+/* Custom utilities, loaded through khamsin.json "utilities". Each @utility block is a class:
+   static names emit their declarations, names ending in -* bind a value through --value().
+   They work with every variant and take part in conflict resolution like built-ins. */
 
-/* A composed frame utility: config tokens work inside custom declarations. */
+/* Static: a dashed frame that uses config tokens. */
 @utility frame {
     border: 2px dashed var(--color-primary);
     border-radius: var(--radius-card);
-    --khamsin-path: frame;
 }
 
-/* A spacing-like utility binds through the spacing scale (stack-4 = 1rem). */
+/* Spacing scale: stack-4 is a 1rem gap, like gap-4. */
 @utility stack-* {
+    display: flex;
+    flex-direction: column;
     gap: --spacing(--value(integer));
-    --khamsin-path: stack;
 }
 
-/* A fixed-value enum utility mapping each chip style to its background. */
+/* Fixed values: one row per accepted value. */
 @utility chip-* {
     background-color: --value("solid", "outline");
-    --khamsin-path: chip;
 
     @khamsin-values {
-        solid    background-color:var(--color-primary)
-        outline  background-color:transparent
+        solid    background-color:var(--color-primary);color:var(--color-primary-foreground)
+        outline  background-color:transparent;color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--color-primary)
     }
 }

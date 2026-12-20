@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Khamsin</RootNamespace>
     <AssemblyName>Khamsin.Blazor</AssemblyName>
     <Description>Khamsin Blazor runtime: KhamsinClass, Kx helpers, merge cache and the CSS endpoint.</Description>
@@ -8,6 +8,9 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Khamsin.Blazor.Tests" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Khamsin.Core/Khamsin.Core.csproj" />

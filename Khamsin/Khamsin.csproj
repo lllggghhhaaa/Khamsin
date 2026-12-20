@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Khamsin</RootNamespace>
     <AssemblyName>Khamsin</AssemblyName>
     <Description>Khamsin: build-time utility CSS for Blazor with a closed, literal class set.</Description>
@@ -30,19 +30,20 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="../Khamsin.Blazor/bin/$(Configuration)/net8.0/Khamsin.Blazor.dll" Pack="true" PackagePath="lib/net8.0" Visible="false" />
-    <None Include="../Khamsin.Core/bin/$(Configuration)/netstandard2.0/Khamsin.Core.dll" Pack="true" PackagePath="lib/net8.0" Visible="false" />
+    <None Include="../Khamsin.Blazor/bin/$(Configuration)/net10.0/Khamsin.Blazor.dll" Pack="true" PackagePath="lib/net10.0" Visible="false" />
+    <None Include="../Khamsin.Core/bin/$(Configuration)/netstandard2.0/Khamsin.Core.dll" Pack="true" PackagePath="lib/net10.0" Visible="false" />
 
     <None Include="../Khamsin.Generators/bin/$(Configuration)/netstandard2.0/Khamsin.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <None Include="../Khamsin.Core/bin/$(Configuration)/netstandard2.0/Khamsin.Core.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
 
-    <None Include="../Khamsin.Build/bin/$(Configuration)/net8.0/Khamsin.Build.dll" Pack="true" PackagePath="tasks/net8.0" Visible="false" />
-    <None Include="../Khamsin.Core/bin/$(Configuration)/netstandard2.0/Khamsin.Core.dll" Pack="true" PackagePath="tasks/net8.0" Visible="false" />
+    <None Include="../Khamsin.Build/bin/$(Configuration)/net10.0/Khamsin.Build.dll" Pack="true" PackagePath="tasks/net10.0" Visible="false" />
+    <None Include="../Khamsin.Core/bin/$(Configuration)/netstandard2.0/Khamsin.Core.dll" Pack="true" PackagePath="tasks/net10.0" Visible="false" />
 
     <None Include="../Khamsin.Build/buildTransitive/Khamsin.props" Pack="true" PackagePath="buildTransitive" Visible="false" />
     <None Include="../Khamsin.Build/buildTransitive/Khamsin.targets" Pack="true" PackagePath="buildTransitive" Visible="false" />
 
     <None Include="../README.md" Pack="true" PackagePath="/" Visible="false" />
     <None Include="../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 </Project>

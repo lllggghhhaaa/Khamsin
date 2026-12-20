@@ -59,6 +59,51 @@ internal static class ShadowColors
         return result;
     }
 
+    /// <summary>
+    /// Sets the alpha of every color in a shadow value: <c>rgb(0 0 0 / 0.1)</c> becomes
+    /// <c>oklab(from rgb(0 0 0 / 0.1) l a b / 20%)</c>. Colors behind a <c>var()</c> fallback
+    /// are rewritten too; the variable itself is left alone.
+    /// </summary>
+    internal static string WithAlpha(string value, string alpha)
+    {
+        var result = value;
+        var searchIndex = 0;
+        while (searchIndex < result.Length)
+        {
+            var at = -1;
+            var length = 0;
+            foreach (var function in Functions)
+            {
+                var found = result.IndexOf(function, searchIndex, StringComparison.Ordinal);
+                if (found >= 0 && (at < 0 || found < at))
+                {
+                    at = found;
+                    length = function.Length;
+                }
+            }
+
+            if (at < 0)
+                break;
+
+            if (at > 0 && result[at - 1] is not ' ' and not ',' and not '(')
+            {
+                searchIndex = at + length;
+                continue;
+            }
+
+            var close = MatchingParenthesis(result, at + length - 1);
+            if (close < 0)
+                return result;
+
+            var color = result.Substring(at, close + 1 - at);
+            var replacement = $"oklab(from {color} l a b / {alpha})";
+            result = result.Substring(0, at) + replacement + result.Substring(close + 1);
+            searchIndex = at + replacement.Length;
+        }
+
+        return result;
+    }
+
     private static int MatchingParenthesis(string text, int openParen)
     {
         var depth = 0;

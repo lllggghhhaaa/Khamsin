@@ -41,7 +41,7 @@ public class UtilitySheetTests
             """);
 
         var css = Emit(engine, "glow-md");
-        Assert.Contains(".glow-md{box-shadow:0 4px 8px -2px rgb(19 31 45 / 0.10)", css);
+        Assert.Contains(".glow-md{box-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1)", css);
         Assert.Contains("--shadow-md", css);
     }
 

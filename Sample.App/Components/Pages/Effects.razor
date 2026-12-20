@@ -1,0 +1,57 @@
+@page "/effects"
+
+<PageTitle>Effects and filters &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Effects and filters">
+    <p>Shadows, opacity, blend modes, filters, backdrop filters and masks. Checkerboard previews make transparency visible.</p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Shadows" Note="Shadow sizes come from the theme; a color or /alpha re-colors them. shadow-glow is configured in khamsin.json.">
+        <Demo Label="Sizes" Khamsin="@("flex gap-4 *:size-12 *:rounded-lg *:bg-surface")"><div class="shadow-xs"></div><div class="shadow-md"></div><div class="shadow-xl"></div><div class="shadow-2xl"></div></Demo>
+        <Demo Label="Colored" Khamsin="@("size-16 rounded-xl bg-primary shadow-lg shadow-primary/50")"></Demo>
+        <Demo Label="Alpha only" Khamsin="@("flex gap-4 *:size-14 *:rounded-xl *:bg-surface")"><div class="shadow-xl/10"></div><div class="shadow-xl/60"></div></Demo>
+        <Demo Label="Inset shadow" Khamsin="@("size-16 rounded-xl bg-muted inset-shadow-sm inset-shadow-fg/30")"></Demo>
+        <Demo Label="Configured shadow" Khamsin="@("size-16 rounded-full bg-primary shadow-glow")"></Demo>
+        <Demo Label="Shadow + ring stack" Khamsin="@("size-16 rounded-xl bg-surface shadow-xl ring-1 ring-fg/10")"></Demo>
+    </Section>
+
+    <Section Title="Opacity and blending">
+        <Demo Label="Opacity" Checker Khamsin="@("flex gap-2 *:size-12 *:rounded-md *:bg-primary")"><div class="opacity-25"></div><div class="opacity-60"></div><div class="opacity-100"></div></Demo>
+        <Demo Label="mix-blend-multiply" Khamsin="@("relative h-20 w-32")"><div class="absolute top-0 left-0 size-16 rounded-full bg-cyan-400"></div><div class="absolute right-0 bottom-0 size-16 rounded-full bg-pink-400 mix-blend-multiply"></div></Demo>
+        <Demo Label="bg-blend" Khamsin="@("size-24 rounded-lg bg-amber-400 bg-linear-to-br from-transparent to-blue-600 bg-blend-multiply")"></Demo>
+        <Demo Label="isolate" Note="Contains the blend to this group." Khamsin="@("isolate flex rounded-lg bg-surface p-3")"><div class="size-10 rounded-full bg-sky-400"></div><div class="-ms-4 size-10 rounded-full bg-orange-400 mix-blend-difference"></div></Demo>
+    </Section>
+
+    <Section Title="Filters" Note="Filter utilities compose: blur, brightness and grayscale on one element combine into one filter. Each accepts any number or arbitrary value.">
+        <Demo Label="blur" Khamsin="@("size-16 rounded-full bg-linear-to-br from-pink-500 to-violet-600 blur-sm")"></Demo>
+        <Demo Label="grayscale + contrast" Khamsin="@("size-16 rounded-xl bg-linear-to-br from-amber-400 to-red-600 contrast-150 grayscale")"></Demo>
+        <Demo Label="hue-rotate any angle" Khamsin="@("flex gap-2 *:size-12 *:rounded-lg *:bg-primary")"><div></div><div class="hue-rotate-60"></div><div class="hue-rotate-150"></div><div class="-hue-rotate-60"></div></Demo>
+        <Demo Label="sepia, saturate, invert" Khamsin="@("flex gap-2 *:size-12 *:rounded-lg *:bg-sky-500")"><div class="sepia"></div><div class="saturate-200"></div><div class="invert"></div></Demo>
+        <Demo Label="drop-shadow follows shape" Khamsin="@("drop-shadow-xl drop-shadow-primary/40")"><svg viewBox="0 0 24 24" class="size-16 fill-primary"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" /></svg></Demo>
+        <Demo Label="Hover to clear" Khamsin="@("size-16 rounded-xl bg-linear-to-br from-green-400 to-teal-600 blur-[2px] grayscale transition duration-300 hover:blur-none hover:grayscale-0")"></Demo>
+    </Section>
+
+    <Section Title="Backdrop filters" Note="Applied to whatever is behind the element.">
+        <Example Label="Frosted glass" Code='<div class="bg-white/30 backdrop-blur-md backdrop-saturate-150">'>
+            <div class="relative h-28 overflow-hidden rounded-xl bg-linear-to-br from-fuchsia-500 via-orange-400 to-yellow-300">
+                <div class="absolute top-4 left-6 size-12 rounded-full bg-blue-600"></div>
+                <div class="absolute inset-x-4 bottom-4 rounded-lg bg-white/30 p-3 text-sm font-medium text-black backdrop-blur-md backdrop-saturate-150">Frosted</div>
+            </div>
+        </Example>
+        <Example Label="Backdrop grayscale" Code='<div class="backdrop-grayscale backdrop-opacity-80">'>
+            <div class="relative h-28 overflow-hidden rounded-xl bg-linear-to-r from-red-500 to-blue-500">
+                <div class="absolute inset-y-4 left-1/3 right-4 rounded-lg backdrop-grayscale backdrop-opacity-80"></div>
+            </div>
+        </Example>
+    </Section>
+
+    <Section Title="Masks" Note="mask-* utilities fade an element out. Edge masks compose: mask-t and mask-b together fade both ends.">
+        <Demo Label="Linear edge" Checker Khamsin="@("h-24 w-40 rounded-lg bg-primary mask-b-from-30%")"></Demo>
+        <Demo Label="Two edges" Checker Khamsin="@("h-24 w-40 bg-primary mask-x-from-70% mask-x-to-100%")"></Demo>
+        <Demo Label="Angle" Checker Khamsin="@("h-24 w-40 rounded-lg bg-primary mask-linear-45 mask-linear-from-20% mask-linear-to-80%")"></Demo>
+        <Demo Label="Radial" Checker Khamsin="@("size-28 bg-primary mask-radial-from-40% mask-radial-to-70%")"></Demo>
+        <Demo Label="Conic" Checker Khamsin="@("size-28 rounded-full bg-primary mask-conic-from-60% mask-conic-to-70%")"></Demo>
+        <Demo Label="Arbitrary mask image" Checker Khamsin="@("size-28 bg-violet-600 mask-[radial-gradient(circle,black_40%,transparent_41%)] mask-size-[24px_24px]")"></Demo>
+    </Section>
+</div>

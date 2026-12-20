@@ -28,7 +28,7 @@ public class EffectsTests
     {
         var css = Css("shadow-md");
         Assert.Contains(
-            ".shadow-md{--khamsin-shadow-colored:0 4px 8px -2px var(--khamsin-shadow-color),0 2px 4px -2px var(--khamsin-shadow-color);box-shadow:var(--shadow-md)}",
+            ".shadow-md{--khamsin-shadow-colored:0 4px 6px -1px var(--khamsin-shadow-color),0 2px 4px -2px var(--khamsin-shadow-color);box-shadow:var(--shadow-md)}",
             css);
     }
 
@@ -136,7 +136,7 @@ public class EffectsTests
     public void Filter_utilities_stack()
     {
         var css = Css("blur-sm", "brightness-125", "drop-shadow-md");
-        Assert.Contains("--khamsin-blur:blur(4px)", css);
+        Assert.Contains("--khamsin-blur:blur(8px)", css);
         Assert.Contains("--khamsin-brightness:brightness(1.25)", css);
         Assert.Contains("--khamsin-drop-shadow:drop-shadow(0 3px 3px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.12)))", css);
         Assert.Equal(3, css.Split(new[] { "filter:var(--khamsin-blur,)" }, StringSplitOptions.None).Length - 1);

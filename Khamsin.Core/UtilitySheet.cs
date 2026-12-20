@@ -40,6 +40,7 @@ public static class UtilitySheet
         "--khamsin-token-index",
         "--khamsin-token-template",
         "--khamsin-child",
+        "--khamsin-fraction",
     };
 
     private sealed class Parser
@@ -69,6 +70,7 @@ public static class UtilitySheet
             internal string? TokenIndex;
             internal string? TokenTemplate;
             internal string? Child;
+            internal string? FractionTemplate;
         }
 
         private readonly List<string> errors;
@@ -461,6 +463,9 @@ public static class UtilitySheet
                 case "--khamsin-child":
                     block.Child = value;
                     return true;
+                case "--khamsin-fraction":
+                    block.FractionTemplate = Semicolons(value);
+                    return true;
                 default:
                     return false;
             }
@@ -788,6 +793,11 @@ public static class UtilitySheet
                 definition.Template = block.Template;
             if (block.ArbitraryTemplate is not null)
                 definition.ArbitraryTemplate = block.ArbitraryTemplate;
+            if (block.FractionTemplate is not null)
+            {
+                definition.FractionTemplate = block.FractionTemplate;
+                definition.AcceptsFraction = true;
+            }
 
             if (block.Token is not null)
             {
@@ -848,8 +858,32 @@ public static class UtilitySheet
                     case "fraction":
                         definition.AcceptsFraction = true;
                         break;
+                    case "percentage":
+                        definition.AcceptsPercentage = true;
+                        break;
+                    case "spacing-number":
+                        // mask-t-from-4: a bare number is a multiple of the spacing unit.
+                        definition.AcceptsNumber = true;
+                        definition.NumberScale = "var(--spacing)";
+                        break;
                     case "label":
                         definition.AcceptsLabel = true;
+                        break;
+                    case "line-height-modifier":
+                        definition.Modifier = UtilityModifier.LineHeight;
+                        break;
+                    case "alpha-modifier":
+                        definition.Modifier = UtilityModifier.Alpha;
+                        break;
+                    case "interpolation-modifier":
+                        definition.Modifier = UtilityModifier.Interpolation;
+                        break;
+                    case "negate-values":
+                        definition.NegatesValues = true;
+                        definition.AllowNegative = true;
+                        break;
+                    case "breakpoint-container":
+                        definition.BreakpointContainer = true;
                         break;
                     case "spacing":
                         definition.Kind = UtilityKind.Spacing;

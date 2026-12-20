@@ -165,9 +165,16 @@ public sealed class KhamsinEmitCss : Task
             var configDir = Path.GetDirectoryName(ConfigPath) ?? string.Empty;
             foreach (var cssPath in ownConfig.CssFiles ?? [])
             {
+                if (string.IsNullOrWhiteSpace(cssPath))
+                    continue;
+
                 var fullPath = Path.GetFullPath(cssPath, configDir);
                 if (File.Exists(fullPath))
                     cssBuilder.AppendLine(File.ReadAllText(fullPath));
+                else
+                    Log.LogWarning(null, "KHM010", null, ConfigPath, 0, 0, 0, 0,
+                        "Khamsin: css file '{0}' listed in '{1}' was not found; its styles are not in the stylesheet.",
+                        cssPath, ConfigPath);
             }
 
             consumer.OwnCss = cssBuilder.ToString();

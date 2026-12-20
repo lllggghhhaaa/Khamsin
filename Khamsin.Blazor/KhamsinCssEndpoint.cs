@@ -12,8 +12,9 @@ namespace Khamsin;
 
 /// <summary>
 /// Fallback endpoint for Blazor Server apps that would rather serve the generated stylesheet from an
-/// endpoint than from static web assets. The response carries a content hash and a one-year immutable
-/// cache policy.
+/// endpoint than from static web assets. The URL is not versioned, so responses are revalidated
+/// (<c>no-cache</c>) against a content-hash ETag: unchanged CSS costs a 304, and a redeploy is picked
+/// up on the next request instead of being pinned by a long-lived cache.
 /// </summary>
 public static class KhamsinCssEndpointExtensions
 {
@@ -38,30 +39,59 @@ public static class KhamsinCssEndpointExtensions
             throw new ArgumentException("A route pattern is required.", nameof(pattern));
 
         var payload = Encoding.UTF8.GetBytes(css);
-        var etag = $"\"{Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant()}\"";
+        var etag = ComputeETag(payload);
 
-        endpoints.MapGet(pattern, async context =>
-        {
-            var response = context.Response;
-            response.ContentType = "text/css; charset=utf-8";
-            response.Headers.ETag = etag;
-            response.Headers.CacheControl = "public,max-age=31536000,immutable";
-
-            var ifNoneMatch = context.Request.Headers.IfNoneMatch;
-
-            if (ifNoneMatch.Any(t =>
-                    string.Equals(t, etag, StringComparison.Ordinal) ||
-                    string.Equals(t, "*", StringComparison.Ordinal)))
-            {
-                response.StatusCode = StatusCodes.Status304NotModified;
-                return;
-            }
-
-            response.ContentLength = payload.Length;
-            await response.Body.WriteAsync(payload.AsMemory(), context.RequestAborted).ConfigureAwait(false);
-        });
+        endpoints.MapGet(pattern, context => ServeAsync(context, payload, etag));
 
         return endpoints;
+    }
+
+    internal static string ComputeETag(byte[] payload)
+        => $"\"{Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant()}\"";
+
+    internal static async Task ServeAsync(HttpContext context, byte[] payload, string etag)
+    {
+        var response = context.Response;
+        response.ContentType = "text/css; charset=utf-8";
+        response.Headers.ETag = etag;
+        response.Headers.CacheControl = "public,no-cache";
+
+        if (MatchesETag(context.Request.Headers.IfNoneMatch, etag))
+        {
+            response.StatusCode = StatusCodes.Status304NotModified;
+            return;
+        }
+
+        response.ContentLength = payload.Length;
+        await response.Body.WriteAsync(payload.AsMemory(), context.RequestAborted).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// If-None-Match uses weak comparison: entries may be comma-separated within one header value and
+    /// may carry the <c>W/</c> prefix that compression middleware adds.
+    /// </summary>
+    internal static bool MatchesETag(Microsoft.Extensions.Primitives.StringValues ifNoneMatch, string etag)
+    {
+        foreach (var header in ifNoneMatch)
+        {
+            if (string.IsNullOrEmpty(header))
+                continue;
+
+            foreach (var part in header.Split(','))
+            {
+                var candidate = part.Trim();
+                if (candidate == "*")
+                    return true;
+
+                if (candidate.StartsWith("W/", StringComparison.Ordinal))
+                    candidate = candidate.Substring(2);
+
+                if (string.Equals(candidate, etag, StringComparison.Ordinal))
+                    return true;
+            }
+        }
+
+        return false;
     }
 }
 

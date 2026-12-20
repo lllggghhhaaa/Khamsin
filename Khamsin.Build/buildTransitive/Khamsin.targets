@@ -2,7 +2,7 @@
   <PropertyGroup>
     <!-- The task ships for the .NET (Core) MSBuild used by dotnet build. Consumers that
          import the package do not need to set KhamsinTaskAssembly themselves. -->
-    <KhamsinTaskAssembly Condition="'$(KhamsinTaskAssembly)' == ''">$(MSBuildThisFileDirectory)..\tasks\net8.0\Khamsin.Build.dll</KhamsinTaskAssembly>
+    <KhamsinTaskAssembly Condition="'$(KhamsinTaskAssembly)' == ''">$(MSBuildThisFileDirectory)..\tasks\net10.0\Khamsin.Build.dll</KhamsinTaskAssembly>
   </PropertyGroup>
 
   <UsingTask TaskName="Khamsin.Build.KhamsinEmitCss" AssemblyFile="$(KhamsinTaskAssembly)" />
@@ -85,8 +85,16 @@
       <Output TaskParameter="Assets" ItemName="_KhamsinCssAsset" />
     </DefineStaticWebAssets>
 
+    <!-- .NET 9+ serves static web assets through endpoints; compression fails for an asset without one. -->
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_KhamsinCssAsset)"
+                                   ExistingEndpoints="@(StaticWebAssetEndpoint)"
+                                   ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="_KhamsinCssEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+
     <ItemGroup>
       <StaticWebAsset Include="@(_KhamsinCssAsset)" />
+      <StaticWebAssetEndpoint Include="@(_KhamsinCssEndpoint)" />
       <ContentWithTargetPath Include="$(KhamsinCssOutputPath)"
                              TargetPath="wwwroot/$(KhamsinCssFileName)"
                              CopyToOutputDirectory="PreserveNewest"

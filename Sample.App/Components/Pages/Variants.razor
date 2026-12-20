@@ -1,0 +1,136 @@
+@page "/variants"
+
+<PageTitle>States and selectors &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Variants" Title="States and selectors">
+    <p>
+        A variant prefix applies a utility only in a state, to certain children, or relative to a parent
+        or sibling. Everything here is CSS only: hover, focus, click and type to see it react.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Interaction states">
+        <Demo Label="hover: active:" Note="Hover, then press." Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground transition hover:bg-violet-600 active:scale-95")"><button type="button">Press me</button></Demo>
+        <Demo Label="focus: focus-visible:" Note="Click vs. Tab: focus-visible only shows for the keyboard." Khamsin="@("w-full")"><input placeholder="Focus me" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-hidden focus:border-primary focus-visible:ring-4 focus-visible:ring-primary/30" /></Demo>
+        <Demo Label="focus-within:" Khamsin="@("flex w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary focus-within:shadow-md")"><span class="text-fg-muted">⌕</span><input placeholder="Search" class="w-full bg-transparent text-sm outline-hidden" /></Demo>
+        <Demo Label="visited: and target:" Khamsin="@("text-sm")"><a href="variants#states" class="text-primary underline visited:text-violet-600">a link</a> &middot; <span id="states" class="rounded px-1 target:bg-amber-300 target:text-black">click the link to target me</span></Demo>
+        <Demo Label="open: (details)" Khamsin="@("w-full")"><details class="rounded-lg border border-line p-3 text-sm open:border-primary open:bg-primary/5"><summary class="cursor-pointer font-medium">Toggle</summary><p class="mt-2 text-fg-muted">open: styles the element while it is open.</p></details></Demo>
+        <Demo Label="enabled: disabled: read-only:" Khamsin="@("w-full space-y-2 *:w-full *:rounded-md *:border *:border-line *:px-3 *:py-1.5 *:text-sm")"><input value="read only" readonly class="read-only:bg-muted read-only:text-fg-muted" /><input value="disabled" disabled class="disabled:opacity-50" /></Demo>
+    </Section>
+
+    <Section Title="Form validation">
+        <Demo Label="checked:" Khamsin="@("flex items-center gap-2 text-sm")"><input type="checkbox" class="size-5 appearance-none rounded border-2 border-line checked:border-primary checked:bg-primary" /><span>custom checkbox</span></Demo>
+        <Demo Label="invalid: valid:" Note="Type something that is not an email." Khamsin="@("w-full")"><input type="email" value="hi@example.com" class="w-full rounded-md border-2 bg-surface px-3 py-2 text-sm outline-hidden valid:border-green-500 invalid:border-red-500" /></Demo>
+        <Demo Label="placeholder-shown:" Khamsin="@("w-full")"><input placeholder="Empty: dashed border" class="w-full rounded-md border-2 border-solid border-primary bg-surface px-3 py-2 text-sm outline-hidden placeholder-shown:border-dashed placeholder-shown:border-line" /></Demo>
+        <Demo Label="default:" Khamsin="@("flex gap-4 text-sm")"><label class="flex items-center gap-1"><input type="radio" name="d" checked class="accent-primary default:ring-2 default:ring-primary/40" />default</label><label class="flex items-center gap-1"><input type="radio" name="d" class="accent-primary" />other</label></Demo>
+        <Demo Label="in-range: out-of-range:" Note="Valid between 1 and 10." Khamsin="@("w-full")"><input type="number" min="1" max="10" value="5" class="w-full rounded-md border-2 bg-surface px-3 py-2 text-sm outline-hidden in-range:border-green-500 out-of-range:border-red-500" /></Demo>
+        <Demo Label="user-valid:" Note="Applies only after the user edits." Khamsin="@("w-full")"><input required placeholder="Type, then leave" class="w-full rounded-md border-2 border-line bg-surface px-3 py-2 text-sm outline-hidden user-valid:border-green-500 user-invalid:border-red-500" /></Demo>
+    </Section>
+
+    <Section Title="Structure" Note="Position among siblings. *: targets direct children, **: all descendants.">
+        <Demo Label="first: last: odd:" Khamsin="@("w-full overflow-hidden rounded-lg border border-line text-sm")">
+            @foreach (var name in Names)
+            {
+                <p class="px-3 py-1.5 odd:bg-muted first:font-semibold last:text-fg-muted">@name</p>
+            }
+        </Demo>
+        <Demo Label="nth-3: and nth-last-2:" Khamsin="@("flex gap-1")">
+            @for (var i = 1; i <= 6; i++)
+            {
+                <Box Khamsin="@("bg-fg/20 text-fg nth-3:bg-primary nth-3:text-primary-foreground nth-last-2:bg-violet-500")">@i</Box>
+            }
+        </Demo>
+        <Demo Label="only: and empty:" Khamsin="@("flex gap-2")"><div class="h-8 min-w-8 rounded bg-primary empty:bg-red-400 empty:ring-2 empty:ring-red-600"></div><div class="h-8 min-w-8 rounded bg-primary px-2 text-xs text-primary-foreground empty:bg-red-400">filled</div></Demo>
+        <Demo Label="*: direct children" Khamsin="@("flex gap-2 *:rounded-full *:bg-primary/15 *:px-3 *:py-1 *:text-xs *:text-primary")"><span>alpha</span><span>beta</span><span>gamma</span></Demo>
+        <Demo Label="**: all descendants" Khamsin="@("text-sm **:text-primary")"><div>outer <span>inner <b>deep</b></span></div></Demo>
+        <Demo Label="first-of-type:" Khamsin="@("space-y-1 text-sm")"><span class="block first-of-type:font-bold">first span</span><p>a paragraph</p><span class="block first-of-type:font-bold">second span</span></Demo>
+    </Section>
+
+    <Section Title="Parents and siblings" Note="group-* reacts to a marked ancestor, peer-* to an earlier sibling. Name them (group/card) when they nest.">
+        <Example Label="group-hover:" Code='<a class="group"> <span class="group-hover:translate-x-1">'>
+            <a href="variants" class="group flex items-center justify-between rounded-lg border border-line bg-surface p-3 text-sm hover:border-primary">
+                <span class="group-hover:text-primary">Hover the card</span>
+                <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+            </a>
+        </Example>
+        <Example Label="Named groups" Code='<div class="group/card"> <div class="group/item"> <span class="group-hover/card:… group-hover/item:…">'>
+            <div class="group/card rounded-lg border border-line p-2 text-sm hover:bg-muted">
+                <p class="px-2 text-xs text-fg-muted group-hover/card:text-primary">card hovered</p>
+                <div class="group/item rounded p-2 hover:bg-surface"><span class="group-hover/item:font-semibold group-hover/item:text-primary">hover this row</span></div>
+            </div>
+        </Example>
+        <Example Label="peer-checked:" Code='<input class="peer"> <div class="peer-checked:bg-primary">'>
+            <label class="flex cursor-pointer items-center gap-3 text-sm">
+                <input type="checkbox" class="peer sr-only" />
+                <span class="relative h-6 w-11 rounded-full bg-fg/20 transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
+                toggle switch
+            </label>
+        </Example>
+        <Example Label="peer-invalid:" Code='<input class="peer"> <p class="invisible peer-invalid:visible">'>
+            <input type="email" value="not an email" class="peer w-full rounded-md border border-line bg-surface px-3 py-2 text-sm" />
+            <p class="invisible mt-1 text-xs text-red-600 peer-invalid:visible">Enter a valid email address.</p>
+        </Example>
+        <Example Label="has-[]: parent from child" Code='<label class="has-checked:bg-primary/10"> <input type="radio">'>
+            <div class="space-y-1 text-sm">
+                <label class="flex items-center gap-2 rounded-lg border border-line p-2 has-checked:border-primary has-checked:bg-primary/10"><input type="radio" name="plan" checked class="accent-primary" />Monthly</label>
+                <label class="flex items-center gap-2 rounded-lg border border-line p-2 has-checked:border-primary has-checked:bg-primary/10"><input type="radio" name="plan" class="accent-primary" />Yearly</label>
+            </div>
+        </Example>
+        <Example Label="in-*: any ancestor state" Code='<div tabindex="0"> <span class="in-focus:text-primary">'>
+            <div tabindex="0" class="rounded-lg border border-line p-3 text-sm outline-hidden focus:border-primary"><span class="text-fg-muted in-focus:font-semibold in-focus:text-primary">Click the box: I react to any focused ancestor.</span></div>
+        </Example>
+    </Section>
+
+    <Section Title="Negation, data and ARIA">
+        <Demo Label="not-*:" Khamsin="@("flex gap-2")">
+            @for (var i = 1; i <= 4; i++)
+            {
+                <Box Khamsin="@("not-last:bg-fg/20 not-last:text-fg")">@i</Box>
+            }
+        </Demo>
+        <Example Label="not-group-hover:" Code='<div class="group"> <span class="not-group-hover:opacity-40">'>
+            <div class="group flex gap-2 rounded-lg border border-line p-3 text-sm"><span class="transition-opacity not-group-hover:opacity-40">Faded until the card is hovered</span></div>
+        </Example>
+        <Example Label="data-*:" Code='<div data-state="active" class="data-[state=active]:bg-primary data-current:…">'>
+            <div class="flex gap-2 text-sm">
+                <span data-state="active" class="rounded-md px-3 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">active</span>
+                <span data-state="idle" class="rounded-md px-3 py-1 data-[state=active]:bg-primary">idle</span>
+                <span data-current class="rounded-md px-3 py-1 data-current:underline">data-current</span>
+            </div>
+        </Example>
+        <Example Label="aria-*:" Code='<button aria-pressed="true" class="aria-pressed:bg-primary">'>
+            <div class="flex gap-2 text-sm">
+                <button type="button" aria-pressed="true" class="rounded-md border border-line px-3 py-1 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground">pressed</button>
+                <button type="button" aria-pressed="false" class="rounded-md border border-line px-3 py-1 aria-pressed:bg-primary">not pressed</button>
+                <span aria-sort="ascending" class="rounded-md px-3 py-1 aria-[sort=ascending]:after:content-['↑']">sort </span>
+            </div>
+        </Example>
+        <Example Label="Arbitrary selectors" Code='[&>li:hover]:bg-muted  [&_b]:text-primary'>
+            <ul class="text-sm [&_b]:text-primary [&>li]:rounded [&>li]:px-2 [&>li:hover]:bg-muted">
+                <li>Hover a row, <b>bold</b> is primary</li>
+                <li>Second row</li>
+            </ul>
+        </Example>
+        <Demo Label="Important wins" Note="!bg-* beats the hover rule." Khamsin="@("rounded-md !bg-green-600 px-4 py-2 text-sm text-white hover:bg-red-600")">Always green</Demo>
+    </Section>
+
+    <Section Title="Pseudo-elements">
+        <Demo Label="before: after:" Khamsin="@("relative ps-5 text-sm before:absolute before:top-1.5 before:left-0 before:size-2.5 before:rounded-full before:bg-primary")">Custom bullet</Demo>
+        <Demo Label="placeholder:" Khamsin="@("w-full")"><input placeholder="Styled placeholder" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:font-medium placeholder:text-primary/60" /></Demo>
+        <Demo Label="marker:" Khamsin="@("list-disc ps-5 text-sm marker:text-primary")"><li>marker colored</li><li>per item</li></Demo>
+        <Demo Label="selection:" Note="Select the text." Khamsin="@("text-sm selection:bg-amber-300 selection:text-black")">Select this sentence.</Demo>
+        <Demo Label="file:" Khamsin="@("text-xs")"><input type="file" class="file:rounded-full file:border-0 file:bg-violet-100 file:px-3 file:py-1 file:text-violet-700" /></Demo>
+        <Example Label="backdrop:" Code='<dialog class="backdrop:bg-black/50 backdrop:backdrop-blur-sm">'>
+            <button type="button" class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground" onclick="this.nextElementSibling.showModal()">Open dialog</button>
+            <dialog class="m-auto rounded-xl bg-surface p-6 text-fg shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+                <p class="text-sm">A modal with a styled ::backdrop.</p>
+                <form method="dialog" class="mt-4 text-end"><button class="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground">Close</button></form>
+            </dialog>
+        </Example>
+    </Section>
+</div>
+
+@code {
+    private static readonly string[] Names = ["Header row", "Ana", "Bo", "Cy", "Footer row"];
+}

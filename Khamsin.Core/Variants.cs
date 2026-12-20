@@ -59,18 +59,27 @@ public sealed class VariantRegistry
     {
         var variants = new List<VariantDefinition>
         {
+            // Child and descendant variants: *:p-2 styles direct children, **:p-2 every descendant.
+            new("*", 2, VariantKind.Selector, SelectorPrefix: ":is(& > *)"),
+            new("**", 2, VariantKind.Selector, SelectorPrefix: ":is(& *)"),
+
             new("first", 20, VariantKind.Pseudo, Pseudo: ":first-child"),
             new("last", 21, VariantKind.Pseudo, Pseudo: ":last-child"),
+            new("only", 21, VariantKind.Pseudo, Pseudo: ":only-child"),
             new("odd", 22, VariantKind.Pseudo, Pseudo: ":nth-child(odd)"),
             new("even", 23, VariantKind.Pseudo, Pseudo: ":nth-child(even)"),
+            new("first-of-type", 23, VariantKind.Pseudo, Pseudo: ":first-of-type"),
+            new("last-of-type", 23, VariantKind.Pseudo, Pseudo: ":last-of-type"),
+            new("only-of-type", 23, VariantKind.Pseudo, Pseudo: ":only-of-type"),
 
             // Pseudo-elements
             new("first-line", 12, VariantKind.Pseudo, Pseudo: "::first-line"),
             new("first-letter", 12, VariantKind.Pseudo, Pseudo: "::first-letter"),
             new("placeholder", 12, VariantKind.Pseudo, Pseudo: "::placeholder"),
             new("file", 12, VariantKind.Pseudo, Pseudo: "::file-selector-button"),
-            new("marker", 12, VariantKind.Pseudo, Pseudo: "::marker"),
-            new("selection", 13, VariantKind.Pseudo, Pseudo: "::selection"),
+            // Like Tailwind, marker: and selection: also reach descendants: <ul class="marker:…">.
+            new("marker", 12, VariantKind.Selector, SelectorPrefix: ":is(& *, &)::marker"),
+            new("selection", 13, VariantKind.Selector, SelectorPrefix: ":is(& *, &)::selection"),
             new("before", 14, VariantKind.Pseudo, Pseudo: "::before"),
             new("after", 14, VariantKind.Pseudo, Pseudo: "::after"),
             new("backdrop", 14, VariantKind.Pseudo, Pseudo: "::backdrop"),
@@ -136,6 +145,8 @@ public sealed class VariantRegistry
             new("pointer-coarse", 6, VariantKind.Media, Media: "(pointer: coarse)"),
             new("any-pointer-fine", 6, VariantKind.Media, Media: "(any-pointer: fine)"),
             new("any-pointer-coarse", 6, VariantKind.Media, Media: "(any-pointer: coarse)"),
+            new("pointer-none", 6, VariantKind.Media, Media: "(pointer: none)"),
+            new("any-pointer-none", 6, VariantKind.Media, Media: "(any-pointer: none)"),
             new("noscript", 6, VariantKind.Media, Media: "(scripting: none)"),
             new("inverted-colors", 6, VariantKind.Media, Media: "(inverted-colors: inverted)"),
             new("starting", 8, VariantKind.AtRule, Media: "@starting-style"),
@@ -169,7 +180,7 @@ public sealed class VariantRegistry
     /// Breakpoints in ascending width order so cascade weights match viewport size. Unparsable
     /// units sort after the known ones, alphabetically, but still become usable variants.
     /// </summary>
-    private static List<KeyValuePair<string, string>> OrderedBreakpoints(Theme theme)
+    internal static List<KeyValuePair<string, string>> OrderedBreakpoints(Theme theme)
     {
         var known = new List<(KeyValuePair<string, string> Entry, double Width)>();
         var unknown = new List<KeyValuePair<string, string>>();
@@ -195,22 +206,32 @@ public sealed class VariantRegistry
     private static bool TryParseWidth(string value, out double width)
     {
         width = 0;
-        if (value.Length < 3) return false;
+        string numberPart;
+        double factor;
+        if (value.EndsWith("rem", StringComparison.Ordinal))
+        {
+            numberPart = value.Substring(0, value.Length - 3);
+            factor = 16;
+        }
+        else if (value.EndsWith("em", StringComparison.Ordinal))
+        {
+            numberPart = value.Substring(0, value.Length - 2);
+            factor = 16;
+        }
+        else if (value.EndsWith("px", StringComparison.Ordinal))
+        {
+            numberPart = value.Substring(0, value.Length - 2);
+            factor = 1;
+        }
+        else
+        {
+            return false;
+        }
 
-        var unit = value.Length >= 3 ? value.Substring(value.Length - 3) : string.Empty;
-        var numberPart = unit is "rem" or "em" ? value.Substring(0, value.Length - 3)
-            : value.EndsWith("px", StringComparison.Ordinal) ? value.Substring(0, value.Length - 2)
-            : null;
-
-        if (numberPart is null || !double.TryParse(numberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+        if (numberPart.Length == 0 || !double.TryParse(numberPart, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
             return false;
 
-        var pixels = unit switch
-        {
-            "rem" or "em" => number * 16,
-            _ => number // px
-        };
-        width = pixels;
+        width = number * factor;
         return true;
     }
 
@@ -290,6 +311,17 @@ public sealed class VariantRegistry
             return true;
         }
 
+        // has-checked: matches when any descendant is in that state.
+        if (name.StartsWith("has-", StringComparison.Ordinal) && !name.StartsWith("has-has-", StringComparison.Ordinal) &&
+            TryGetSelectorState(name.Substring(4), out var hasState, out var hasMedia))
+        {
+            definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $":has(*{hasState})", Media: hasMedia);
+            return true;
+        }
+
+        if (TryCreateAncestor(name, out definition))
+            return true;
+
         if (TryBracket(name, "data-[", out var data))
         {
             definition = new VariantDefinition(name, 55, VariantKind.Pseudo, Pseudo: $"[data-{data}]");
@@ -344,7 +376,40 @@ public sealed class VariantRegistry
         if (TryCreateShorthandAtRule(name, out definition))
             return true;
 
+        if (TryCreateRelational(name, null, isNamed: false, out definition))
+            return true;
+
         return false;
+    }
+
+    /// <summary>
+    /// <c>in-focus:</c> and <c>in-[.dark]:</c>: matches when any ancestor is in that state or
+    /// matches that selector, without needing a group marker.
+    /// </summary>
+    private bool TryCreateAncestor(string name, out VariantDefinition definition)
+    {
+        definition = null!;
+        if (!name.StartsWith("in-", StringComparison.Ordinal))
+            return false;
+
+        var rest = name.Substring(3);
+        if (rest.Length > 2 && rest[0] == '[' && rest[rest.Length - 1] == ']')
+        {
+            var inner = ArbitraryValue.Decode(rest.Substring(1, rest.Length - 2).Trim());
+            if (!IsSafeFragment(inner))
+                return false;
+
+            definition = inner.IndexOf('&') >= 0
+                ? new VariantDefinition(name, 12, VariantKind.Selector, SelectorPrefix: inner)
+                : new VariantDefinition(name, 12, VariantKind.Prefix, SelectorPrefix: $":where({inner}) ");
+            return true;
+        }
+
+        if (rest.StartsWith("in-", StringComparison.Ordinal) || !TryGetSelectorState(rest, out var pseudo, out var media))
+            return false;
+
+        definition = new VariantDefinition(name, 12, VariantKind.Prefix, SelectorPrefix: $":where(*{pseudo}) ", Media: media);
+        return true;
     }
 
     /// <summary>
@@ -360,16 +425,26 @@ public sealed class VariantRegistry
 
         var rest = name.Substring(1);
         string? label = null;
-        var slash = rest.IndexOf('/');
+        var slash = CssSyntax.IndexOfTopLevel(rest, '/');
         if (slash >= 0)
         {
             label = rest.Substring(slash + 1);
             rest = rest.Substring(0, slash);
+            if (!UtilityEntry.IsValidUtilityLabel(label))
+                return false;
         }
 
         string comparison;
         string width;
-        if (rest.StartsWith("min-[", StringComparison.Ordinal) && rest.EndsWith("]", StringComparison.Ordinal))
+        if (rest.StartsWith("[", StringComparison.Ordinal) && rest.EndsWith("]", StringComparison.Ordinal) && rest.Length > 2)
+        {
+            width = ArbitraryValue.Decode(rest.Substring(1, rest.Length - 2).Trim());
+            if (!IsSafeFragment(width))
+                return false;
+
+            comparison = "min-width";
+        }
+        else if (rest.StartsWith("min-[", StringComparison.Ordinal) && rest.EndsWith("]", StringComparison.Ordinal))
         {
             width = rest.Substring(5, rest.Length - 6).Trim();
             if (!IsSafeFragment(width))
@@ -388,8 +463,9 @@ public sealed class VariantRegistry
         else
         {
             var isMax = rest.StartsWith("max-", StringComparison.Ordinal);
-            var sizeName = isMax ? rest.Substring(4) : rest;
-            if (!UtilityEntry.IsValidUtilityLabel(sizeName) || (label != null && !UtilityEntry.IsValidUtilityLabel(label)))
+            var isMin = !isMax && rest.StartsWith("min-", StringComparison.Ordinal) && !_theme.Containers.ContainsKey(rest);
+            var sizeName = isMax || isMin ? rest.Substring(4) : rest;
+            if (!UtilityEntry.IsValidUtilityLabel(sizeName))
                 return false;
 
             if (!_theme.Containers.TryGetValue(sizeName, out var tokenWidth))
@@ -409,7 +485,7 @@ public sealed class VariantRegistry
     /// The v4 negation variant: <c>not-hover:</c>, structural states such as <c>not-first:</c>,
     /// and arbitrary payloads (<c>not-[data-open]</c>) compile to <c>:not(…)</c>.
     /// </summary>
-    private static bool TryCreateNegation(string name, out VariantDefinition definition)
+    private bool TryCreateNegation(string name, out VariantDefinition definition)
     {
         definition = null!;
         if (!name.StartsWith("not-", StringComparison.Ordinal))
@@ -418,7 +494,7 @@ public sealed class VariantRegistry
         var rest = name.Substring(4);
         if (rest.Length > 2 && rest[0] == '[' && rest[rest.Length - 1] == ']')
         {
-            var inner = rest.Substring(1, rest.Length - 2).Trim();
+            var inner = ArbitraryValue.Decode(rest.Substring(1, rest.Length - 2).Trim());
             if (!IsSafeFragment(inner))
                 return false;
 
@@ -435,33 +511,186 @@ public sealed class VariantRegistry
             return true;
         }
 
+        // Any other state that only appends a pseudo-class or attribute test negates the same way:
+        // not-placeholder-shown, not-data-open, not-aria-expanded, not-nth-3.
+        if (rest.StartsWith("not-", StringComparison.Ordinal))
+            return false;
+
+        if (TryGetSelectorState(rest, out var pseudo, out _))
+        {
+            definition = new VariantDefinition(name, 1, VariantKind.Pseudo, Pseudo: $":not({pseudo})");
+            return true;
+        }
+
+        // Wrappers negate their condition: not-md, not-dark, not-print, not-supports-[…], not-@md.
+        if (!TryGet(rest, out var wrapped))
+            return false;
+
+        switch (wrapped.Kind)
+        {
+            case VariantKind.Media when wrapped.Media is not null:
+                definition = new VariantDefinition(name, wrapped.Weight, VariantKind.Media, Media: NegateMedia(wrapped.Media));
+                return true;
+
+            case VariantKind.AtRule when wrapped.Media is not null && TryNegateAtRule(wrapped.Media, out var negated):
+                definition = new VariantDefinition(name, wrapped.Weight, VariantKind.AtRule, Media: negated);
+                return true;
+
+            case VariantKind.Prefix when wrapped.SelectorPrefix is { Length: > 0 } prefix:
+                // dark (class strategy), group-* and peer-* match through an ancestor or sibling:
+                // the negation excludes elements that have one. A media guard (group-hover's
+                // hover:hover) is dropped, as for not-hover.
+                definition = new VariantDefinition(name, 1, VariantKind.Pseudo, Pseudo: $":not({prefix}*)");
+                return true;
+        }
+
         return false;
     }
 
-    /// <summary>v4.1 positional variants: <c>nth-3:</c>, <c>nth-last-2:</c>, <c>nth-odd:</c> and arbitrary <c>nth-[2n+1]:</c>.</summary>
-    private static bool TryCreateNth(string name, out VariantDefinition definition)
+    /// <summary><c>(min-width:48rem)</c> → <c>not all and (min-width:48rem)</c>, and back.</summary>
+    private static string NegateMedia(string media)
+    {
+        const string negation = "not all and ";
+        if (media.StartsWith(negation, StringComparison.Ordinal))
+            return media.Substring(negation.Length);
+
+        return media.StartsWith("(", StringComparison.Ordinal) ? negation + media : "not " + media;
+    }
+
+    private static bool TryNegateAtRule(string rule, out string negated)
+    {
+        negated = string.Empty;
+        foreach (var keyword in new[] { "@media ", "@supports", "@container" })
+        {
+            if (!rule.StartsWith(keyword, StringComparison.Ordinal))
+                continue;
+
+            var condition = rule.Substring(keyword.Length).Trim();
+            if (keyword == "@media ")
+            {
+                negated = "@media " + NegateMedia(condition);
+                return true;
+            }
+
+            // @container name (min-width:…) keeps its name in front of the negated query.
+            var name = string.Empty;
+            var open = condition.IndexOf('(');
+            if (open < 0)
+                return false;
+
+            if (open > 0)
+            {
+                name = condition.Substring(0, open).Trim() + " ";
+                condition = condition.Substring(open);
+            }
+
+            if (condition.StartsWith("not ", StringComparison.Ordinal))
+                return false;
+
+            negated = $"{keyword.TrimEnd()} {name}not {condition}";
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Resolves a variant that only appends a pseudo-class or attribute test to the element
+    /// (hover, disabled, data-open, aria-expanded, has-[…], nth-3, not-hover, …). Pseudo-elements,
+    /// wrappers and prefix variants are rejected: they cannot be moved onto a group or peer marker.
+    /// </summary>
+    private bool TryGetSelectorState(string state, out string pseudo, out string? media)
+    {
+        pseudo = string.Empty;
+        media = null;
+        if (state.Length == 0 || !TryGet(state, out var definition))
+            return false;
+
+        if (definition.Kind != VariantKind.Pseudo || string.IsNullOrEmpty(definition.Pseudo) ||
+            definition.Pseudo!.StartsWith("::", StringComparison.Ordinal))
+            return false;
+
+        pseudo = definition.Pseudo;
+        media = definition.Media;
+        return true;
+    }
+
+    /// <summary>
+    /// Group and peer variants for any selector state: <c>group-disabled:</c>,
+    /// <c>peer-placeholder-shown:</c>, <c>group-aria-expanded:</c>, <c>peer-data-open:</c>,
+    /// <c>group-not-hover:</c>, arbitrary <c>group-[.is-open]:</c> / <c>peer-[&amp;:nth-child(2)]:</c>,
+    /// and, with a label, their named forms (<c>group-disabled/card:</c>).
+    /// </summary>
+    private bool TryCreateRelational(string name, string? label, bool isNamed, out VariantDefinition definition)
     {
         definition = null!;
-        string kind;
-        string rest;
-        if (name.StartsWith("nth-last-", StringComparison.Ordinal))
+        var kind = isNamed ? name.Substring(0, name.LastIndexOf('/')) : name;
+        var isPeer = kind.StartsWith("peer-", StringComparison.Ordinal);
+        var isGroup = kind.StartsWith("group-", StringComparison.Ordinal);
+        if (!isPeer && !isGroup)
+            return false;
+
+        var state = kind.Substring(isPeer ? "peer-".Length : "group-".Length);
+        var marker = (isPeer ? ".peer" : ".group") + (label is null ? string.Empty : $"\\/{label}");
+
+        string selector;
+        string? media = null;
+        if (state.Length > 2 && state[0] == '[' && state[state.Length - 1] == ']')
         {
-            kind = "nth-last-child";
-            rest = name.Substring("nth-last-".Length);
-        }
-        else if (name.StartsWith("nth-", StringComparison.Ordinal))
-        {
-            kind = "nth-child";
-            rest = name.Substring(4);
+            var inner = ArbitraryValue.Decode(state.Substring(1, state.Length - 2).Trim());
+            if (!IsSafeFragment(inner))
+                return false;
+
+            // & stands for the marker element; a bare selector must also match it.
+            selector = inner.IndexOf('&') >= 0 ? inner.Replace("&", marker) : $"{marker}:is({inner})";
         }
         else
         {
-            return false;
+            if (!TryGetSelectorState(state, out var pseudo, out media))
+                return false;
+
+            selector = marker + pseudo;
         }
+
+        definition = new VariantDefinition(
+            name,
+            isPeer ? (isNamed ? 15 : 17) : (isNamed ? 10 : 11),
+            VariantKind.Prefix,
+            SelectorPrefix: selector + (isPeer ? " ~ " : " "),
+            Media: media);
+        return true;
+    }
+
+    private static readonly (string Prefix, string Pseudo)[] NthForms =
+    [
+        ("nth-last-of-type-", "nth-last-of-type"),
+        ("nth-of-type-", "nth-of-type"),
+        ("nth-last-", "nth-last-child"),
+        ("nth-", "nth-child"),
+    ];
+
+    /// <summary>v4.1 positional variants: <c>nth-3:</c>, <c>nth-last-2:</c>, <c>nth-of-type-2:</c>, <c>nth-odd:</c> and arbitrary <c>nth-[2n+1]:</c>.</summary>
+    private static bool TryCreateNth(string name, out VariantDefinition definition)
+    {
+        definition = null!;
+        string? kind = null;
+        var rest = string.Empty;
+        foreach (var (prefix, pseudo) in NthForms)
+        {
+            if (!name.StartsWith(prefix, StringComparison.Ordinal))
+                continue;
+
+            kind = pseudo;
+            rest = name.Substring(prefix.Length);
+            break;
+        }
+
+        if (kind is null)
+            return false;
 
         if (rest.Length > 2 && rest[0] == '[' && rest[rest.Length - 1] == ']')
         {
-            var formula = rest.Substring(1, rest.Length - 2).Trim();
+            var formula = ArbitraryValue.Decode(rest.Substring(1, rest.Length - 2).Trim());
             if (!IsSafeFragment(formula))
                 return false;
 
@@ -547,6 +776,13 @@ public sealed class VariantRegistry
             return false;
         }
 
+        // supports-grid: a bare property name checks that the property is supported.
+        if (name.StartsWith("supports-", StringComparison.Ordinal) && IsAttributeName(name.Substring("supports-".Length)))
+        {
+            definition = new VariantDefinition(name, 58, VariantKind.AtRule, Media: $"@supports({name.Substring("supports-".Length)}:var(--tw))");
+            return true;
+        }
+
         foreach (var (prefix, comparison, weight) in new[] { ("min-[", "min-width", 80), ("max-[", "min-width", 60) })
         {
             if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith("]", StringComparison.Ordinal))
@@ -571,7 +807,7 @@ public sealed class VariantRegistry
     /// <c>.group\/card:hover</c> descendants, <c>peer-focus/dialog</c> targets
     /// <c>.peer\/dialog:focus ~</c> siblings. The sentinel class <c>group/name</c> needs no CSS.
     /// </summary>
-    private static bool TryCreateNamed(string name, out VariantDefinition definition)
+    private bool TryCreateNamed(string name, out VariantDefinition definition)
     {
         definition = null!;
 
@@ -579,38 +815,11 @@ public sealed class VariantRegistry
         if (slash <= 0 || slash == name.Length - 1)
             return false;
 
-        var kind = name.Substring(0, slash);
         var label = name.Substring(slash + 1);
         if (!IsValidLabel(label))
             return false;
 
-        var isPeer = kind.StartsWith("peer-", StringComparison.Ordinal);
-        var isGroup = kind.StartsWith("group-", StringComparison.Ordinal);
-        if (!isPeer && !isGroup)
-            return false;
-
-        var state = kind.Substring(isPeer ? "peer-".Length : "group-".Length);
-
-        // Negated named states: group-not-hover/card targets .group\/card:not(:hover).
-        var negated = false;
-        if (state.StartsWith("not-", StringComparison.Ordinal))
-        {
-            state = state.Substring(4);
-            negated = true;
-        }
-        if (!NamedStates.TryGetValue(state, out var statePseudo))
-            return false;
-
-        var pseudo = negated ? $":not({statePseudo})" : statePseudo;
-
-        var sentinel = $"{(isPeer ? ".peer" : ".group")}\\/{label}";
-        definition = new VariantDefinition(
-            name,
-            isPeer ? 15 : 10,
-            VariantKind.Prefix,
-            SelectorPrefix: sentinel + pseudo + (isPeer ? " ~ " : " "),
-            Media: state == "hover" ? "(hover:hover)" : null);
-        return true;
+        return TryCreateRelational(name, label, isNamed: true, out definition);
     }
 
     private static bool IsValidLabel(string label)

@@ -1,10 +1,7 @@
 # Configuration
 
-An optional `khamsin.json` next to the project file (rename or relocate via the `KhamsinConfig`
-MSBuild property; set it empty to disable). The analyzer, the generator and the MSBuild CSS task
-all read it, and it is an incremental input: editing it regenerates the stylesheet once.
-
-## Schema
+An optional `khamsin.json` next to the project file (change the path with the `KhamsinConfig`
+MSBuild property). Editing it regenerates the stylesheet.
 
 ```json
 {
@@ -14,11 +11,11 @@ all read it, and it is an incremental input: editing it regenerates the styleshe
     "primary": "var(--primary)",
     "muted": { "DEFAULT": "var(--muted)", "foreground": "var(--muted-foreground)" }
   },
-  "fonts":      { "display": "Georgia, serif" },
-  "radius":     { "card": "1.25rem" },
-  "shadows":    { "glow": "0 0 12px var(--primary)" },
-  "textSizes":  { "display": ["2rem", "2.4rem"], "tiny": "0.6rem" },
-  "eases":      { "snap": "cubic-bezier(0.8,0,0.2,1)" },
+  "fonts":       { "display": "Georgia, serif" },
+  "radius":      { "card": "1.25rem" },
+  "shadows":     { "glow": "0 0 12px var(--primary)" },
+  "textSizes":   { "display": ["2rem", "2.4rem"], "tiny": "0.6rem" },
+  "eases":       { "snap": "cubic-bezier(0.8,0,0.2,1)" },
   "breakpoints": { "3xl": "112rem" },
   "containers":  { "content": "48rem" },
   "animations": {
@@ -29,46 +26,51 @@ all read it, and it is an incremental input: editing it regenerates the styleshe
 }
 ```
 
-Entries **merge over the built-ins by name**: adding `primary` keeps the palette, redefining
-`ocean` replaces that ramp. Color entries are a string or a shade object (`DEFAULT` names the bare
-token). Values may be `var(…)` references so runtime theming and dark flips work; `/opacity`
-composes via `color-mix`. `breakpoints` entries become `x:` and `max-x:` variants; `animations`
-feed `animate-{name}` and their keyframes are tree-shaken. The `dark` key is a selector prefix
-(default `.dark`) or `"media"` for `prefers-color-scheme`.
+| Key | Effect |
+| --- | --- |
+| `dark` | Selector for `dark:` (default `.dark`), or `"media"` for `prefers-color-scheme`. |
+| `colors` | A value, or shades where `DEFAULT` is the bare name (`bg-muted`, `bg-muted-foreground`). |
+| `breakpoints` | Adds `3xl:` and `max-3xl:`. |
+| `animations` | Adds `animate-pop`; keyframes are only emitted when used. |
+| `css` | Stylesheets appended to `khamsin.css` as written. |
+| `utilities` | Custom utility files (below). |
 
-Names are lowercase letters/digits/dashes; values must not contain `;`, `{`, `}`, `@`. Invalid
-entries are **KHM005** build errors.
+- Entries **merge over the defaults by name**: `primary` adds a color, `blue` replaces that palette.
+- Values can be `var(…)` so runtime theming works; `/opacity` still applies.
+- Names use lowercase letters, digits and dashes. Values may not contain `;` `{` `}` `@`.
+  Errors fail the build (KHM005).
 
-## CSS bundling
+## Semantic tokens
 
-The optional `css` list points at stylesheets (relative to the configuration file) that ship
-**inside the generated `khamsin.css`**, in a `base` cascade layer between the theme and the
-utilities - so theme variables and hand-written rules load through the one stylesheet the app
-already links (`MapKhamsinCss()` or the static asset), with no separate `tokens.css`/`app.css` files
-to serve. The MSBuild task resolves the list into incremental inputs, so editing or deleting a
-listed file regenerates the stylesheet even when no source file changed.
+```json
+{ "colors": { "primary": { "DEFAULT": "var(--primary)", "foreground": "var(--primary-foreground)" } } }
+```
+
+Define `--primary` in your CSS (`:root`, `.theme-dark`) and `bg-primary`, `text-primary-foreground`
+and `ring-primary/40` work, merge and re-theme without a rebuild.
+
+## Bundled CSS
+
+Files in `css` (relative to `khamsin.json`) are appended after the utilities, unchanged. Wrap rules
+in `@layer base { … }` if utilities should override them; unlayered rules beat utilities. A listed
+file that does not exist is a warning (KHM010).
 
 ## Custom utilities
 
-The optional `utilities` list points at stylesheet files (relative to the configuration file)
-that **extend the built-in table**. Each file uses real CSS with Tailwind v4's `@utility` at-rule
-and the `--value()` binding grammar - one block per utility:
+Files in `utilities` use Tailwind v4's `@utility` syntax and extend the built-in set:
 
 ```css
 @utility frame {
     border: 2px dashed var(--color-primary);
-    --khamsin-path: frame;
 }
 
-/* Functional names end in -*; declarations bind their values through --value(). */
+/* A name ending in -* takes a value through --value(). */
 @utility stack-* {
     gap: --spacing(--value(integer));
-    --khamsin-path: stack;
 }
 
 @utility chip-* {
     background-color: --value("solid", "outline");
-    --khamsin-path: chip;
 
     @khamsin-values {
         solid    background-color:var(--color-primary)
@@ -77,95 +79,44 @@ and the `--value()` binding grammar - one block per utility:
 }
 ```
 
-`--value()` forms: quoted literals (fixed classes), theme namespaces (`--value(--radius-*)`
-follows the `radius` tokens; `{tv}`/`{v}` in the declaration take the token's value/key),
-`integer`/`ratio` for bare numbers and fractions, `[length]`-style hints for arbitrary values and
-`[*]` for the arbitrary fallback. `--spacing(--value(integer))` binds through the spacing scale;
-`calc(--value(integer) * 4)` scales bare numbers. A leading `-` in the name (`-pull-*`) makes the
-utility negative.
+Custom utilities work with every variant, take part in conflict resolution and are checked like
+built-ins.
 
-Shared helpers:
+| `--value(…)` form | Binds |
+| --- | --- |
+| `"solid", "outline"` | Fixed names |
+| `integer`, `ratio` | Bare numbers, fractions |
+| `--radius-*` | Theme tokens (`{v}` = key, `{tv}` = value) |
+| `[length]`, `[*]` | Arbitrary values (typed, any) |
+| `--spacing(--value(integer))` | The spacing scale |
 
-- `@khamsin-set --name { --key: value }` declares a named list; rows are referenced with
-  `--value(--name)` and their suffixes become the class values.
-- `@khamsin-family name { @utility … { … } }` nests conflict groups into a tree; the property
-  before the first colon derives the group otherwise, and `--khamsin-path` overrides it.
-- `& sel { … }` blocks emit their own rule under the child selector.
-- `--khamsin-composes: filter;` appends one of the engine's canonical composition tails
-  (`filter`, `backdrop`, `ring`, `numeric`, `mask-*`, `translate-*`, `scale-*`) to the utility's
-  declarations.
-- `--khamsin-order: N;` overrides the cascade-order fallback (derived from file position
-  otherwise); `--khamsin-flags` and `--khamsin-infer` map binding behavior and arbitrary-value
-  inference.
-- `--khamsin-template: …` and `--khamsin-arbitrary: …` supply a declaration template when it
-  differs from the block's declarations (theme tokens and arbitrary-only utilities). A `|` in a
-  one-line metadata value stands for `;`.
-- `--khamsin-token: radius|shadow|text|ease|font|container|animation`, with optional
-  `--khamsin-token-index: N` (where tokens are inserted among fixed values) and
-  `--khamsin-token-template: …` for a spacing token whose template is a bare value.
-- `--khamsin-child: > * + *;` emits the utility's declarations under that child selector.
-- `--khamsin-flags: spacing, number, fraction, label, color, no-arbitrary, colored-shadow,
-  number-to-length` selects binding shapes that have no `--value()` spelling.
+A leading `-` in the name (`-pull-*`) allows negative values.
 
-Annotation values are validated while the sheet is parsed: an unknown `--khamsin-token`, a
-non-numeric `--khamsin-order` or `--khamsin-token-index`, a duplicated `@khamsin-set` name or row,
-and an unknown flag fail the sheet with a line-numbered error instead of being ignored. Reported
-lines point at the offending declaration, and an unterminated block, comment or string fails at its
-opening line.
+Advanced annotations (used by [`builtins.css`](../Khamsin.Core/Utilities/builtins.css)):
 
-Only these exact annotation names are consumed. A declaration such as `--khamsin-ring-width: 2px`
-is emitted CSS: the engine's own `--khamsin-*` variables pass straight through. The built-in table
-itself is written in this format (`Khamsin.Core/Utilities/builtins.css`), using `@khamsin-family`
-trees for conflict groups, `@khamsin-values` for ordered maps and `--khamsin-composes` for the
-canonical filter/backdrop/ring/mask/translate/scale tails.
+| Annotation | Purpose |
+| --- | --- |
+| `@khamsin-set --name { --key: value }` | Named value list for `--value(--name)` |
+| `@khamsin-family name { … }` | Conflict-group tree |
+| `--khamsin-path: name` | Conflict group (default: first property) |
+| `& sel { … }` / `--khamsin-child: sel` | Rule for a child selector |
+| `--khamsin-composes: filter` | Combine with other filter/backdrop/ring/mask/translate/scale utilities |
+| `--khamsin-order: N` | Cascade order |
+| `--khamsin-token: radius` (+ `-index`, `-template`) | Bind theme tokens |
+| `--khamsin-template`, `--khamsin-arbitrary` | Declaration templates (`\|` stands for `;`) |
+| `--khamsin-flags`, `--khamsin-infer` | Binding shapes and arbitrary-value inference |
 
-Custom utilities are first-class: they work with every variant (`hover:frame`, `md:stack-4`),
-participate in conflict resolution through their conflict group, join the closed class set (no
-KHM002), and their `--khamsin-*` variables get `@property` registrations. The cascade position is
-derived from the CSS properties the utility emits, matching the built-ins.
+Invalid annotations fail with a line number (KHM005). A name that clashes with a multi-family
+built-in such as `text` or `bg` is a warning (KHM009).
 
-A custom stem that collides with a multi-family built-in (`text`, `border`, `bg`, …) or with
-another custom utility warns as **KHM009** - classes still arbitrate after the built-ins, so
-confirm the override is intended. Malformed sheets fail the build as **KHM005**; the files are
-resolved into incremental inputs like `css`, so editing one regenerates the stylesheet.
+## Libraries
 
-## Runtime merging
+A library's `khamsin.json` (including its `css` and `utilities`) is embedded in the assembly and
+merged into every app that references it. Order, later wins by name:
 
-The generator emits a `Khamsin.ThemeRegistration.g.cs` with a `[ModuleInitializer]` that calls
-`KhamsinMerger.Configure(config)` - only in the entry assembly, so libraries never fight the app.
-Without it, runtime conflict resolution would not know custom tokens (`bg-primary` would not
-replace a default `bg-white`). First call wins.
+1. Built-in defaults
+2. Referenced libraries, by assembly name
+3. The app's `khamsin.json`
 
-## Library configurations
-
-Every project runs the generator, including class libraries. A library with its own `khamsin.json`
-embeds the document as a `[KhamsinConfig(Json = "…")]` assembly attribute. When an app references
-that library, the app's generator and CSS task read the attribute and merge it under the app's own
-configuration, so library tokens validate and emit without being copied into the app. The library's
-`css` files travel the same way and land in the app's `base` layer, and its `utilities` tables ride
-the attribute too, extending the app's registry.
-
-The merge order is deterministic:
-
-1. Khamsin's built-in defaults.
-2. Referenced assemblies' configurations, in assembly-name order.
-3. The current project's `khamsin.json`.
-
-Later entries win by name, so an app can override a single library token without restating the
-rest. This works the same for `ProjectReference` and `PackageReference` consumers.
-
-## Example: semantic tokens
-
-```json
-{
-  "dark": ".theme-dark",
-  "colors": {
-    "background": "var(--background)",
-    "foreground": "var(--foreground)",
-    "primary": { "DEFAULT": "var(--primary)", "foreground": "var(--primary-foreground)" }
-  }
-}
-```
-
-Define the variables in your own CSS (`:root` and `.theme-dark`) and `bg-primary`,
-`text-muted-foreground`, `ring-destructive/40` build, validate, merge and re-theme instantly.
+The app registers its merged configuration at startup, so runtime merging knows custom tokens
+(`bg-primary` replaces a default `bg-white`).

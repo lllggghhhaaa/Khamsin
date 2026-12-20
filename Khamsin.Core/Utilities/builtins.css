@@ -25,7 +25,8 @@
 }
 @khamsin-set --blur-scale {
     --none: 0;
-    --sm: 4px;
+    --xs: 4px;
+    --sm: 8px;
     --_: 8px;
     --md: 12px;
     --lg: 16px;
@@ -62,6 +63,36 @@
     @utility table {
         display:table;
     }
+    @utility inline-table {
+        display:inline-table;
+    }
+    @utility table-caption {
+        display:table-caption;
+    }
+    @utility table-cell {
+        display:table-cell;
+    }
+    @utility table-column {
+        display:table-column;
+    }
+    @utility table-column-group {
+        display:table-column-group;
+    }
+    @utility table-footer-group {
+        display:table-footer-group;
+    }
+    @utility table-header-group {
+        display:table-header-group;
+    }
+    @utility table-row-group {
+        display:table-row-group;
+    }
+    @utility table-row {
+        display:table-row;
+    }
+    @utility list-item {
+        display:list-item;
+    }
     @utility flow-root {
         display:flow-root;
     }
@@ -70,6 +101,9 @@
     }
 }
 @khamsin-family visibility {
+    @utility collapse {
+        visibility:collapse;
+    }
     @utility invisible {
         visibility:hidden;
     }
@@ -183,7 +217,9 @@
     @utility aspect-* {
         aspect-ratio:{v};
         --khamsin-arbitrary: aspect-ratio:{v};
+        --khamsin-flags: fraction;
         @khamsin-values {
+            auto    aspect-ratio:auto
             square  aspect-ratio:1/1
             video   aspect-ratio:16/9
             1/2     aspect-ratio:1/2
@@ -346,7 +382,7 @@
     }
 }
 @khamsin-family z {
-    @utility z-* {
+    @utility -z-* {
         z-index:{v};
         --khamsin-flags: number;
         @khamsin-values {
@@ -358,6 +394,12 @@
             50    z-index:50
             auto  z-index:auto
         }
+    }
+}
+@khamsin-family layout-container {
+    @utility container {
+        width:100%;
+        --khamsin-flags: breakpoint-container;
     }
 }
 @khamsin-family container {
@@ -424,6 +466,9 @@
 @khamsin-family flex {
     @utility flex-* {
         flex:{v};
+        --khamsin-arbitrary: flex:{v};
+        --khamsin-fraction: flex:calc({v} * 100%);
+        --khamsin-flags: number;
         @khamsin-values {
             1        flex:1 1 0%
             auto     flex:1 1 auto
@@ -435,6 +480,8 @@
 @khamsin-family flex-grow {
     @utility grow-* {
         flex-grow:{v};
+        --khamsin-arbitrary: flex-grow:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             _  flex-grow:1
             0  flex-grow:0
@@ -444,6 +491,8 @@
 @khamsin-family flex-shrink {
     @utility shrink-* {
         flex-shrink:{v};
+        --khamsin-arbitrary: flex-shrink:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             _  flex-shrink:1
             0  flex-shrink:0
@@ -452,7 +501,10 @@
 }
 @khamsin-family flex-basis {
     @utility basis-* {
-        flex-basis:{v};
+        --khamsin-template: flex-basis:{v};
+        --khamsin-token: container;
+        --khamsin-token-template: var(--container-{v});
+        --khamsin-token-index: 2;
         --khamsin-flags: spacing, fraction;
         @khamsin-values {
             auto  auto
@@ -468,7 +520,10 @@
             end       align-items:flex-end
             center    align-items:center
             baseline  align-items:baseline
+            baseline-last  align-items:last baseline
             stretch   align-items:stretch
+            center-safe    align-items:safe center
+            end-safe       align-items:safe flex-end
         }
     }
 }
@@ -483,6 +538,38 @@
             around   justify-content:space-around
             evenly   justify-content:space-evenly
             stretch  justify-content:stretch
+            normal   justify-content:normal
+            center-safe  justify-content:safe center
+            end-safe     justify-content:safe flex-end
+            baseline justify-content:baseline
+        }
+    }
+}
+@khamsin-family justify-items {
+    @utility justify-items-* {
+        justify-items:{v};
+        @khamsin-values {
+            start    justify-items:start
+            end      justify-items:end
+            center   justify-items:center
+            stretch  justify-items:stretch
+            normal   justify-items:normal
+            center-safe  justify-items:safe center
+            end-safe     justify-items:safe end
+        }
+    }
+}
+@khamsin-family justify-self {
+    @utility justify-self-* {
+        justify-self:{v};
+        @khamsin-values {
+            auto     justify-self:auto
+            start    justify-self:start
+            end      justify-self:end
+            center   justify-self:center
+            stretch  justify-self:stretch
+            center-safe  justify-self:safe center
+            end-safe     justify-self:safe end
         }
     }
 }
@@ -507,6 +594,9 @@
             evenly    align-content:space-evenly
             baseline  align-content:baseline
             stretch   align-content:stretch
+            normal    align-content:normal
+            center-safe  align-content:safe center
+            end-safe     align-content:safe flex-end
         }
     }
 }
@@ -520,6 +610,9 @@
             center    align-self:center
             stretch   align-self:stretch
             baseline  align-self:baseline
+            baseline-last  align-self:last baseline
+            center-safe    align-self:safe center
+            end-safe       align-self:safe flex-end
         }
     }
 }
@@ -564,6 +657,7 @@
             10       grid-template-columns:repeat(10,minmax(0,1fr))
             11       grid-template-columns:repeat(11,minmax(0,1fr))
             12       grid-template-columns:repeat(12,minmax(0,1fr))
+            none     grid-template-columns:none
             subgrid  grid-template-columns:subgrid
         }
     }
@@ -580,6 +674,7 @@
             4        grid-template-rows:repeat(4,minmax(0,1fr))
             5        grid-template-rows:repeat(5,minmax(0,1fr))
             6        grid-template-rows:repeat(6,minmax(0,1fr))
+            none     grid-template-rows:none
             subgrid  grid-template-rows:subgrid
         }
     }
@@ -605,8 +700,15 @@
     @utility col-auto {
         grid-column:auto;
     }
+    @utility -col-* {
+        grid-column:{v};
+        --khamsin-arbitrary: grid-column:{v};
+        --khamsin-flags: number;
+    }
     @utility col-span-* {
         grid-column:span {v}/span {v};
+        --khamsin-arbitrary: grid-column:span {v}/span {v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-column:span 1/span 1
             2     grid-column:span 2/span 2
@@ -625,8 +727,10 @@
     }
 }
 @khamsin-family grid-column-start {
-    @utility col-start-* {
+    @utility -col-start-* {
         grid-column-start:{v};
+        --khamsin-arbitrary: grid-column-start:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-column-start:1
             2     grid-column-start:2
@@ -645,8 +749,10 @@
     }
 }
 @khamsin-family grid-column-end {
-    @utility col-end-* {
+    @utility -col-end-* {
         grid-column-end:{v};
+        --khamsin-arbitrary: grid-column-end:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-column-end:1
             2     grid-column-end:2
@@ -668,8 +774,15 @@
     @utility row-auto {
         grid-row:auto;
     }
+    @utility -row-* {
+        grid-row:{v};
+        --khamsin-arbitrary: grid-row:{v};
+        --khamsin-flags: number;
+    }
     @utility row-span-* {
         grid-row:span {v}/span {v};
+        --khamsin-arbitrary: grid-row:span {v}/span {v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-row:span 1/span 1
             2     grid-row:span 2/span 2
@@ -688,8 +801,10 @@
     }
 }
 @khamsin-family grid-row-start {
-    @utility row-start-* {
+    @utility -row-start-* {
         grid-row-start:{v};
+        --khamsin-arbitrary: grid-row-start:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-row-start:1
             2     grid-row-start:2
@@ -708,8 +823,10 @@
     }
 }
 @khamsin-family grid-row-end {
-    @utility row-end-* {
+    @utility -row-end-* {
         grid-row-end:{v};
+        --khamsin-arbitrary: grid-row-end:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             1     grid-row-end:1
             2     grid-row-end:2
@@ -907,6 +1024,18 @@
             scroll-margin-inline:{v};
             --khamsin-flags: spacing;
         }
+        @khamsin-family start {
+            @utility -scroll-ms-* {
+                scroll-margin-inline-start:{v};
+                --khamsin-flags: spacing;
+            }
+        }
+        @khamsin-family end {
+            @utility -scroll-me-* {
+                scroll-margin-inline-end:{v};
+                --khamsin-flags: spacing;
+            }
+        }
     }
     @khamsin-family y {
         @utility -scroll-my-* {
@@ -948,6 +1077,18 @@
         @utility scroll-px-* {
             scroll-padding-inline:{v};
             --khamsin-flags: spacing;
+        }
+        @khamsin-family start {
+            @utility scroll-ps-* {
+                scroll-padding-inline-start:{v};
+                --khamsin-flags: spacing;
+            }
+        }
+        @khamsin-family end {
+            @utility scroll-pe-* {
+                scroll-padding-inline-end:{v};
+                --khamsin-flags: spacing;
+            }
         }
     }
     @khamsin-family y {
@@ -997,6 +1138,14 @@
         }
     }
 }
+@khamsin-family scroll-snap-stop {
+    @utility snap-normal {
+        scroll-snap-stop:normal;
+    }
+    @utility snap-always {
+        scroll-snap-stop:always;
+    }
+}
 @khamsin-family snap-strictness {
     @utility snap-* {
         --khamsin-order: 460;
@@ -1032,12 +1181,18 @@
     }
     @khamsin-family w {
         @utility w-* {
-            width:{v};
+            --khamsin-template: width:{v};
+            --khamsin-token: container;
+            --khamsin-token-template: var(--container-{v});
+            --khamsin-token-index: 9;
             --khamsin-flags: spacing, fraction;
             @khamsin-values {
                 auto    auto
                 full    100%
                 screen  100vw
+                svw     100svw
+                lvw     100lvw
+                dvw     100dvw
                 min     min-content
                 max     max-content
                 fit     fit-content
@@ -1050,6 +1205,7 @@
             --khamsin-flags: spacing, fraction;
             @khamsin-values {
                 auto    auto
+                lh      1lh
                 full    100%
                 screen  100vh
                 dvh     100dvh
@@ -1065,10 +1221,15 @@
 @khamsin-family min-size {
     @khamsin-family w {
         @utility min-w-* {
-            min-width:{v};
-            --khamsin-flags: spacing;
+            --khamsin-template: min-width:{v};
+            --khamsin-token: container;
+            --khamsin-token-template: var(--container-{v});
+            --khamsin-token-index: 7;
+            --khamsin-flags: spacing, fraction;
             @khamsin-values {
                 0     0
+                auto  auto
+                screen  100vw
                 full  100%
                 min   min-content
                 max   max-content
@@ -1079,9 +1240,10 @@
     @khamsin-family h {
         @utility min-h-* {
             min-height:{v};
-            --khamsin-flags: spacing;
+            --khamsin-flags: spacing, fraction;
             @khamsin-values {
                 auto    auto
+                lh      1lh
                 full    100%
                 screen  100vh
                 dvh     100dvh
@@ -1100,10 +1262,11 @@
             --khamsin-template: max-width:{v};
             --khamsin-token: container;
             --khamsin-token-template: var(--container-{v});
-            --khamsin-token-index: 6;
-            --khamsin-flags: spacing;
+            --khamsin-token-index: 7;
+            --khamsin-flags: spacing, fraction;
             @khamsin-values {
                 none    none
+                prose   65ch
                 full    100%
                 screen  100vw
                 min     min-content
@@ -1115,9 +1278,11 @@
     @khamsin-family h {
         @utility max-h-* {
             max-height:{v};
-            --khamsin-flags: spacing;
+            --khamsin-flags: spacing, fraction;
             @khamsin-values {
+                none    none
                 auto    auto
+                lh      1lh
                 full    100%
                 screen  100vh
                 dvh     100dvh
@@ -1139,6 +1304,7 @@
         --khamsin-arbitrary: font-size:{v};
         --khamsin-token: text;
         --khamsin-token-index: 0;
+        --khamsin-flags: line-height-modifier;
     }
 }
 @khamsin-family font-family {
@@ -1173,7 +1339,48 @@
 @khamsin-family font-stretch {
     @utility font-stretch-* {
         font-stretch:{v}%;
+        --khamsin-arbitrary: font-stretch:{v};
         @khamsin-values {
+            ultra-condensed  font-stretch:ultra-condensed
+            extra-condensed  font-stretch:extra-condensed
+            condensed        font-stretch:condensed
+            semi-condensed   font-stretch:semi-condensed
+            normal           font-stretch:normal
+            semi-expanded    font-stretch:semi-expanded
+            expanded         font-stretch:expanded
+            extra-expanded   font-stretch:extra-expanded
+            ultra-expanded   font-stretch:ultra-expanded
+            50%   font-stretch:50%
+            55%   font-stretch:55%
+            60%   font-stretch:60%
+            65%   font-stretch:65%
+            70%   font-stretch:70%
+            75%   font-stretch:75%
+            80%   font-stretch:80%
+            85%   font-stretch:85%
+            90%   font-stretch:90%
+            95%   font-stretch:95%
+            100%  font-stretch:100%
+            105%  font-stretch:105%
+            110%  font-stretch:110%
+            115%  font-stretch:115%
+            120%  font-stretch:120%
+            125%  font-stretch:125%
+            130%  font-stretch:130%
+            135%  font-stretch:135%
+            140%  font-stretch:140%
+            145%  font-stretch:145%
+            150%  font-stretch:150%
+            155%  font-stretch:155%
+            160%  font-stretch:160%
+            165%  font-stretch:165%
+            170%  font-stretch:170%
+            175%  font-stretch:175%
+            180%  font-stretch:180%
+            185%  font-stretch:185%
+            190%  font-stretch:190%
+            195%  font-stretch:195%
+            200%  font-stretch:200%
             50   font-stretch:50%
             75   font-stretch:75%
             100  font-stretch:100%
@@ -1197,19 +1404,21 @@
 @khamsin-family line-height {
     @utility leading-* {
         line-height:{v};
+        --khamsin-flags: spacing;
         @khamsin-values {
-            none     line-height:1
-            tight    line-height:1.25
-            snug     line-height:1.375
-            normal   line-height:1.5
-            relaxed  line-height:1.625
-            loose    line-height:2
+            none     1
+            tight    1.25
+            snug     1.375
+            normal   1.5
+            relaxed  1.625
+            loose    2
         }
     }
 }
 @khamsin-family letter-spacing {
     @utility tracking-* {
         letter-spacing:{v};
+        --khamsin-flags: negate-values;
         @khamsin-values {
             tighter  letter-spacing:-0.05em
             tight    letter-spacing:-0.025em
@@ -1304,8 +1513,10 @@
     }
 }
 @khamsin-family text-underline-offset {
-    @utility underline-offset-* {
-        text-underline-offset:{v};
+    @utility -underline-offset-* {
+        text-underline-offset:{v}px;
+        --khamsin-arbitrary: text-underline-offset:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             auto  text-underline-offset:auto
             0     text-underline-offset:0
@@ -1353,6 +1564,17 @@
         }
     }
 }
+@khamsin-family overflow-wrap {
+    @utility wrap-break-word {
+        overflow-wrap:break-word;
+    }
+    @utility wrap-anywhere {
+        overflow-wrap:anywhere;
+    }
+    @utility wrap-normal {
+        overflow-wrap:normal;
+    }
+}
 @khamsin-family list-style {
     @utility list-* {
         list-style-type:{v};
@@ -1393,6 +1615,8 @@
             bottom       vertical-align:bottom
             text-top     vertical-align:text-top
             text-bottom  vertical-align:text-bottom
+            sub          vertical-align:sub
+            super        vertical-align:super
         }
     }
 }
@@ -1507,11 +1731,17 @@
         --value([color], [*]);
         --khamsin-flags: color;
     }
+    @utility stroke-none {
+        stroke:none;
+    }
 }
 @khamsin-family accent {
     @utility accent-* {
         accent-color:{v};
         --khamsin-flags: color;
+    }
+    @utility accent-auto {
+        accent-color:auto;
     }
 }
 @khamsin-family caret {
@@ -1710,6 +1940,7 @@
             dotted  border-style:dotted
             double  border-style:double
             none    border-style:none
+            hidden  border-style:hidden
         }
     }
 }
@@ -1788,6 +2019,38 @@
             --khamsin-token-index: 0;
         }
     }
+    @khamsin-family ss {
+        @utility rounded-ss-* {
+            border-start-start-radius:var(--radius-{v});
+            --khamsin-template: border-start-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family se {
+        @utility rounded-se-* {
+            border-start-end-radius:var(--radius-{v});
+            --khamsin-template: border-start-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family ee {
+        @utility rounded-ee-* {
+            border-end-end-radius:var(--radius-{v});
+            --khamsin-template: border-end-end-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
+    @khamsin-family es {
+        @utility rounded-es-* {
+            border-end-start-radius:var(--radius-{v});
+            --khamsin-template: border-end-start-radius:{v};
+            --khamsin-token: radius;
+            --khamsin-token-index: 0;
+        }
+    }
     @khamsin-family s {
         @utility rounded-s-* {
             border-start-start-radius:var(--radius-{v});
@@ -1816,7 +2079,7 @@
         --khamsin-arbitrary: box-shadow:{v};
         --khamsin-token: shadow;
         --khamsin-token-index: 0;
-        --khamsin-flags: colored-shadow;
+        --khamsin-flags: colored-shadow, alpha-modifier;
     }
 }
 @khamsin-family shadow-color {
@@ -1917,8 +2180,10 @@
     }
 }
 @khamsin-family outline-offset {
-    @utility outline-offset-* {
-        outline-offset:{v};
+    @utility -outline-offset-* {
+        outline-offset:{v}px;
+        --khamsin-arbitrary: outline-offset:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             0  outline-offset:0
             1  outline-offset:1px
@@ -1954,8 +2219,21 @@
         transition-timing-function:var(--ease-out);
         transition-duration:150ms;
     }
+    @utility transition-shadow {
+        transition-property:box-shadow;
+        transition-timing-function:var(--ease-out);
+        transition-duration:150ms;
+    }
     @utility transition-none {
         transition-property:none;
+    }
+}
+@khamsin-family transition-behavior {
+    @utility transition-discrete {
+        transition-behavior:allow-discrete;
+    }
+    @utility transition-normal {
+        transition-behavior:normal;
     }
 }
 @khamsin-family duration {
@@ -1963,7 +2241,9 @@
         --tw-duration:{v}ms;
         transition-duration:{v}ms;
         --khamsin-arbitrary: --tw-duration:{v}|transition-duration:{v};
+        --khamsin-flags: number;
         @khamsin-values {
+            initial  --tw-duration:initial;transition-duration:initial
             75    --tw-duration:75ms;transition-duration:75ms
             100   --tw-duration:100ms;transition-duration:100ms
             150   --tw-duration:150ms;transition-duration:150ms
@@ -1981,12 +2261,16 @@
         --khamsin-template: transition-timing-function:{v};
         --khamsin-token: ease;
         --khamsin-token-index: 0;
+        @khamsin-values {
+            initial  transition-timing-function:initial
+        }
     }
 }
 @khamsin-family delay {
     @utility delay-* {
         transition-delay:{v}ms;
         --khamsin-arbitrary: transition-delay:{v};
+        --khamsin-flags: number;
         @khamsin-values {
             75    transition-delay:75ms
             100   transition-delay:100ms
@@ -2018,6 +2302,27 @@
             zoom-out     cursor:zoom-out
             crosshair    cursor:crosshair
             progress     cursor:progress
+            context-menu cursor:context-menu
+            cell         cursor:cell
+            vertical-text  cursor:vertical-text
+            alias        cursor:alias
+            copy         cursor:copy
+            no-drop      cursor:no-drop
+            all-scroll   cursor:all-scroll
+            col-resize   cursor:col-resize
+            row-resize   cursor:row-resize
+            n-resize     cursor:n-resize
+            e-resize     cursor:e-resize
+            s-resize     cursor:s-resize
+            w-resize     cursor:w-resize
+            ne-resize    cursor:ne-resize
+            nw-resize    cursor:nw-resize
+            se-resize    cursor:se-resize
+            sw-resize    cursor:sw-resize
+            ew-resize    cursor:ew-resize
+            ns-resize    cursor:ns-resize
+            nesw-resize  cursor:nesw-resize
+            nwse-resize  cursor:nwse-resize
         }
     }
 }
@@ -2046,6 +2351,7 @@
     @utility resize-* {
         resize:{v};
         @khamsin-values {
+            _     resize:both
             none  resize:none
             y     resize:vertical
             x     resize:horizontal
@@ -2063,11 +2369,29 @@
     }
 }
 @khamsin-family translate {
+    @utility -translate-* {
+        --khamsin-translate-x:{v};
+        --khamsin-translate-y:{v};
+        --khamsin-flags: spacing, fraction;
+        --khamsin-composes: translate;
+        @khamsin-values {
+            full  100%
+        }
+    }
+    @utility translate-none {
+        translate:none;
+    }
+    @utility translate-3d {
+        translate:var(--khamsin-translate-x,0) var(--khamsin-translate-y,0) var(--khamsin-translate-z,0);
+    }
     @khamsin-family x {
         @utility -translate-x-* {
             --khamsin-translate-x:{v};
             --khamsin-flags: spacing, fraction;
             --khamsin-composes: translate-x;
+            @khamsin-values {
+                full  100%
+            }
         }
     }
     @khamsin-family y {
@@ -2075,6 +2399,9 @@
             --khamsin-translate-y:{v};
             --khamsin-flags: spacing, fraction;
             --khamsin-composes: translate-y;
+            @khamsin-values {
+                full  100%
+            }
         }
     }
     @khamsin-family z {
@@ -2086,59 +2413,42 @@
     }
 }
 @khamsin-family scale {
-    @utility scale-* {
-        scale:{v};
-        --khamsin-arbitrary: --khamsin-scale-x:{v}|--khamsin-scale-y:{v}|scale:var(--khamsin-scale-x) var(--khamsin-scale-y);
-        @khamsin-values {
-            0    --khamsin-scale-x:0;--khamsin-scale-y:0;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            50   --khamsin-scale-x:.5;--khamsin-scale-y:.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            75   --khamsin-scale-x:.75;--khamsin-scale-y:.75;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            90   --khamsin-scale-x:.9;--khamsin-scale-y:.9;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            95   --khamsin-scale-x:.95;--khamsin-scale-y:.95;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            100  --khamsin-scale-x:1;--khamsin-scale-y:1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            105  --khamsin-scale-x:1.05;--khamsin-scale-y:1.05;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            110  --khamsin-scale-x:1.1;--khamsin-scale-y:1.1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            125  --khamsin-scale-x:1.25;--khamsin-scale-y:1.25;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            150  --khamsin-scale-x:1.5;--khamsin-scale-y:1.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-            200  --khamsin-scale-x:2;--khamsin-scale-y:2;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)
-        }
+    @utility -scale-* {
+        --khamsin-scale-x:{v}%;
+        --khamsin-scale-y:{v}%;
+        --khamsin-scale-z:{v}%;
+        --khamsin-arbitrary: --khamsin-scale-x:{v}|--khamsin-scale-y:{v}|--khamsin-scale-z:{v};
+        --khamsin-composes: scale;
+        --khamsin-flags: number;
+    }
+    @utility scale-none {
+        scale:none;
+    }
+    @utility scale-3d {
+        scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y,1) var(--khamsin-scale-z,1);
     }
     @khamsin-family x {
-        @utility scale-x-* {
-            scale:{v};
-            --khamsin-arbitrary: --khamsin-scale-x:{v}|scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1);
-            @khamsin-values {
-                0    --khamsin-scale-x:0;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                50   --khamsin-scale-x:.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                75   --khamsin-scale-x:.75;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                90   --khamsin-scale-x:.9;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                95   --khamsin-scale-x:.95;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                100  --khamsin-scale-x:1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                105  --khamsin-scale-x:1.05;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                110  --khamsin-scale-x:1.1;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                125  --khamsin-scale-x:1.25;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                150  --khamsin-scale-x:1.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-                200  --khamsin-scale-x:2;scale:var(--khamsin-scale-x) var(--khamsin-scale-y,1)
-            }
+        @utility -scale-x-* {
+            --khamsin-scale-x:{v}%;
+            --khamsin-arbitrary: --khamsin-scale-x:{v};
+            --khamsin-composes: scale-x;
+            --khamsin-flags: number;
         }
     }
     @khamsin-family y {
-        @utility scale-y-* {
-            scale:{v};
-            --khamsin-arbitrary: --khamsin-scale-y:{v}|scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y);
-            @khamsin-values {
-                0    --khamsin-scale-y:0;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                50   --khamsin-scale-y:.5;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                75   --khamsin-scale-y:.75;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                90   --khamsin-scale-y:.9;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                95   --khamsin-scale-y:.95;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                100  --khamsin-scale-y:1;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                105  --khamsin-scale-y:1.05;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                110  --khamsin-scale-y:1.1;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                125  --khamsin-scale-y:1.25;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                150  --khamsin-scale-y:1.5;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-                200  --khamsin-scale-y:2;scale:var(--khamsin-scale-x,1) var(--khamsin-scale-y)
-            }
+        @utility -scale-y-* {
+            --khamsin-scale-y:{v}%;
+            --khamsin-arbitrary: --khamsin-scale-y:{v};
+            --khamsin-composes: scale-y;
+            --khamsin-flags: number;
+        }
+    }
+    @khamsin-family z {
+        @utility -scale-z-* {
+            --khamsin-scale-z:{v}%;
+            --khamsin-arbitrary: --khamsin-scale-z:{v};
+            --khamsin-composes: scale-z;
+            --khamsin-flags: number;
         }
     }
 }
@@ -2146,7 +2456,9 @@
     @utility -rotate-* {
         rotate:{v}deg;
         --khamsin-arbitrary: rotate:{v};
+        --khamsin-flags: number;
         @khamsin-values {
+            none rotate:none
             0    rotate:0deg
             1    rotate:1deg
             2    rotate:2deg
@@ -2160,83 +2472,51 @@
     }
     @khamsin-family x {
         @utility -rotate-x-* {
-            rotate:x {v}deg;
-            --khamsin-arbitrary: rotate:x {v}deg;
-            @khamsin-values {
-                0    rotate:x 0deg
-                1    rotate:x 1deg
-                2    rotate:x 2deg
-                3    rotate:x 3deg
-                6    rotate:x 6deg
-                12   rotate:x 12deg
-                45   rotate:x 45deg
-                90   rotate:x 90deg
-                180  rotate:x 180deg
-            }
+            --khamsin-rotate-x:rotateX({v}deg);
+            --khamsin-arbitrary: --khamsin-rotate-x:rotateX({v});
+            --khamsin-composes: transform;
+            --khamsin-flags: number;
         }
     }
     @khamsin-family y {
         @utility -rotate-y-* {
-            rotate:y {v}deg;
-            --khamsin-arbitrary: rotate:y {v}deg;
-            @khamsin-values {
-                0    rotate:y 0deg
-                1    rotate:y 1deg
-                2    rotate:y 2deg
-                3    rotate:y 3deg
-                6    rotate:y 6deg
-                12   rotate:y 12deg
-                45   rotate:y 45deg
-                90   rotate:y 90deg
-                180  rotate:y 180deg
-            }
+            --khamsin-rotate-y:rotateY({v}deg);
+            --khamsin-arbitrary: --khamsin-rotate-y:rotateY({v});
+            --khamsin-composes: transform;
+            --khamsin-flags: number;
         }
     }
     @khamsin-family z {
         @utility -rotate-z-* {
-            rotate:z {v}deg;
-            --khamsin-arbitrary: rotate:z {v}deg;
-            @khamsin-values {
-                0    rotate:z 0deg
-                1    rotate:z 1deg
-                2    rotate:z 2deg
-                3    rotate:z 3deg
-                6    rotate:z 6deg
-                12   rotate:z 12deg
-                45   rotate:z 45deg
-                90   rotate:z 90deg
-                180  rotate:z 180deg
-            }
+            --khamsin-rotate-z:rotateZ({v}deg);
+            --khamsin-arbitrary: --khamsin-rotate-z:rotateZ({v});
+            --khamsin-composes: transform;
+            --khamsin-flags: number;
         }
     }
 }
 @khamsin-family skew {
+    @utility -skew-* {
+        --khamsin-skew-x:skewX({v}deg);
+        --khamsin-skew-y:skewY({v}deg);
+        --khamsin-arbitrary: --khamsin-skew-x:skewX({v})|--khamsin-skew-y:skewY({v});
+        --khamsin-composes: transform;
+        --khamsin-flags: number;
+    }
     @khamsin-family x {
         @utility -skew-x-* {
-            transform:skewX({v}deg);
-            --khamsin-arbitrary: transform:skewX({v});
-            @khamsin-values {
-                0   transform:skewX(0deg)
-                1   transform:skewX(1deg)
-                2   transform:skewX(2deg)
-                3   transform:skewX(3deg)
-                6   transform:skewX(6deg)
-                12  transform:skewX(12deg)
-            }
+            --khamsin-skew-x:skewX({v}deg);
+            --khamsin-arbitrary: --khamsin-skew-x:skewX({v});
+            --khamsin-composes: transform;
+            --khamsin-flags: number;
         }
     }
     @khamsin-family y {
         @utility -skew-y-* {
-            transform:skewY({v}deg);
-            --khamsin-arbitrary: transform:skewY({v});
-            @khamsin-values {
-                0   transform:skewY(0deg)
-                1   transform:skewY(1deg)
-                2   transform:skewY(2deg)
-                3   transform:skewY(3deg)
-                6   transform:skewY(6deg)
-                12  transform:skewY(12deg)
-            }
+            --khamsin-skew-y:skewY({v}deg);
+            --khamsin-arbitrary: --khamsin-skew-y:skewY({v});
+            --khamsin-composes: transform;
+            --khamsin-flags: number;
         }
     }
 }
@@ -2264,6 +2544,10 @@
             bottom  perspective-origin:bottom
             left    perspective-origin:left
             right   perspective-origin:right
+            top-left      perspective-origin:top left
+            top-right     perspective-origin:top right
+            bottom-left   perspective-origin:bottom left
+            bottom-right  perspective-origin:bottom right
         }
     }
 }
@@ -2290,6 +2574,32 @@
 @khamsin-family transform {
     @utility transform-none {
         transform:none;
+    }
+    @utility transform {
+        transform:var(--khamsin-rotate-x,) var(--khamsin-rotate-y,) var(--khamsin-rotate-z,) var(--khamsin-skew-x,) var(--khamsin-skew-y,);
+    }
+    @utility transform-cpu {
+        transform:var(--khamsin-rotate-x,) var(--khamsin-rotate-y,) var(--khamsin-rotate-z,) var(--khamsin-skew-x,) var(--khamsin-skew-y,);
+    }
+    @utility transform-gpu {
+        transform:translateZ(0) var(--khamsin-rotate-x,) var(--khamsin-rotate-y,) var(--khamsin-rotate-z,) var(--khamsin-skew-x,) var(--khamsin-skew-y,);
+    }
+}
+@khamsin-family transform-box {
+    @utility transform-content {
+        transform-box:content-box;
+    }
+    @utility transform-border {
+        transform-box:border-box;
+    }
+    @utility transform-fill {
+        transform-box:fill-box;
+    }
+    @utility transform-stroke {
+        transform-box:stroke-box;
+    }
+    @utility transform-view {
+        transform-box:view-box;
     }
 }
 @khamsin-family transform-origin {
@@ -2346,6 +2656,20 @@
         }
     }
 }
+@khamsin-family divide-style {
+    @utility divide-* {
+        border-style:{v};
+        --khamsin-child: >*+*;
+        @khamsin-values {
+            solid   border-style:solid
+            dashed  border-style:dashed
+            dotted  border-style:dotted
+            double  border-style:double
+            hidden  border-style:hidden
+            none    border-style:none
+        }
+    }
+}
 @khamsin-family divide-color {
     @utility divide-* {
         border-color:{v};
@@ -2380,6 +2704,8 @@
             center    place-items:center
             baseline  place-items:baseline
             stretch   place-items:stretch
+            center-safe  place-items:safe center
+            end-safe     place-items:safe end
         }
     }
 }
@@ -2395,6 +2721,8 @@
             evenly    place-content:space-evenly
             baseline  place-content:baseline
             stretch   place-content:stretch
+            center-safe  place-content:safe center
+            end-safe     place-content:safe end
         }
     }
 }
@@ -2407,6 +2735,8 @@
             end      place-self:end
             center   place-self:center
             stretch  place-self:stretch
+            center-safe  place-self:safe center
+            end-safe     place-self:safe end
         }
     }
 }
@@ -2497,6 +2827,21 @@
     @utility bg-top {
         background-position:top;
     }
+    @utility bg-top-left {
+        background-position:left top;
+    }
+    @utility bg-top-right {
+        background-position:right top;
+    }
+    @utility bg-bottom-left {
+        background-position:left bottom;
+    }
+    @utility bg-bottom-right {
+        background-position:right bottom;
+    }
+    @utility bg-position-* {
+        --khamsin-arbitrary: background-position:{v};
+    }
 }
 @khamsin-family background-repeat {
     @utility bg-repeat {
@@ -2528,6 +2873,9 @@
     @utility bg-contain {
         background-size:contain;
     }
+    @utility bg-size-* {
+        --khamsin-arbitrary: background-size:{v};
+    }
 }
 @khamsin-family gradient {
     @khamsin-family direction {
@@ -2546,6 +2894,7 @@
         }
         @utility bg-linear-to-* {
             background-image:linear-gradient(to {v},var(--khamsin-gradient-stops,transparent));
+            --khamsin-flags: interpolation-modifier;
             @khamsin-values {
                 t   background-image:linear-gradient(to top,var(--khamsin-gradient-stops,transparent))
                 tr  background-image:linear-gradient(to top right,var(--khamsin-gradient-stops,transparent))
@@ -2560,14 +2909,25 @@
         @utility bg-none {
             background-image:none;
         }
-        @utility bg-radial {
-            background-image:radial-gradient(circle,var(--khamsin-gradient-stops,transparent));
+        @utility bg-radial-* {
+            --khamsin-arbitrary: background-image:radial-gradient({v},var(--khamsin-gradient-stops,transparent));
+            --khamsin-flags: interpolation-modifier;
+            @khamsin-values {
+                _  background-image:radial-gradient(circle,var(--khamsin-gradient-stops,transparent))
+            }
         }
-        @utility bg-conic {
-            background-image:conic-gradient(var(--khamsin-gradient-stops,transparent));
+        @utility -bg-conic-* {
+            background-image:conic-gradient(from {v}deg,var(--khamsin-gradient-stops,transparent));
+            --khamsin-arbitrary: background-image:conic-gradient(from {v},var(--khamsin-gradient-stops,transparent));
+            --khamsin-flags: number, interpolation-modifier;
+            @khamsin-values {
+                _  background-image:conic-gradient(var(--khamsin-gradient-stops,transparent))
+            }
         }
-        @utility bg-linear-* {
+        @utility -bg-linear-* {
             background-image:linear-gradient({v}deg,var(--khamsin-gradient-stops,transparent));
+            --khamsin-arbitrary: background-image:linear-gradient({v},var(--khamsin-gradient-stops,transparent));
+            --khamsin-flags: number, interpolation-modifier;
             @khamsin-values {
                 0    background-image:linear-gradient(0deg,var(--khamsin-gradient-stops,transparent))
                 15   background-image:linear-gradient(15deg,var(--khamsin-gradient-stops,transparent))
@@ -2624,6 +2984,8 @@
 }
 @khamsin-family from-position {
     @utility from-* {
+        --khamsin-flags: percentage;
+        --khamsin-template: --khamsin-gradient-from-position:{v};
         @khamsin-values {
             0%    --khamsin-gradient-from-position:0%
             5%    --khamsin-gradient-from-position:5%
@@ -2651,6 +3013,8 @@
 }
 @khamsin-family via-position {
     @utility via-* {
+        --khamsin-flags: percentage;
+        --khamsin-template: --khamsin-gradient-via-position:{v};
         @khamsin-values {
             0%    --khamsin-gradient-via-position:0%
             5%    --khamsin-gradient-via-position:5%
@@ -2678,6 +3042,8 @@
 }
 @khamsin-family to-position {
     @utility to-* {
+        --khamsin-flags: percentage;
+        --khamsin-template: --khamsin-gradient-to-position:{v};
         @khamsin-values {
             0%    --khamsin-gradient-to-position:0%
             5%    --khamsin-gradient-to-position:5%
@@ -2709,6 +3075,10 @@
         @khamsin-values {
             bottom        object-position:bottom
             center        object-position:center
+            top-left      object-position:left top
+            top-right     object-position:right top
+            bottom-left   object-position:left bottom
+            bottom-right  object-position:right bottom
             left          object-position:left
             left-bottom   object-position:left bottom
             left-top      object-position:left top
@@ -2717,6 +3087,16 @@
             right-top     object-position:right top
             top           object-position:top
         }
+    }
+}
+@khamsin-family box-decoration {
+    @utility box-decoration-clone {
+        -webkit-box-decoration-break:clone;
+        box-decoration-break:clone;
+    }
+    @utility box-decoration-slice {
+        -webkit-box-decoration-break:slice;
+        box-decoration-break:slice;
     }
 }
 @khamsin-family table-layout {
@@ -2733,6 +3113,28 @@
     }
     @utility border-separate {
         border-collapse:separate;
+    }
+}
+@khamsin-family border-spacing {
+    @utility border-spacing-* {
+        --khamsin-border-spacing-x:{v};
+        --khamsin-border-spacing-y:{v};
+        border-spacing:var(--khamsin-border-spacing-x,0) var(--khamsin-border-spacing-y,0);
+        --khamsin-flags: spacing;
+    }
+    @khamsin-family x {
+        @utility border-spacing-x-* {
+            --khamsin-border-spacing-x:{v};
+            border-spacing:var(--khamsin-border-spacing-x,0) var(--khamsin-border-spacing-y,0);
+            --khamsin-flags: spacing;
+        }
+    }
+    @khamsin-family y {
+        @utility border-spacing-y-* {
+            --khamsin-border-spacing-y:{v};
+            border-spacing:var(--khamsin-border-spacing-x,0) var(--khamsin-border-spacing-y,0);
+            --khamsin-flags: spacing;
+        }
     }
 }
 @khamsin-family caption-side {
@@ -2781,6 +3183,7 @@
         @khamsin-values {
             normal        mix-blend-mode:normal
             multiply      mix-blend-mode:multiply
+            plus-darker   mix-blend-mode:plus-darker
             screen        mix-blend-mode:screen
             overlay       mix-blend-mode:overlay
             darken        mix-blend-mode:darken
@@ -2847,6 +3250,9 @@
             light   color-scheme:light
             dark    color-scheme:dark
             normal  color-scheme:normal
+            light-dark  color-scheme:light dark
+            only-dark   color-scheme:only dark
+            only-light  color-scheme:only light
         }
     }
 }
@@ -2910,7 +3316,11 @@
 }
 @khamsin-family columns {
     @utility columns-* {
-        columns:{v};
+        columns:var(--container-{v});
+        --khamsin-template: columns:{v};
+        --khamsin-token: container;
+        --khamsin-token-index: 13;
+        --khamsin-flags: number;
         @khamsin-values {
             auto  columns:auto
             1     columns:1
@@ -3001,6 +3411,12 @@
     }
 }
 @khamsin-family filter {
+    @utility filter {
+        filter:var(--khamsin-blur,) var(--khamsin-brightness,) var(--khamsin-contrast,) var(--khamsin-grayscale,) var(--khamsin-hue-rotate,) var(--khamsin-invert,) var(--khamsin-saturate,) var(--khamsin-sepia,) var(--khamsin-drop-shadow,);
+    }
+    @utility filter-none {
+        filter:none;
+    }
     @khamsin-family blur {
         @utility blur-* {
             --khamsin-blur:blur({v});
@@ -3027,7 +3443,8 @@
     }
     @khamsin-family grayscale {
         @utility grayscale-* {
-            --khamsin-grayscale:grayscale({v});
+            --khamsin-grayscale:grayscale({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-grayscale:grayscale({v});
             --khamsin-composes: filter;
             @khamsin-values {
@@ -3037,8 +3454,9 @@
         }
     }
     @khamsin-family hue-rotate {
-        @utility hue-rotate-* {
-            --khamsin-hue-rotate:hue-rotate({v});
+        @utility -hue-rotate-* {
+            --khamsin-hue-rotate:hue-rotate({v}deg);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-hue-rotate:hue-rotate({v});
             --khamsin-composes: filter;
             @khamsin-values {
@@ -3053,7 +3471,8 @@
     }
     @khamsin-family invert {
         @utility invert-* {
-            --khamsin-invert:invert({v});
+            --khamsin-invert:invert({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-invert:invert({v});
             --khamsin-composes: filter;
             @khamsin-values {
@@ -3078,7 +3497,8 @@
     }
     @khamsin-family sepia {
         @utility sepia-* {
-            --khamsin-sepia:sepia({v});
+            --khamsin-sepia:sepia({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-sepia:sepia({v});
             --khamsin-composes: filter;
             @khamsin-values {
@@ -3092,9 +3512,11 @@
             --khamsin-drop-shadow:drop-shadow({v});
             --khamsin-arbitrary: --khamsin-drop-shadow:drop-shadow({v});
             --khamsin-composes: filter;
+            --khamsin-flags: alpha-modifier;
             @khamsin-values {
                 none  --khamsin-drop-shadow:drop-shadow(0 0 #0000)
-                sm    --khamsin-drop-shadow:drop-shadow(0 1px 1px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.05)))
+                xs    --khamsin-drop-shadow:drop-shadow(0 1px 1px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.05)))
+                sm    --khamsin-drop-shadow:drop-shadow(0 1px 2px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.15)))
                 _     --khamsin-drop-shadow:drop-shadow(0 1px 2px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.1))) drop-shadow(0 1px 1px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.06)))
                 md    --khamsin-drop-shadow:drop-shadow(0 3px 3px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.12)))
                 lg    --khamsin-drop-shadow:drop-shadow(0 4px 4px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.15)))
@@ -3112,6 +3534,20 @@
     }
 }
 @khamsin-family backdrop {
+    @utility backdrop-filter {
+        backdrop-filter:var(--khamsin-backdrop-blur,) var(--khamsin-backdrop-brightness,) var(--khamsin-backdrop-contrast,) var(--khamsin-backdrop-grayscale,) var(--khamsin-backdrop-hue-rotate,) var(--khamsin-backdrop-invert,) var(--khamsin-backdrop-opacity,) var(--khamsin-backdrop-saturate,) var(--khamsin-backdrop-sepia,);
+    }
+    @utility backdrop-filter-none {
+        backdrop-filter:none;
+    }
+    @khamsin-family opacity {
+        @utility backdrop-opacity-* {
+            --khamsin-backdrop-opacity:opacity({v}%);
+            --khamsin-arbitrary: --khamsin-backdrop-opacity:opacity({v});
+            --khamsin-composes: backdrop;
+            --khamsin-flags: number;
+        }
+    }
     @khamsin-family blur {
         @utility backdrop-blur-* {
             --khamsin-backdrop-blur:blur({v});
@@ -3138,7 +3574,8 @@
     }
     @khamsin-family grayscale {
         @utility backdrop-grayscale-* {
-            --khamsin-backdrop-grayscale:grayscale({v});
+            --khamsin-backdrop-grayscale:grayscale({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-backdrop-grayscale:grayscale({v});
             --khamsin-composes: backdrop;
             @khamsin-values {
@@ -3148,8 +3585,9 @@
         }
     }
     @khamsin-family hue-rotate {
-        @utility backdrop-hue-rotate-* {
-            --khamsin-backdrop-hue-rotate:hue-rotate({v});
+        @utility -backdrop-hue-rotate-* {
+            --khamsin-backdrop-hue-rotate:hue-rotate({v}deg);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-backdrop-hue-rotate:hue-rotate({v});
             --khamsin-composes: backdrop;
             @khamsin-values {
@@ -3164,7 +3602,8 @@
     }
     @khamsin-family invert {
         @utility backdrop-invert-* {
-            --khamsin-backdrop-invert:invert({v});
+            --khamsin-backdrop-invert:invert({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-backdrop-invert:invert({v});
             --khamsin-composes: backdrop;
             @khamsin-values {
@@ -3189,7 +3628,8 @@
     }
     @khamsin-family sepia {
         @utility backdrop-sepia-* {
-            --khamsin-backdrop-sepia:sepia({v});
+            --khamsin-backdrop-sepia:sepia({v}%);
+            --khamsin-flags: number;
             --khamsin-arbitrary: --khamsin-backdrop-sepia:sepia({v});
             --khamsin-composes: backdrop;
             @khamsin-values {
@@ -3277,6 +3717,8 @@
     @khamsin-family top-from {
         @utility mask-t-from-* {
             --khamsin-composes: mask-top;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-top-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-top-from:0%
                 5%    --khamsin-mask-top-from:5%
@@ -3305,6 +3747,8 @@
     @khamsin-family top-to {
         @utility mask-t-to-* {
             --khamsin-composes: mask-top;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-top-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-top-to:0%
                 5%    --khamsin-mask-top-to:5%
@@ -3333,6 +3777,8 @@
     @khamsin-family right-from {
         @utility mask-r-from-* {
             --khamsin-composes: mask-right;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-right-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-right-from:0%
                 5%    --khamsin-mask-right-from:5%
@@ -3361,6 +3807,8 @@
     @khamsin-family right-to {
         @utility mask-r-to-* {
             --khamsin-composes: mask-right;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-right-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-right-to:0%
                 5%    --khamsin-mask-right-to:5%
@@ -3389,6 +3837,8 @@
     @khamsin-family bottom-from {
         @utility mask-b-from-* {
             --khamsin-composes: mask-bottom;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-bottom-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-bottom-from:0%
                 5%    --khamsin-mask-bottom-from:5%
@@ -3417,6 +3867,8 @@
     @khamsin-family bottom-to {
         @utility mask-b-to-* {
             --khamsin-composes: mask-bottom;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-bottom-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-bottom-to:0%
                 5%    --khamsin-mask-bottom-to:5%
@@ -3445,6 +3897,8 @@
     @khamsin-family left-from {
         @utility mask-l-from-* {
             --khamsin-composes: mask-left;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-left-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-left-from:0%
                 5%    --khamsin-mask-left-from:5%
@@ -3473,6 +3927,8 @@
     @khamsin-family left-to {
         @utility mask-l-to-* {
             --khamsin-composes: mask-left;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-left-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-left-to:0%
                 5%    --khamsin-mask-left-to:5%
@@ -3501,6 +3957,8 @@
     @khamsin-family mask-x-from {
         @utility mask-x-from-* {
             --khamsin-composes: mask-x;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-left-from:{v}|--khamsin-mask-right-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-left-from:0%;--khamsin-mask-right-from:0%
                 5%    --khamsin-mask-left-from:5%;--khamsin-mask-right-from:5%
@@ -3529,6 +3987,8 @@
     @khamsin-family mask-x-to {
         @utility mask-x-to-* {
             --khamsin-composes: mask-x;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-left-to:{v}|--khamsin-mask-right-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-left-to:0%;--khamsin-mask-right-to:0%
                 5%    --khamsin-mask-left-to:5%;--khamsin-mask-right-to:5%
@@ -3557,6 +4017,8 @@
     @khamsin-family mask-y-from {
         @utility mask-y-from-* {
             --khamsin-composes: mask-y;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-top-from:{v}|--khamsin-mask-bottom-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-top-from:0%;--khamsin-mask-bottom-from:0%
                 5%    --khamsin-mask-top-from:5%;--khamsin-mask-bottom-from:5%
@@ -3585,6 +4047,8 @@
     @khamsin-family mask-y-to {
         @utility mask-y-to-* {
             --khamsin-composes: mask-y;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-top-to:{v}|--khamsin-mask-bottom-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-top-to:0%;--khamsin-mask-bottom-to:0%
                 5%    --khamsin-mask-top-to:5%;--khamsin-mask-bottom-to:5%
@@ -3613,6 +4077,8 @@
     @khamsin-family radial-from {
         @utility mask-radial-from-* {
             --khamsin-composes: mask-radial;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-radial-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-radial-from:0%
                 5%    --khamsin-mask-radial-from:5%
@@ -3641,6 +4107,8 @@
     @khamsin-family radial-to {
         @utility mask-radial-to-* {
             --khamsin-composes: mask-radial;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-radial-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-radial-to:0%
                 5%    --khamsin-mask-radial-to:5%
@@ -3741,6 +4209,8 @@
     @khamsin-family linear-from {
         @utility mask-linear-from-* {
             --khamsin-composes: mask-linear;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-linear-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-linear-from:0%
                 5%    --khamsin-mask-linear-from:5%
@@ -3769,6 +4239,8 @@
     @khamsin-family linear-to {
         @utility mask-linear-to-* {
             --khamsin-composes: mask-linear;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-linear-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-linear-to:0%
                 5%    --khamsin-mask-linear-to:5%
@@ -3795,9 +4267,11 @@
         }
     }
     @khamsin-family linear-angle {
-        @utility mask-linear-* {
+        @utility -mask-linear-* {
+            --khamsin-mask-linear-angle:{v}deg;
             --khamsin-arbitrary: --khamsin-mask-linear-angle:{v};
             --khamsin-composes: mask-linear;
+            --khamsin-flags: number;
             @khamsin-values {
                 0    --khamsin-mask-linear-angle:0deg
                 15   --khamsin-mask-linear-angle:15deg
@@ -3830,6 +4304,8 @@
     @khamsin-family conic-from {
         @utility mask-conic-from-* {
             --khamsin-composes: mask-conic;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-conic-from:{v};
             @khamsin-values {
                 0%    --khamsin-mask-conic-from:0%
                 5%    --khamsin-mask-conic-from:5%
@@ -3858,6 +4334,8 @@
     @khamsin-family conic-to {
         @utility mask-conic-to-* {
             --khamsin-composes: mask-conic;
+            --khamsin-flags: percentage, spacing-number;
+            --khamsin-template: --khamsin-mask-conic-to:{v};
             @khamsin-values {
                 0%    --khamsin-mask-conic-to:0%
                 5%    --khamsin-mask-conic-to:5%
@@ -3884,9 +4362,11 @@
         }
     }
     @khamsin-family conic-angle {
-        @utility mask-conic-* {
+        @utility -mask-conic-* {
+            --khamsin-mask-conic-angle:{v}deg;
             --khamsin-arbitrary: --khamsin-mask-conic-angle:{v};
             --khamsin-composes: mask-conic;
+            --khamsin-flags: number;
             @khamsin-values {
                 0    --khamsin-mask-conic-angle:0deg
                 15   --khamsin-mask-conic-angle:15deg
@@ -3928,6 +4408,9 @@
                 view     mask-clip:view-box
             }
         }
+        @utility mask-no-clip {
+            mask-clip:no-clip;
+        }
     }
     @khamsin-family composite {
         @utility mask-composite-* {
@@ -3939,6 +4422,18 @@
                 exclude    mask-composite:exclude
             }
         }
+        @utility mask-add {
+            mask-composite:add;
+        }
+        @utility mask-subtract {
+            mask-composite:subtract;
+        }
+        @utility mask-intersect {
+            mask-composite:intersect;
+        }
+        @utility mask-exclude {
+            mask-composite:exclude;
+        }
     }
     @khamsin-family mode {
         @utility mask-mode-* {
@@ -3949,9 +4444,117 @@
                 match-source  mask-mode:match-source
             }
         }
+        @utility mask-alpha {
+            mask-mode:alpha;
+        }
+        @utility mask-luminance {
+            mask-mode:luminance;
+        }
+        @utility mask-match {
+            mask-mode:match-source;
+        }
+    }
+    @khamsin-family type {
+        @utility mask-type-alpha {
+            mask-type:alpha;
+        }
+        @utility mask-type-luminance {
+            mask-type:luminance;
+        }
+    }
+    @khamsin-family size {
+        @utility mask-auto {
+            mask-size:auto;
+        }
+        @utility mask-cover {
+            mask-size:cover;
+        }
+        @utility mask-contain {
+            mask-size:contain;
+        }
+        @utility mask-size-* {
+            --khamsin-arbitrary: mask-size:{v};
+        }
+    }
+    @khamsin-family position {
+        @utility mask-top-left {
+            mask-position:left top;
+        }
+        @utility mask-top {
+            mask-position:top;
+        }
+        @utility mask-top-right {
+            mask-position:right top;
+        }
+        @utility mask-left {
+            mask-position:left;
+        }
+        @utility mask-center {
+            mask-position:center;
+        }
+        @utility mask-right {
+            mask-position:right;
+        }
+        @utility mask-bottom-left {
+            mask-position:left bottom;
+        }
+        @utility mask-bottom {
+            mask-position:bottom;
+        }
+        @utility mask-bottom-right {
+            mask-position:right bottom;
+        }
+        @utility mask-position-* {
+            --khamsin-arbitrary: mask-position:{v};
+        }
+    }
+    @khamsin-family repeat {
+        @utility mask-repeat {
+            mask-repeat:repeat;
+        }
+        @utility mask-no-repeat {
+            mask-repeat:no-repeat;
+        }
+        @utility mask-repeat-x {
+            mask-repeat:repeat-x;
+        }
+        @utility mask-repeat-y {
+            mask-repeat:repeat-y;
+        }
+        @utility mask-repeat-space {
+            mask-repeat:space;
+        }
+        @utility mask-repeat-round {
+            mask-repeat:round;
+        }
+    }
+    @khamsin-family origin {
+        @utility mask-origin-border {
+            mask-origin:border-box;
+        }
+        @utility mask-origin-padding {
+            mask-origin:padding-box;
+        }
+        @utility mask-origin-content {
+            mask-origin:content-box;
+        }
+        @utility mask-origin-fill {
+            mask-origin:fill-box;
+        }
+        @utility mask-origin-stroke {
+            mask-origin:stroke-box;
+        }
+        @utility mask-origin-view {
+            mask-origin:view-box;
+        }
     }
 }
 @khamsin-family inset-ring {
+    @utility inset-ring {
+        --khamsin-ring-inset:inset;
+        --khamsin-ring-width:1px;
+        box-shadow:var(--khamsin-ring-inset,) 0 0 0 var(--khamsin-ring-width) var(--khamsin-ring-color,currentColor);
+    }
     @utility inset-ring-* {
         --khamsin-ring-inset:inset;
         --khamsin-ring-width:{v};
@@ -3992,12 +4595,13 @@
         text-shadow:{v};
         --khamsin-arbitrary: text-shadow:{v};
         --khamsin-order: 715;
+        --khamsin-flags: alpha-modifier;
         @khamsin-values {
             2xs   text-shadow:0 1px 0 var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.15))
             xs    text-shadow:0 1px 1px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.2))
-            sm    text-shadow:0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))
-            md    text-shadow:0 2px 4px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.25))
-            lg    text-shadow:0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.3))
+            sm    text-shadow:0 1px 0 var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.075)),0 1px 1px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.075)),0 2px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.075))
+            md    text-shadow:0 1px 1px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 2px 4px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1))
+            lg    text-shadow:0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 3px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1))
             none  text-shadow:none
         }
     }

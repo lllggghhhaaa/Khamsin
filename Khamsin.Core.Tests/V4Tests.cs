@@ -35,7 +35,7 @@ public class V4Tests
     {
         var css = Css("mask-t-from-50%", "mask-t-to-80%");
         Assert.Contains(
-            ".mask-t-from-50\\%{--khamsin-mask-top-from:50%;--khamsin-mask-top:linear-gradient(to bottom,transparent var(--khamsin-mask-top-from,0%),black var(--khamsin-mask-top-to,100%));mask-image:var(--khamsin-mask-top,)",
+            ".mask-t-from-50\\%{--khamsin-mask-top-from:50%;--khamsin-mask-top:linear-gradient(to top,black var(--khamsin-mask-top-from,0%),transparent var(--khamsin-mask-top-to,100%));mask-image:var(--khamsin-mask-top,)",
             css);
         Assert.Contains("--khamsin-mask-top-to:80%;", css);
     }
@@ -46,8 +46,8 @@ public class V4Tests
         var css = Css("mask-x-from-25%");
         Assert.Contains("--khamsin-mask-left-from:25%;", css);
         Assert.Contains("--khamsin-mask-right-from:25%;", css);
-        Assert.Contains("--khamsin-mask-left:linear-gradient(to right,", css);
-        Assert.Contains("--khamsin-mask-right:linear-gradient(to left,", css);
+        Assert.Contains("--khamsin-mask-left:linear-gradient(to left,", css);
+        Assert.Contains("--khamsin-mask-right:linear-gradient(to right,", css);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class V4Tests
         Assert.Contains("radial-gradient(var(--khamsin-mask-radial-shape,circle)", css);
         Assert.Contains("--khamsin-mask-linear-angle:45deg;", css);
         Assert.Contains("--khamsin-mask-conic-from:10%;", css);
-        Assert.Contains("conic-gradient(var(--khamsin-mask-conic-angle,0deg)", css);
+        Assert.Contains("conic-gradient(from var(--khamsin-mask-conic-angle,0deg)", css);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class V4Tests
     public void Three_dee_transforms_bind()
     {
         var css = Css("rotate-x-45", "perspective-dramatic", "perspective-origin-top", "backface-hidden", "transform-3d", "translate-z-8");
-        Assert.Contains(".rotate-x-45{rotate:x 45deg}", css);
+        Assert.Contains(".rotate-x-45{--khamsin-rotate-x:rotateX(45deg);transform:var(--khamsin-rotate-x,) var(--khamsin-rotate-y,) var(--khamsin-rotate-z,) var(--khamsin-skew-x,) var(--khamsin-skew-y,)}", css);
         Assert.Contains(".perspective-dramatic{perspective:100px}", css);
         Assert.Contains(".perspective-origin-top{perspective-origin:top}", css);
         Assert.Contains(".backface-hidden{backface-visibility:hidden}", css);
@@ -91,8 +91,8 @@ public class V4Tests
     public void Negative_rotations_negate_through_calc()
     {
         Assert.Contains(".-rotate-45{rotate:calc(45deg * -1)}", Css("-rotate-45"));
-        Assert.Contains(".-rotate-x-45{rotate:x calc(45deg * -1)}", Css("-rotate-x-45"));
-        Assert.Contains(".-skew-x-6{transform:skewX(calc(6deg * -1))}", Css("-skew-x-6"));
+        Assert.Contains(".-rotate-x-45{--khamsin-rotate-x:rotateX(calc(45deg * -1));", Css("-rotate-x-45"));
+        Assert.Contains(".-skew-x-6{--khamsin-skew-x:skewX(calc(6deg * -1));", Css("-skew-x-6"));
     }
 
     // v4 shadows and small utilities
@@ -111,7 +111,7 @@ public class V4Tests
     public void Text_shadow_and_drop_shadow_colors_bind()
     {
         var css = Css("text-shadow-lg", "text-shadow-ocean-600", "drop-shadow-md", "drop-shadow-ember-500");
-        Assert.Contains("text-shadow:0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.3))", css);
+        Assert.Contains("text-shadow:0 1px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 3px 2px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1)),0 4px 8px var(--khamsin-text-shadow-color,rgb(0 0 0 / 0.1))", css);
         Assert.Contains("--khamsin-text-shadow-color:var(--color-ocean-600)", css);
         Assert.Contains("drop-shadow(0 3px 3px var(--khamsin-drop-shadow-color,rgb(0 0 0 / 0.12)))", css);
         Assert.Contains("--khamsin-drop-shadow-color:var(--color-ember-500)", css);

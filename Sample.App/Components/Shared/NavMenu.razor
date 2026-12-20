@@ -1,0 +1,20 @@
+<nav class="space-y-6" aria-label="Sections">
+    @foreach (var group in Navigation.Groups)
+    {
+        <div>
+            <p class="px-3 text-xs font-semibold tracking-wider text-fg-muted uppercase">@group.Title</p>
+            <ul class="mt-2 space-y-0.5">
+                @foreach (var link in group.Pages)
+                {
+                    <li>
+                        @* NavLink adds the "active" class; an arbitrary variant styles it. *@
+                        <NavLink href="@link.Href" Match="@(link.Href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                                 class="block rounded-md px-3 py-1.5 text-sm text-fg-muted transition-colors hover:bg-muted hover:text-fg [&.active]:bg-primary [&.active]:font-medium [&.active]:text-primary-foreground">
+                            @link.Title
+                        </NavLink>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</nav>

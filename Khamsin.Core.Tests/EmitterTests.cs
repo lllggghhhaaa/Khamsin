@@ -133,7 +133,7 @@ public class EmitterTests
     public void Emits_radius_and_shadow_tokens()
     {
         Assert.Equal("@layer utilities{.rounded-lg{border-radius:var(--radius-lg)}}", Css("rounded-lg"));
-        Assert.Equal("@layer utilities{.shadow-md{--khamsin-shadow-colored:0 4px 8px -2px var(--khamsin-shadow-color),0 2px 4px -2px var(--khamsin-shadow-color);box-shadow:var(--shadow-md)}}", Css("shadow-md"));
+        Assert.Equal("@layer utilities{.shadow-md{--khamsin-shadow-colored:0 4px 6px -1px var(--khamsin-shadow-color),0 2px 4px -2px var(--khamsin-shadow-color);box-shadow:var(--shadow-md)}}", Css("shadow-md"));
     }
 
     [Fact]

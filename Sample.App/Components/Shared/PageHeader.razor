@@ -1,0 +1,19 @@
+<header class="mb-10 space-y-3 border-b border-line pb-8">
+    @if (Eyebrow is { Length: > 0 })
+    {
+        <p class="text-xs font-semibold tracking-widest text-primary uppercase">@Eyebrow</p>
+    }
+    <h1 class="text-3xl font-bold tracking-tight text-fg sm:text-4xl" tabindex="-1">@Title</h1>
+    @if (ChildContent is not null)
+    {
+        <div class="max-w-3xl space-y-2 text-fg-muted">@ChildContent</div>
+    }
+</header>
+
+@code {
+    [Parameter] public string? Eyebrow { get; set; }
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,81 @@
+@page "/theme"
+
+<PageTitle>Theme and config &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Customize" Title="Theme and config">
+    <p>
+        <Mono>khamsin.json</Mono> next to the project file extends the theme. Entries merge over the defaults by
+        name, the build validates them (KHM005), and the runtime merger knows the new names.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <section class="grid gap-6 lg:grid-cols-2">
+        <SourceFile Path="khamsin.json" />
+        <div class="space-y-3 text-sm">
+            <h2 class="text-xl font-semibold tracking-tight">Each key, in use</h2>
+            <dl class="divide-y divide-line rounded-xl border border-line bg-surface">
+                @foreach (var (key, used) in Keys)
+                {
+                    <div class="grid grid-cols-[7rem_1fr] gap-3 px-4 py-2.5">
+                        <dt class="font-mono text-xs font-semibold text-primary">@key</dt>
+                        <dd class="text-fg-muted">@used</dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    </section>
+
+    <Section Title="Configured tokens" Note="Each of these classes exists only because of the file above.">
+        <Demo Label="colors" Khamsin="@("flex gap-2 *:rounded-md *:px-3 *:py-1.5 *:text-xs")"><span class="bg-primary text-primary-foreground">primary</span><span class="bg-muted text-muted-foreground">muted</span><span class="border border-line bg-surface text-fg">surface</span></Demo>
+        <Demo Label="fonts + textSizes" Khamsin="@("font-display text-display")">Aa</Demo>
+        <Demo Label="radius + shadows" Khamsin="@("size-16 rounded-card bg-primary shadow-glow")"></Demo>
+        <Demo Label="eases" Note="Hover." Khamsin="@("transition-transform duration-500 ease-snap hover:translate-x-8")"><Box>ease-snap</Box></Demo>
+        <Demo Label="animations" Khamsin="@("size-10 animate-pop rounded-full bg-primary")"></Demo>
+        <Demo Label="breakpoints + containers" Khamsin="@("text-sm")"><span class="3xl:hidden">Below 112rem: widen past 3xl</span><span class="hidden 3xl:inline">3xl is active</span></Demo>
+    </Section>
+
+    <section class="space-y-4">
+        <h2 class="text-xl font-semibold tracking-tight">Custom utilities</h2>
+        <p class="max-w-3xl text-sm text-fg-muted">
+            Files listed in <Mono>utilities</Mono> use Tailwind 4's <Mono>@@utility</Mono> syntax. Custom utilities take
+            variants, merge and are checked like built-ins: a typo such as <Mono>stack-x</Mono> fails the build.
+        </p>
+        <div class="grid gap-6 lg:grid-cols-2">
+            <SourceFile Path="utilities/custom.css" />
+            <div class="grid content-start gap-4 sm:grid-cols-2">
+                <Demo Label="frame (static)" Khamsin="@("frame px-4 py-3 text-sm")">framed</Demo>
+                <Demo Label="stack-* (spacing)" Khamsin="@("stack-2")"><Box>1</Box><Box>2</Box></Demo>
+                <Demo Label="chip-* (fixed values)" Khamsin="@("flex gap-2 *:rounded-full *:px-3 *:py-0.5 *:text-xs")"><span class="chip-solid">solid</span><span class="chip-outline">outline</span></Demo>
+                <Demo Label="With variants" Note="Hover." Khamsin="@("rounded-md p-3 text-sm hover:frame")">hover:frame</Demo>
+            </div>
+        </div>
+    </section>
+
+    <section class="space-y-4">
+        <h2 class="text-xl font-semibold tracking-tight">Bundled CSS</h2>
+        <p class="max-w-3xl text-sm text-fg-muted">
+            Files in <Mono>css</Mono> are appended to khamsin.css unchanged. This one defines the semantic variables
+            and their dark values, so one stylesheet carries the whole theme.
+        </p>
+        <SourceFile Path="theme/tokens.css" />
+    </section>
+</div>
+
+@code {
+    private static readonly (string, string)[] Keys =
+    [
+        ("dark", "\".theme-dark\": the dark: variant matches inside .theme-dark (the header toggle). \"media\" follows the OS."),
+        ("colors", "Semantic names over CSS variables: bg-primary, text-fg-muted, border-line. DEFAULT is the bare name."),
+        ("fonts", "font-display, used by the overview heading."),
+        ("radius", "rounded-card."),
+        ("shadows", "shadow-glow."),
+        ("textSizes", "text-display, with its own line height."),
+        ("eases", "ease-snap."),
+        ("breakpoints", "3xl: and max-3xl:."),
+        ("containers", "@content: container queries and max-w-content."),
+        ("animations", "animate-pop; its keyframes ship only because it is used."),
+        ("css", "theme/tokens.css, appended to the stylesheet."),
+        ("utilities", "utilities/custom.css: frame, stack-*, chip-*."),
+    ];
+}

@@ -1,0 +1,39 @@
+@page "/borders"
+
+<PageTitle>Borders and rings &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Borders and rings">
+    <p>Border widths, styles and colors per side, radii per corner, dividers, outlines and rings. <Mono>rounded-card</Mono> is a configured radius.</p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Borders">
+        <Demo Label="Widths" Khamsin="@("flex gap-2 *:size-12 *:border-fg")"><div class="border"></div><div class="border-2"></div><div class="border-4"></div><div class="border-[6px]"></div></Demo>
+        <Demo Label="Per side" Khamsin="@("flex gap-2 *:size-12 *:border-primary")"><div class="border-t-4"></div><div class="border-r-8"></div><div class="border-x-4"></div><div class="border-s-8"></div></Demo>
+        <Demo Label="Styles" Khamsin="@("flex gap-2 *:size-12 *:border-4 *:border-fg/60")"><div class="border-dashed"></div><div class="border-dotted"></div><div class="border-double"></div><div class="border-solid"></div></Demo>
+        <Demo Label="Color per side" Khamsin="@("size-16 border-8 border-t-red-500 border-r-amber-400 border-b-green-500 border-l-sky-500")"></Demo>
+        <Demo Label="Table borders" Khamsin="@("text-xs")"><table class="border-collapse border border-line"><tr><td class="border border-line px-2 py-1">collapse</td><td class="border border-line px-2 py-1">cells</td></tr></table></Demo>
+        <Demo Label="Border spacing" Khamsin="@("text-xs")"><table class="border-separate border-spacing-2 border border-line"><tr><td class="border border-line px-2 py-1">separate</td><td class="border border-line px-2 py-1">spacing-2</td></tr></table></Demo>
+    </Section>
+
+    <Section Title="Radius">
+        <Demo Label="Scale" Khamsin="@("flex items-center gap-2 *:size-12 *:bg-primary")"><div class="rounded-xs"></div><div class="rounded-lg"></div><div class="rounded-3xl"></div><div class="rounded-full"></div></Demo>
+        <Demo Label="Per corner" Khamsin="@("flex gap-2 *:size-14 *:bg-primary")"><div class="rounded-tl-3xl"></div><div class="rounded-r-full"></div><div class="rounded-ss-3xl rounded-ee-3xl"></div></Demo>
+        <Demo Label="Configured token" Khamsin="@("rounded-card border border-line bg-surface px-6 py-4 text-sm shadow-md")">rounded-card (1.25rem)</Demo>
+    </Section>
+
+    <Section Title="Dividers" Note="divide-* adds borders between children, like space-* adds gaps.">
+        <Demo Label="divide-y" Khamsin="@("w-full divide-y divide-line rounded-lg border border-line text-sm *:px-3 *:py-2")"><p>One</p><p>Two</p><p>Three</p></Demo>
+        <Demo Label="divide-x with style" Khamsin="@("flex divide-x-2 divide-dashed divide-primary text-sm *:px-4")"><span>A</span><span>B</span><span>C</span></Demo>
+        <Demo Label="Nested children" Khamsin="@("w-full divide-y divide-line/60 text-sm *:py-1")"><p>Line</p><p>Line</p></Demo>
+    </Section>
+
+    <Section Title="Outlines and rings" Note="Rings are box-shadows, so they follow the radius and stack with other shadows. Tab to the buttons.">
+        <Demo Label="Ring" Khamsin="@("size-14 rounded-xl bg-surface ring-4 ring-primary")"></Demo>
+        <Demo Label="Ring with offset" Khamsin="@("size-14 rounded-full bg-primary ring-2 ring-primary ring-offset-4 ring-offset-canvas")"></Demo>
+        <Demo Label="Inset ring" Khamsin="@("size-14 rounded-xl bg-primary/20 inset-ring-4 inset-ring-primary")"></Demo>
+        <Demo Label="Focus outline" Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary")"><button type="button">Tab to me</button></Demo>
+        <Demo Label="Dashed outline" Khamsin="@("size-14 rounded-md outline-2 outline-offset-2 outline-fg/50 outline-dashed")"></Demo>
+        <Demo Label="Focus ring" Khamsin="@("w-full")"><input class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm outline-hidden focus:border-primary focus:ring-4 focus:ring-primary/20" placeholder="Click me" /></Demo>
+    </Section>
+</div>

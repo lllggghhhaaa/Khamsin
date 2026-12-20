@@ -511,6 +511,10 @@ public static class CssEmitter
             if (declarations.Length == 0)
                 continue; // A child-only static emits its child rule alone.
 
+            // container sorts with Tailwind's component slot, ahead of every other utility.
+            var orderSource = parsed.Entry.BreakpointContainer ? "--tw-container-component:1" : declarations;
+            var ruleOrder = PropertyOrder.Of(orderSource, parsed.Entry.Order, out var secondaryOrder);
+            var rank = ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative);
             rules.Add(new CssRule(
                 parsed.Raw,
                 selector,
@@ -518,8 +522,32 @@ public static class CssEmitter
                 wrapperText,
                 wrapperKey,
                 mask,
-                PropertyOrder.Of(declarations, parsed.Entry.Order),
-                ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
+                ruleOrder,
+                secondaryOrder,
+                rank));
+
+            if (parsed.Entry.BreakpointContainer)
+            {
+                // One max-width step per breakpoint. The steps keep the parent's sort key, so they
+                // stay next to it and a later max-w-* still wins, as in Tailwind.
+                var step = 0;
+                foreach (var breakpoint in VariantRegistry.OrderedBreakpoints(theme))
+                {
+                    var stepWrappers = new string[wrapperText.Length + 1];
+                    Array.Copy(wrapperText, stepWrappers, wrapperText.Length);
+                    stepWrappers[wrapperText.Length] = $"@media (min-width:{breakpoint.Value})";
+                    rules.Add(new CssRule(
+                        $"{parsed.Raw}>{step++:D3}",
+                        selector,
+                        UtilityCss.ApplyImportant($"max-width:{breakpoint.Value}", parsed.Important),
+                        stepWrappers,
+                        wrapperKey,
+                        mask,
+                        ruleOrder,
+                        secondaryOrder,
+                        rank));
+                }
+            }
 
             if (parsed.Entry.ChildDeclarations is { Length: > 0 } childDeclarations)
             {
@@ -532,7 +560,8 @@ public static class CssEmitter
                     wrapperText,
                     wrapperKey,
                     mask,
-                    PropertyOrder.Of(childDeclarations, parsed.Entry.Order),
+                    PropertyOrder.Of(childDeclarations, parsed.Entry.Order, out var childSecondaryOrder),
+                    childSecondaryOrder,
                     ComputeRank(parsed.Entry, parsed.Value ?? string.Empty, parsed.IsArbitrary, parsed.IsCssVariable, parsed.Negative)));
             }
         }
@@ -571,8 +600,7 @@ public static class CssEmitter
     }
 
     private static bool IsArbitrarySelector(string name, VariantDefinition definition)
-        => definition.Kind == VariantKind.Selector ||
-           (name.Length > 0 && name[0] == '[' && definition.Kind == VariantKind.AtRule);
+        => name.Length > 0 && name[0] == '[' && definition.Kind is VariantKind.Selector or VariantKind.AtRule;
 
     /// <summary>
     /// Within one utility family every value shares the entry's Order, so the value's scale
@@ -638,6 +666,10 @@ public static class CssEmitter
         if (byOrder != 0)
             return byOrder;
 
+        var bySecondary = left.SecondaryOrder.CompareTo(right.SecondaryOrder);
+        if (bySecondary != 0)
+            return bySecondary;
+
         var byRank = left.Rank.CompareTo(right.Rank);
         return byRank != 0 ? byRank : string.CompareOrdinal(left.Raw, right.Raw);
     }
@@ -691,5 +723,6 @@ public static class CssEmitter
         string SortKey,
         BigInteger Mask,
         int Order,
+        int SecondaryOrder,
         int Rank);
 }

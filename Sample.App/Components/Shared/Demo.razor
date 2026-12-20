@@ -1,0 +1,44 @@
+@inherits KhamsinComponentBase
+@*
+    One example: the preview renders a box with exactly the classes passed in Khamsin, and the
+    caption prints the same value. Because Khamsin= is a typed position, a typo fails the build.
+*@
+
+<figure class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+    @if (Checker)
+    {
+        <div class="demo-checker flex min-h-28 flex-1 items-center justify-center p-5">
+            <div class="@Khamsin">@ChildContent</div>
+        </div>
+    }
+    else
+    {
+        <div class="flex min-h-28 flex-1 items-center justify-center bg-canvas p-5">
+            <div class="@Khamsin">@ChildContent</div>
+        </div>
+    }
+    <figcaption class="space-y-1 border-t border-line px-3 py-2.5">
+        @if (Label is { Length: > 0 })
+        {
+            <p class="text-xs font-semibold text-fg">@Label</p>
+        }
+        <code class="block break-words font-mono text-xs leading-relaxed text-fg-muted">@Khamsin.Value</code>
+        @if (Note is { Length: > 0 })
+        {
+            <p class="text-xs text-fg-muted">@Note</p>
+        }
+    </figcaption>
+</figure>
+
+@code {
+    /// <summary>Optional short title above the classes.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>Optional hint: what to do (hover, focus) or what the children carry.</summary>
+    [Parameter] public string? Note { get; set; }
+
+    /// <summary>Shows a checkerboard behind the preview, for transparency, blending and masks.</summary>
+    [Parameter] public bool Checker { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

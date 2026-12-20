@@ -1,0 +1,86 @@
+@page "/color"
+
+<PageTitle>Color and backgrounds &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Color and backgrounds">
+    <p>
+        Tailwind's 22 palettes plus this project's five (<Mono>ink</Mono>, <Mono>sand</Mono>, <Mono>ocean</Mono>,
+        <Mono>forest</Mono>, <Mono>ember</Mono>), in OKLCH. Any color utility takes an opacity modifier.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <section id="palette" class="space-y-4">
+        <h2 class="text-xl font-semibold tracking-tight">Palette</h2>
+        <p class="max-w-3xl text-sm text-fg-muted">
+            These swatches are built in a loop (<Mono>bg-{name}-{shade}</Mono>), which extraction cannot see. The
+            <Mono>[KhamsinManifest]</Mono> attribute on <Mono>Examples/Palette.cs</Mono> lists the classes so they are emitted.
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-line bg-surface p-4">
+            <table class="w-full border-separate border-spacing-1 text-xs">
+                <thead>
+                    <tr>
+                        <th></th>
+                        @foreach (var shade in Palette.Shades)
+                        {
+                            <th class="pb-1 font-mono font-normal text-fg-muted">@shade</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var name in Palette.Names)
+                    {
+                        <tr>
+                            <th class="pe-3 text-start font-mono font-normal whitespace-nowrap">
+                                @name
+                                @if (Palette.IsCustom(name))
+                                {
+                                    <span class="ms-1 rounded bg-primary/15 px-1 text-[10px] text-primary">custom</span>
+                                }
+                            </th>
+                            @foreach (var shade in Palette.Shades)
+                            {
+                                <td class="@($"bg-{name}-{shade}") h-8 min-w-10 rounded-md" title="@($"bg-{name}-{shade}")"></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <Section Title="Opacity" Note="/50 is 50%. Brackets take any value, parentheses read a CSS variable. The result is color-mix() in OKLab.">
+        <Demo Label="Scale steps" Checker Khamsin="@("flex gap-1 *:size-10 *:rounded")"><div class="bg-blue-600/10"></div><div class="bg-blue-600/30"></div><div class="bg-blue-600/60"></div><div class="bg-blue-600"></div></Demo>
+        <Demo Label="Arbitrary opacity" Checker Khamsin="@("size-16 rounded-lg bg-blue-600/[.15]")"></Demo>
+        <Example Label="Opacity from a variable" Code='<div class="bg-blue-600/(--alpha)" style="--alpha: 45%">'>
+            <div class="mx-auto size-16 rounded-lg bg-blue-600/(--alpha)" style="--alpha: 45%"></div>
+        </Example>
+        <Demo Label="Text, border, ring" Khamsin="@("rounded-md border-2 border-red-500/40 px-3 py-2 text-red-700/80 ring-4 ring-red-500/15 dark:text-red-300/90")">alpha everywhere</Demo>
+        <Demo Label="Special colors" Khamsin="@("flex gap-2 text-xs *:rounded *:border *:border-line *:p-2")"><span class="bg-transparent">transparent</span><span class="bg-current text-primary"><span class="text-primary-foreground">current</span></span><span class="bg-black text-white">black</span><span class="bg-white text-black">white</span></Demo>
+        <Demo Label="Arbitrary colors" Khamsin="@("flex gap-2 *:size-10 *:rounded")"><div class="bg-[#38bdf8]"></div><div class="bg-[rgb(234_88_12)]"></div><div class="bg-[oklch(0.7_0.2_150)]"></div><div class="bg-(--primary)"></div></Demo>
+    </Section>
+
+    <Section Title="Semantic colors" Note="khamsin.json maps names to CSS variables. The classes stay the same; tokens.css changes the values under .theme-dark. Toggle dark mode to see it.">
+        <Demo Label="bg-primary text-primary-foreground" Khamsin="@("rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground")">Primary</Demo>
+        <Demo Label="bg-muted text-muted-foreground" Khamsin="@("rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground")">Muted</Demo>
+        <Demo Label="surface, line, fg" Khamsin="@("rounded-lg border border-line bg-surface px-4 py-2 text-sm text-fg shadow-sm")">This whole sample is themed with them</Demo>
+    </Section>
+
+    <Section Title="Gradients" Note="bg-linear-*, bg-radial and bg-conic set the shape; from-, via- and to- set the stops and their positions. A /modifier picks the color space.">
+        <Demo Label="Direction and stops" Khamsin="@("h-14 w-full rounded-lg bg-linear-to-r from-sky-400 via-violet-500 to-pink-500")"></Demo>
+        <Demo Label="Angle and positions" Khamsin="@("h-14 w-full rounded-lg bg-linear-135 from-amber-300 from-20% to-red-600 to-80%")"></Demo>
+        <Demo Label="sRGB vs OKLCH" Khamsin="@("w-full space-y-1 *:h-6 *:rounded")"><div class="bg-linear-to-r/srgb from-blue-600 to-yellow-300"></div><div class="bg-linear-to-r/oklch from-blue-600 to-yellow-300"></div><div class="bg-linear-to-r/longer from-blue-600 to-yellow-300"></div></Demo>
+        <Demo Label="Radial" Khamsin="@("size-24 rounded-full bg-radial from-white via-sky-300 to-blue-700")"></Demo>
+        <Demo Label="Radial at a position" Khamsin="@("h-24 w-full rounded-lg bg-radial-[at_25%_25%] from-yellow-200 to-orange-600 to-70%")"></Demo>
+        <Demo Label="Conic" Khamsin="@("size-24 rounded-full bg-conic/longer from-red-500 to-red-500")"></Demo>
+    </Section>
+
+    <Section Title="Background images and sizing">
+        <Demo Label="Size and position" Khamsin="@("h-24 w-full rounded-lg bg-linear-to-br from-primary to-violet-600 bg-size-[200%_200%] bg-bottom-right bg-no-repeat")"></Demo>
+        <Demo Label="Repeat" Khamsin="@("h-24 w-full rounded-lg bg-radial-[circle] from-primary from-30% to-transparent to-31% bg-size-[20px_20px] bg-repeat")"></Demo>
+        <Demo Label="Clip and origin" Khamsin="@("rounded-lg border-8 border-dashed border-fg/30 bg-primary bg-clip-padding p-4 text-sm text-primary-foreground")">bg-clip-padding</Demo>
+        <Demo Label="Attachment" Khamsin="@("h-24 w-full overflow-auto rounded-lg bg-linear-to-b from-sky-200 to-violet-300 bg-local p-3 text-sm dark:from-sky-800 dark:to-violet-900")"><p class="h-48">bg-local: the background scrolls with the content.</p></Demo>
+        <Demo Label="Fill and stroke (SVG)" Khamsin="@("flex gap-3")"><svg viewBox="0 0 24 24" class="size-10 fill-amber-400 stroke-amber-700 stroke-2"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" /></svg><svg viewBox="0 0 24 24" class="size-10 fill-none stroke-primary stroke-[1.5]"><circle cx="12" cy="12" r="9" /></svg></Demo>
+        <Demo Label="accent and caret" Khamsin="@("flex items-center gap-3 text-sm")"><input type="checkbox" checked class="size-5 accent-primary" /><input type="range" class="accent-violet-600" /><input placeholder="caret" class="w-20 rounded border border-line bg-surface px-2 py-1 caret-red-500" /></Demo>
+    </Section>
+</div>

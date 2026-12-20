@@ -1,0 +1,112 @@
+@page "/syntax"
+
+<PageTitle>Class syntax &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Start" Title="Class syntax">
+    <p>
+        Khamsin reads Tailwind 4 class names. A class is a utility, optionally preceded by variants and
+        followed by a modifier. Everything on this page is checked at build time: a misspelled class in
+        a <Mono>Khamsin</Mono> parameter fails the build.
+    </p>
+</PageHeader>
+
+<div class="mb-12 overflow-x-auto rounded-2xl border border-line bg-surface p-6">
+    <p class="text-center font-mono text-xl whitespace-nowrap sm:text-2xl">
+        <span class="text-sky-600 dark:text-sky-400">md:hover:</span><span class="text-red-600 dark:text-red-400">!</span><span class="text-violet-600 dark:text-violet-400">-</span><span class="text-fg">translate-y</span><span class="text-fg-muted">-</span><span class="text-green-700 dark:text-green-400">2</span>
+        <span class="mx-4 text-fg-muted">&middot;</span>
+        <span class="text-fg">bg-red-500</span><span class="text-amber-600 dark:text-amber-400">/50</span>
+        <span class="mx-4 text-fg-muted">&middot;</span>
+        <span class="text-fg">w-</span><span class="text-green-700 dark:text-green-400">[280px]</span>
+    </p>
+    <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div><dt class="font-semibold text-sky-600 dark:text-sky-400">Variants</dt><dd class="text-fg-muted">Conditions, read left to right: at md and up, while hovered.</dd></div>
+        <div><dt class="font-semibold text-red-600 dark:text-red-400">Important</dt><dd class="text-fg-muted">Adds !important. Leading or trailing: !p-4 or p-4!.</dd></div>
+        <div><dt class="font-semibold text-violet-600 dark:text-violet-400">Negative</dt><dd class="text-fg-muted">A leading dash negates the value.</dd></div>
+        <div><dt class="font-semibold text-fg">Utility</dt><dd class="text-fg-muted">The property family: translate-y, bg, w, p, …</dd></div>
+        <div><dt class="font-semibold text-green-700 dark:text-green-400">Value</dt><dd class="text-fg-muted">A scale step, a theme name, a fraction, [arbitrary] or (--variable).</dd></div>
+        <div><dt class="font-semibold text-amber-600 dark:text-amber-400">Modifier</dt><dd class="text-fg-muted">After a slash: opacity, line height, gradient interpolation.</dd></div>
+    </dl>
+</div>
+
+<div class="space-y-14">
+    <Section Title="Values" Note="The same utility takes values in several shapes. Spacing utilities multiply --spacing (0.25rem), so p-4 is 1rem and p-2.5 is 0.625rem.">
+        <Demo Label="Spacing scale" Khamsin="@("w-24 rounded-md bg-primary p-2.5 text-primary-foreground")">p-2.5</Demo>
+        <Demo Label="Theme name" Khamsin="@("max-w-xs rounded-xl bg-surface px-4 py-2 text-sm shadow-lg")">max-w-xs, rounded-xl, shadow-lg</Demo>
+        <Demo Label="Fraction" Khamsin="@("w-2/3 rounded-md bg-primary px-3 py-2 text-xs text-primary-foreground")">two thirds wide</Demo>
+        <Demo Label="Negative" Khamsin="@("-rotate-6 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground")">rotated -6deg</Demo>
+        <Demo Label="Bare number" Note="Any number works for scales such as rotate, z, order, opacity, line-clamp." Khamsin="@("rotate-17 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground opacity-85")">rotate-17 opacity-85</Demo>
+        <Demo Label="Keyword" Khamsin="@("w-full truncate rounded-md border border-line bg-surface px-3 py-2 text-sm")">w-full truncate: a long line that does not fit gets an ellipsis at the end</Demo>
+    </Section>
+
+    <Section Title="Arbitrary values" Note="Square brackets take any CSS value. Underscores become spaces. A type hint (length:, color:, image:) settles ambiguous utilities.">
+        <Demo Label="Any length" Khamsin="@("h-[52px] w-[180px] rounded-[10px] bg-primary")"></Demo>
+        <Demo Label="Any color" Khamsin="@("size-16 rounded-full bg-[#0ea5e9] ring-[6px] ring-[oklch(0.8_0.1_230)]")"></Demo>
+        <Demo Label="Underscores for spaces" Khamsin="@("grid w-full grid-cols-[1fr_2fr_1fr] gap-2 *:h-8 *:rounded *:bg-primary")"><div></div><div></div><div></div></Demo>
+        <Demo Label="calc() and functions" Khamsin="@("h-10 w-[calc(100%-3rem)] rounded-md bg-primary")"></Demo>
+        <Demo Label="Type hint" Note="text-[…] could be a size or a color; the hint decides." Khamsin="@("text-[length:1.5rem] text-[color:var(--primary)] font-semibold")">Sized and colored</Demo>
+        <Demo Label="Data URI" Note="Semicolons are allowed inside quotes and url()." Checker Khamsin="@("size-28 rounded-lg bg-[url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiI+PGNpcmNsZSBjeD0iNiIgY3k9IjYiIHI9IjIiIGZpbGw9IiNjMjQxMGMiLz48L3N2Zz4=)] bg-size-[12px]")"></Demo>
+    </Section>
+
+    <Section Title="CSS variables" Note="(--name) is short for [var(--name)]. Set the variable anywhere, even inline: the class never changes, so it is known at build time.">
+        <Example Label="Set inline, per element" Code='<div class="w-(--panel) bg-(--swatch)" style="--panel: 70%; --swatch: #f59e0b">'>
+            <div class="h-10 w-(--panel) rounded-md bg-(--swatch)" style="--panel: 70%; --swatch: #f59e0b"></div>
+        </Example>
+        <Example Label="Inherited from an ancestor" Code='<div style="--gap: 1.5rem"> <div class="flex gap-(--gap)">'>
+            <div style="--gap: 1.5rem"><div class="flex gap-(--gap) *:size-8 *:rounded *:bg-primary"><div></div><div></div><div></div></div></div>
+        </Example>
+        <Example Label="Opacity from a variable" Code='<div class="bg-primary/(--alpha)" style="--alpha: 35%">'>
+            <div class="h-10 rounded-md bg-primary/(--alpha)" style="--alpha: 35%"></div>
+        </Example>
+    </Section>
+
+    <Section Title="Modifiers" Note="A slash after the value adjusts it: opacity for colors and shadows, line height for text sizes, color space for gradients.">
+        <Demo Label="Opacity: scale, arbitrary, variable" Checker Khamsin="@("flex gap-2 *:size-12 *:rounded-md")">
+            <div class="bg-primary/25"></div><div class="bg-primary/60"></div><div class="bg-primary/[.9]"></div>
+        </Demo>
+        <Demo Label="Line height" Khamsin="@("max-w-56 text-sm/7")">text-sm/7 gives this paragraph a 1.75rem line height without a separate leading class.</Demo>
+        <Demo Label="Shadow alpha" Khamsin="@("size-16 rounded-xl bg-surface shadow-xl/40")"></Demo>
+        <Demo Label="Gradient color space" Khamsin="@("h-12 w-full rounded-md bg-linear-to-r/oklch from-blue-500 to-yellow-400")"></Demo>
+    </Section>
+
+    <Section Title="Variants" Note="Prefixes apply a utility under a condition. They stack, and order matters only for readability.">
+        <Demo Label="State" Note="Hover me." Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground transition hover:scale-105 hover:shadow-lg")">hover:scale-105</Demo>
+        <Demo Label="Breakpoint" Note="Resize the window." Khamsin="@("rounded-md bg-red-500 px-4 py-2 text-sm text-white sm:bg-amber-500 lg:bg-green-600")">red, amber at sm, green at lg</Demo>
+        <Demo Label="Stacked" Note="Focus with the keyboard (Tab)." Khamsin="@("rounded-md border border-line bg-surface px-4 py-2 text-sm outline-none focus-visible:ring-4 focus-visible:ring-primary/40 dark:focus-visible:ring-primary")">
+            <button type="button">Tab to me</button>
+        </Demo>
+        <Example Label="Arbitrary variant" Code='<ul class="[&>li:nth-child(2)]:text-primary [&>li]:py-1">'>
+            <ul class="text-sm [&>li]:py-1 [&>li:nth-child(2)]:font-semibold [&>li:nth-child(2)]:text-primary"><li>One</li><li>Two</li><li>Three</li></ul>
+        </Example>
+        <Demo Label="Important" Note="Adds !important, so it beats any non-important rule." Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm !text-yellow-200")">!text-yellow-200</Demo>
+        <Demo Label="Arbitrary property" Khamsin="@("h-24 rounded-md border border-line bg-surface p-2 text-sm [writing-mode:vertical-rl]")">vertical text</Demo>
+    </Section>
+
+    <Section Title="Conflicts" Note="Two classes for the same property in one literal are a build warning (KHM003). Across literals they are a feature: the merge keeps the later one.">
+        <Example Label="Group shadows its members" Code='KhamsinClass.Merge("px-2 py-1", "p-4")  // "p-4"'>
+            <div class="@Merged1 rounded-md bg-primary text-sm text-primary-foreground">@Merged1</div>
+        </Example>
+        <Example Label="A member refines its group" Code='KhamsinClass.Merge("p-4", "px-8")  // "p-4 px-8"'>
+            <div class="@Merged2 rounded-md bg-primary text-sm text-primary-foreground">@Merged2</div>
+        </Example>
+        <Example Label="Variants conflict separately" Code='KhamsinClass.Merge("bg-red-500 hover:bg-red-600", "bg-blue-600")'>
+            <div class="@Merged3 rounded-md p-3 text-sm text-white">@Merged3</div>
+        </Example>
+    </Section>
+</div>
+
+@code {
+    [KhamsinClasses]
+    private static readonly KhamsinClass PadPair = "px-2 py-1";
+    [KhamsinClasses]
+    private static readonly KhamsinClass PadAll = "p-4";
+    [KhamsinClasses]
+    private static readonly KhamsinClass PadX = "px-8";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Red = "bg-red-500 hover:bg-red-600";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Blue = "bg-blue-600";
+
+    private static readonly string Merged1 = KhamsinClass.Merge(PadPair, PadAll).Value;
+    private static readonly string Merged2 = KhamsinClass.Merge(PadAll, PadX).Value;
+    private static readonly string Merged3 = KhamsinClass.Merge(Red, Blue).Value;
+}

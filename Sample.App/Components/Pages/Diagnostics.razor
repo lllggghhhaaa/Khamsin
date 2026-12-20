@@ -1,0 +1,41 @@
+@page "/diagnostics"
+
+<PageTitle>Diagnostics &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Build" Title="Diagnostics">
+    <p>
+        The analyzer and build task check classes as you type and when you build. This sample builds with
+        warnings as errors, so each example below is shown as text: written for real, it would stop the build.
+    </p>
+</PageHeader>
+
+<div class="space-y-4">
+    @foreach (var rule in DiagnosticCatalog.Rules)
+    {
+        <article id="@rule.Id.ToLowerInvariant()" class="scroll-mt-24 overflow-hidden rounded-xl border border-line bg-surface">
+            <header class="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
+                <span class="font-mono text-sm font-bold">@rule.Id</span>
+                <span class="@SeverityClasses(rule.Severity) rounded-full px-2 py-0.5 text-xs font-medium">@rule.Severity</span>
+                <h2 class="font-medium">@rule.Title</h2>
+            </header>
+            <div class="grid gap-px bg-line md:grid-cols-2">
+                <div class="bg-surface p-4">
+                    <p class="text-xs font-semibold tracking-wide text-fg-muted uppercase">Triggers it</p>
+                    <pre class="mt-2 overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre-wrap">@rule.Trigger</pre>
+                </div>
+                <div class="bg-surface p-4">
+                    <p class="text-xs font-semibold tracking-wide text-fg-muted uppercase">Fix</p>
+                    <p class="mt-2 text-sm whitespace-pre-line text-fg-muted">@rule.Fix</p>
+                </div>
+            </div>
+        </article>
+    }
+</div>
+
+@code {
+    private static KhamsinClass SeverityClasses(string severity) => Kx.Variant(
+        severity,
+        ("Error", "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"),
+        ("Warning", "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"),
+        ("Info", "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300"));
+}

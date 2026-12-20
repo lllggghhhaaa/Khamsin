@@ -357,9 +357,25 @@ internal static class PropertyOrder
     /// Returns the Tailwind property bucket for a declaration list, or a high fallback so
     /// utilities with no known property still sort deterministically after the known ones.
     /// </summary>
-    internal static int Of(string declarations, int fallback)
+    /// <summary>Internal variables whose Tailwind counterpart carries a different name.</summary>
+    private static readonly Dictionary<string, string> SortKeyAliases = new(StringComparer.Ordinal)
+    {
+        ["--tw-shadow-colored"] = "--tw-shadow",
+        ["--tw-ring-width"] = "--tw-ring-shadow",
+    };
+
+    internal static int Of(string declarations, int fallback) => Of(declarations, fallback, out _);
+
+    /// <summary>
+    /// Like <see cref="Of(string,int)"/>, and also reports the second-lowest property index.
+    /// Tailwind compares the sorted property lists element by element, so two utilities that share
+    /// their first property (shadow-md and ring-2 both set box-shadow) are ordered by the next one
+    /// (--tw-shadow before --tw-ring-shadow). <paramref name="secondary"/> is that next key.
+    /// </summary>
+    internal static int Of(string declarations, int fallback, out int secondary)
     {
         var minimum = int.MaxValue;
+        var second = int.MaxValue;
         var parts = CssSyntax.SplitTopLevel(declarations, ';');
         if (parts is not null)
         {
@@ -377,13 +393,28 @@ internal static class PropertyOrder
                 // contains those keys because Tailwind uses them to order compound utilities
                 // (space, divide, gradients, rings, shadows, transforms).
                 if (name.StartsWith("--khamsin-", StringComparison.Ordinal))
+                {
                     name = "--tw-" + name.Substring("--khamsin-".Length);
+                    if (SortKeyAliases.TryGetValue(name, out var alias))
+                        name = alias;
+                }
 
-                if (Indexes.TryGetValue(name, out var index) && index < minimum)
+                if (!Indexes.TryGetValue(name, out var index) || index == minimum)
+                    continue;
+
+                if (index < minimum)
+                {
+                    second = minimum;
                     minimum = index;
+                }
+                else if (index < second)
+                {
+                    second = index;
+                }
             }
         }
 
+        secondary = second;
         return minimum == int.MaxValue ? UnknownBase + fallback : minimum;
     }
 

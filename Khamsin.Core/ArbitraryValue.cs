@@ -191,6 +191,15 @@ internal static class ArbitraryValue
                 continue;
             }
 
+            // 17rem_minmax(0,1fr): the identifier scan swallowed "rem_minmax". Function names never
+            // contain underscores, so everything up to the last one is separate words.
+            var underscore = name.LastIndexOf('_');
+            if (underscore >= 0)
+            {
+                builder.Append(name.Substring(0, underscore + 1).Replace('_', ' '));
+                name = name.Substring(underscore + 1);
+            }
+
             var close = FindClosingParenthesis(input, i);
             if (close < 0)
             {
@@ -457,14 +466,7 @@ internal static class ArbitraryValue
         return true;
     }
 
-    private static bool HasForbidden(string inner)
-    {
-        foreach (var c in inner)
-            if (c is ';' or '{' or '}' or '\r' or '\n')
-                return true;
-
-        return inner.IndexOf("/*", StringComparison.Ordinal) >= 0;
-    }
+    private static bool HasForbidden(string inner) => CssSyntax.HasUnsafeValueCharacter(inner);
 
     private static bool IsIdentifierStart(char c) => char.IsLetter(c) || c is '-' or '_';
 
@@ -626,7 +628,7 @@ internal static class ArbitraryValue
             return false;
 
         var before = value[previous];
-        if (before is '(' or ',' or '+' or '-' or '*' or '/' or '%')
+        if (before is '(' or ',' or '+' or '-' or '*' or '/')
             return false;
 
         var next = index + 1;
@@ -638,11 +640,39 @@ internal static class ArbitraryValue
         if (after is ')' or ',' or '+' or '*' or '/' or '%')
             return false;
 
+        // Only a sign glued to the previous token needs a closer look; a spaced sign after an
+        // operand (or anything after a closing parenthesis) is already an operator.
+        if (previous != index - 1 || before == ')')
+            return true;
+
+        // A dash inside an identifier (--header-height, safe-area-inset-top) is part of the name.
+        var wordStart = previous;
+        while (wordStart > 0 && IsMathWordPart(value[wordStart - 1])) wordStart--;
+        if (!StartsNumericWord(value, wordStart))
+            return false;
+
         // Exponents such as 1e-3 are not binary subtraction.
-        if (value[index] == '-' && before is 'e' or 'E' && previous > 0 && char.IsDigit(value[previous - 1]))
+        if (before is 'e' or 'E' && previous > 0 && char.IsDigit(value[previous - 1]) &&
+            index + 1 < value.Length && char.IsDigit(value[index + 1]))
             return false;
 
         return true;
+    }
+
+    private static bool IsMathWordPart(char c) => char.IsLetterOrDigit(c) || c is '.' or '%' or '-' or '_';
+
+    /// <summary>True when the word is a number or dimension (100vh, -1px, .5rem) rather than an identifier.</summary>
+    private static bool StartsNumericWord(string value, int start)
+    {
+        var first = value[start];
+        if (char.IsDigit(first) || first == '.')
+            return true;
+
+        if (first is not ('-' or '+') || start + 1 >= value.Length)
+            return false;
+
+        var second = value[start + 1];
+        return char.IsDigit(second) || second == '.';
     }
 
     private static void TrimTrailingSpaces(StringBuilder builder)

@@ -115,6 +115,11 @@ public sealed class UtilityRegistry
                 {
                     remainder = body.Substring(prefix.Length);
                 }
+                else if (body[prefix.Length] == '/')
+                {
+                    // A bare utility with a modifier: bg-radial/oklch, shadow/20.
+                    remainder = body.Substring(prefix.Length);
+                }
                 else
                 {
                     if (body[prefix.Length] != '-')

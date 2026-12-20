@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0</TargetFrameworks>
+    <TargetFrameworks>net10.0</TargetFrameworks>
     <RootNamespace>Khamsin.Build</RootNamespace>
     <AssemblyName>Khamsin.Build</AssemblyName>
     <Description>Khamsin MSBuild task: collects used components and emits the static stylesheet.</Description>

@@ -1,0 +1,79 @@
+@page "/responsive"
+
+<PageTitle>Responsive and media &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Variants" Title="Responsive and media">
+    <p>
+        Breakpoints are mobile first: <Mono>md:</Mono> means "at 48rem and wider". <Mono>max-md:</Mono> means
+        "narrower than 48rem". Container queries do the same against a parent instead of the window.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <section class="rounded-2xl border border-line bg-surface p-6">
+        <p class="text-sm text-fg-muted">The window is currently at</p>
+        <p class="mt-1 font-mono text-3xl font-bold text-primary">
+            <span class="sm:hidden">base (&lt; 40rem)</span>
+            <span class="hidden sm:inline md:hidden">sm (40rem)</span>
+            <span class="hidden md:inline lg:hidden">md (48rem)</span>
+            <span class="hidden lg:inline xl:hidden">lg (64rem)</span>
+            <span class="hidden xl:inline 2xl:hidden">xl (80rem)</span>
+            <span class="hidden 2xl:inline 3xl:hidden">2xl (96rem)</span>
+            <span class="hidden 3xl:inline">3xl (112rem, configured)</span>
+        </p>
+        <div class="mt-4 flex gap-1 *:h-2 *:flex-1 *:rounded-full *:bg-fg/15">
+            <div class="bg-primary!"></div><div class="sm:bg-primary!"></div><div class="md:bg-primary!"></div><div class="lg:bg-primary!"></div><div class="xl:bg-primary!"></div><div class="2xl:bg-primary!"></div><div class="3xl:bg-primary!"></div>
+        </div>
+        <p class="mt-3 text-xs text-fg-muted">Resize the window. Each bar uses one breakpoint variant; the 3xl one comes from <Mono>breakpoints</Mono> in khamsin.json.</p>
+    </section>
+
+    <Section Title="Breakpoints">
+        <Demo Label="Columns by width" Khamsin="@("grid w-full grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4")"><Box>1</Box><Box>2</Box><Box>3</Box><Box>4</Box></Demo>
+        <Demo Label="max-*: below a width" Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground max-lg:bg-violet-600")">violet below lg</Demo>
+        <Demo Label="Ranges: md:max-xl:" Khamsin="@("rounded-md bg-fg/20 px-4 py-2 text-sm md:max-xl:bg-green-600 md:max-xl:text-white")">green only from md to xl</Demo>
+        <Demo Label="Arbitrary breakpoints" Khamsin="@("rounded-md bg-fg/20 px-4 py-2 text-sm min-[900px]:bg-primary min-[900px]:text-primary-foreground")">primary at 900px and up</Demo>
+        <Demo Label="Direction flip" Khamsin="@("flex flex-col gap-2 md:flex-row")"><Box>stacked</Box><Box>then a row</Box></Demo>
+        <Demo Label="Responsive text" Khamsin="@("text-sm font-semibold sm:text-lg lg:text-2xl")">Grows with the window</Demo>
+    </Section>
+
+    <Section Title="Container queries" Note="Drag the bottom-right corner of each box: the content reacts to the box, not the window. Their classes start with an at-sign, which Razor reads as code, so they live in Examples/CSharpExamples.cs.">
+        <Example Label="@Snippets.ContainerLabel" Code="@Snippets.Container">
+            <div class="@AtClasses.Container w-full min-w-40 resize-x overflow-auto rounded-lg border-2 border-dashed border-line p-2">
+                <div class="@AtClasses.Cards"><Box>1</Box><Box>2</Box><Box>3</Box></div>
+            </div>
+        </Example>
+        <Example Label="Named containers" Code="@Snippets.NamedContainer">
+            <div class="@AtClasses.NamedContainer w-full min-w-40 resize-x overflow-auto rounded-lg border-2 border-dashed border-line p-2">
+                <div class="@AtClasses.NamedRow"><Box>avatar</Box><p class="text-sm">Row at @@md/card, column below.</p></div>
+            </div>
+        </Example>
+        <Example Label="Configured, arbitrary and max sizes" Code="@Snippets.ContainerSizes">
+            <div class="@AtClasses.Container w-full min-w-40 resize-x overflow-auto rounded-lg border-2 border-dashed border-line p-2 text-xs">
+                <p class="@AtClasses.CustomSize">@@content: brighter at 36rem</p>
+                <p><span class="@AtClasses.Arbitrary">@@[28rem]: visible</span><span class="@AtClasses.MaxSize"> @@max-md: visible</span></p>
+            </div>
+        </Example>
+    </Section>
+
+    <Section Title="Dark mode" Note="khamsin.json sets dark to .theme-dark, so dark: follows the header toggle. Set it to media to follow the OS instead.">
+        <Demo Label="dark: variant" Khamsin="@("rounded-lg bg-amber-100 px-4 py-2 text-sm text-amber-900 dark:bg-indigo-950 dark:text-indigo-200")">sun by day, moon by night</Demo>
+        <Demo Label="Semantic tokens" Note="No dark: needed: the variables change." Khamsin="@("rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground")">bg-primary</Demo>
+        <Example Label="Scoped theme" Code='<div class="theme-dark"> … </div>'>
+            <div class="theme-dark rounded-lg bg-surface p-3 text-sm text-fg">
+                Always dark: <span class="rounded bg-amber-100 px-1 text-amber-900 dark:bg-indigo-950 dark:text-indigo-200">dark: applies inside</span>
+            </div>
+        </Example>
+    </Section>
+
+    <Section Title="Media and feature queries" Note="Each card shows whether its query matches on this device.">
+        <Demo Label="motion-safe: / motion-reduce:" Khamsin="@("text-sm")"><span class="hidden motion-safe:inline">Motion allowed ✓</span><span class="hidden motion-reduce:inline">Reduced motion ✓</span></Demo>
+        <Demo Label="portrait: / landscape:" Khamsin="@("text-sm")"><span class="hidden portrait:inline">Portrait</span><span class="hidden landscape:inline">Landscape</span></Demo>
+        <Demo Label="pointer-fine: / pointer-coarse:" Khamsin="@("text-sm")"><span class="hidden pointer-fine:inline">Mouse or pen</span><span class="hidden pointer-coarse:inline">Touch</span></Demo>
+        <Demo Label="@Snippets.HoverMediaLabel" Note="Arbitrary at-rule, written in C#." Khamsin="@("text-sm")"><span class="@AtClasses.HoverDevice">Hover-capable device</span><span class="@AtClasses.TouchDevice">No hover</span></Demo>
+        <Demo Label="supports-[]: and not-supports-[]:" Khamsin="@("text-sm")"><span class="hidden supports-[display:grid]:inline">Grid supported</span> <span class="not-supports-[display:grid]:inline hidden">No grid</span></Demo>
+        <Demo Label="contrast-more: / forced-colors:" Khamsin="@("rounded-md border border-line px-3 py-2 text-sm text-fg-muted contrast-more:border-fg contrast-more:text-fg forced-colors:border-[color:CanvasText]")">Sharper with high contrast</Demo>
+        <Demo Label="print:" Note="Print preview this page." Khamsin="@("text-sm")"><span class="print:hidden">Hidden when printed</span><span class="hidden print:inline">Only on paper</span></Demo>
+        <Demo Label="noscript: / inverted-colors:" Khamsin="@("text-sm")"><span class="inverted-colors:underline">Underlined with inverted colors</span></Demo>
+        <Demo Label="rtl: / ltr:" Khamsin="@("flex gap-2 text-sm")"><span dir="rtl" class="rounded bg-muted px-2 rtl:font-semibold rtl:text-primary">rtl: עברית</span><span dir="ltr" class="rounded bg-muted px-2 ltr:text-fg">ltr:</span></Demo>
+    </Section>
+</div>

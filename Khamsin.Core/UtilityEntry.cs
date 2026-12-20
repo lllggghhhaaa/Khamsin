@@ -9,6 +9,22 @@ public enum UtilityKind
     Arbitrary
 }
 
+/// <summary>What a <c>/modifier</c> after a named value means for a utility.</summary>
+public enum UtilityModifier
+{
+    /// <summary>The utility takes no modifier (colors handle their own <c>/opacity</c>).</summary>
+    None,
+
+    /// <summary><c>text-sm/6</c>: the modifier sets the line height.</summary>
+    LineHeight,
+
+    /// <summary><c>shadow-lg/20</c>: the modifier sets the alpha of the built-in shadow color.</summary>
+    Alpha,
+
+    /// <summary><c>bg-linear-to-r/oklch</c>: the modifier sets the gradient's color interpolation.</summary>
+    Interpolation,
+}
+
 /// <summary>
 /// One declarative registry entry. An entry describes how to bind a value and which conflict group
 /// it belongs to; the CSS shape is a template with a single <c>{v}</c> placeholder.
@@ -35,8 +51,14 @@ public sealed class UtilityEntry
         bool arbitraryFallback = false,
         bool arbitraryNumberToLength = false,
         string? numberScale = null,
-        string? childDeclarations = null)
+        string? childDeclarations = null,
+        UtilityModifier modifier = UtilityModifier.None,
+        string? fractionTemplate = null,
+        bool negatesValues = false,
+        bool breakpointContainer = false,
+        bool acceptsPercentage = false)
     {
+        AcceptsPercentage = acceptsPercentage;
         Prefix = prefix ?? throw new ArgumentNullException(nameof(prefix));
         Kind = kind;
         Group = group ?? throw new ArgumentNullException(nameof(group));
@@ -57,7 +79,29 @@ public sealed class UtilityEntry
         ArbitraryNumberToLength = arbitraryNumberToLength;
         NumberScale = numberScale;
         ChildDeclarations = childDeclarations;
+        Modifier = modifier;
+        FractionTemplate = fractionTemplate;
+        NegatesValues = negatesValues;
+        BreakpointContainer = breakpointContainer;
     }
+
+    /// <summary>How a <c>/modifier</c> after a named value is read.</summary>
+    public UtilityModifier Modifier { get; }
+
+    /// <summary>
+    /// Template for ratio values (<c>aspect-3/2</c>, <c>flex-1/2</c>); falls back to the base
+    /// template when null.
+    /// </summary>
+    public string? FractionTemplate { get; }
+
+    /// <summary>Negative named values negate every declaration value: <c>-tracking-wide</c>.</summary>
+    public bool NegatesValues { get; }
+
+    /// <summary>
+    /// The <c>container</c> utility: besides its own rule it emits one max-width rule per theme
+    /// breakpoint.
+    /// </summary>
+    public bool BreakpointContainer { get; }
 
     public string Prefix { get; }
 
@@ -87,6 +131,9 @@ public sealed class UtilityEntry
     public bool AcceptsArbitrary { get; }
 
     public bool AcceptsFraction { get; }
+
+    /// <summary>Accepts any whole percentage (<c>from-31%</c>) through <see cref="Template"/>.</summary>
+    public bool AcceptsPercentage { get; }
 
     /// <summary>Accepts an open-ended label remainder (used by <c>@container/{name}</c>).</summary>
     public bool AcceptsLabel { get; }
@@ -144,6 +191,15 @@ public sealed class UtilityEntry
         if (negative && !AllowNegative)
             return false;
 
+        if (Modifier != UtilityModifier.None && TryBindModified(remainder, negative, theme, out bound))
+            return true;
+
+        return TryBindCore(remainder, negative, theme, out bound);
+    }
+
+    private bool TryBindCore(string remainder, bool negative, Theme theme, out BoundValue bound)
+    {
+        bound = default;
         if (remainder.Length == 0)
         {
             if (negative)
@@ -211,11 +267,17 @@ public sealed class UtilityEntry
             case UtilityKind.Enum:
                 if (Values is null || !Values.ContainsKey(remainder))
                 {
-                    if (!AcceptsNumber || Template is null || !IsCanonicalNumber(remainder))
+                    var number = AcceptsNumber && Template is not null && IsCanonicalNumber(remainder);
+                    var ratio = AcceptsFraction && (FractionTemplate ?? Template) is not null && IsCanonicalRatio(remainder);
+                    var percent = AcceptsPercentage && Template is not null && IsCanonicalPercentage(remainder);
+                    if (!number && !ratio && !percent)
                         return false;
                 }
 
-                if (negative && !AllowNegative)
+                // Only numbers negate (-z-10, never -z-auto), unless the entry negates its named
+                // values (-tracking-wide).
+                if (negative && (!AllowNegative ||
+                                 !(IsCanonicalNumber(remainder) || NegatesValues && Values is not null && Values.ContainsKey(remainder))))
                     return false;
 
                 bound = new BoundValue(remainder, null, false, false);
@@ -229,6 +291,74 @@ public sealed class UtilityEntry
                 return false;
         }
     }
+
+    /// <summary>
+    /// Binds <c>sm/6</c> or <c>lg/20</c>: a named value followed by a modifier. The modifier is
+    /// validated here and applied when the declarations are built.
+    /// </summary>
+    private bool TryBindModified(string remainder, bool negative, Theme theme, out BoundValue bound)
+    {
+        bound = default;
+        var slash = IndexOfTopLevelSlash(remainder);
+        if (slash < 0 || slash == remainder.Length - 1)
+            return false;
+
+        var modifier = remainder.Substring(slash + 1);
+        if (!IsValidModifier(modifier))
+            return false;
+
+        // A bare utility (bg-radial, shadow) reaches here as "/oklch": the empty value is its own.
+        var value = remainder.Substring(0, slash);
+        if (value.IndexOf('/') >= 0 || !TryBindCore(value, negative, theme, out var inner))
+            return false;
+
+        // Named values take any modifier; text-[14px]/6 also takes a line height.
+        var named = !inner.Arbitrary && !inner.CssVariable && Values is not null && Values.ContainsKey(value);
+        var numbered = Modifier == UtilityModifier.Interpolation && AcceptsNumber && IsCanonicalNumber(value);
+        if (!named && !numbered && (Modifier != UtilityModifier.LineHeight || !(inner.Arbitrary || inner.CssVariable)))
+            return false;
+
+        bound = inner with { Modifier = modifier };
+        return true;
+    }
+
+    private bool IsValidModifier(string modifier)
+    {
+        if (modifier.Length > 2 && modifier[0] == '[' && modifier[modifier.Length - 1] == ']')
+            return ArbitraryValue.TryParseToken(modifier, out _);
+
+        return Modifier switch
+        {
+            UtilityModifier.Alpha => IsValidOpacity(modifier),
+            UtilityModifier.LineHeight => LineHeights.ContainsKey(modifier) || SpacingScale.IsKnown(modifier),
+            UtilityModifier.Interpolation => Interpolations.ContainsKey(modifier),
+            _ => false,
+        };
+    }
+
+    /// <summary>Gradient interpolation modifiers and the <c>in …</c> clause each one adds.</summary>
+    internal static readonly Dictionary<string, string> Interpolations = new(StringComparer.Ordinal)
+    {
+        ["srgb"] = "in srgb",
+        ["hsl"] = "in hsl",
+        ["oklab"] = "in oklab",
+        ["oklch"] = "in oklch",
+        ["longer"] = "in oklch longer hue",
+        ["shorter"] = "in oklch shorter hue",
+        ["increasing"] = "in oklch increasing hue",
+        ["decreasing"] = "in oklch decreasing hue",
+    };
+
+    /// <summary>Tailwind's leading scale, used by the <c>text-sm/loose</c> modifier.</summary>
+    internal static readonly Dictionary<string, string> LineHeights = new(StringComparer.Ordinal)
+    {
+        ["none"] = "1",
+        ["tight"] = "1.25",
+        ["snug"] = "1.375",
+        ["normal"] = "1.5",
+        ["relaxed"] = "1.625",
+        ["loose"] = "2",
+    };
 
     private bool TryBindColor(string remainder, Theme theme, out BoundValue bound)
     {
@@ -267,7 +397,9 @@ public sealed class UtilityEntry
             return true;
         }
 
-        if (!theme.IsKnownColor(token))
+        // inherit is a CSS keyword, not a theme color, and takes no opacity.
+        var inherit = token == "inherit";
+        if (inherit ? modifier is not null : !theme.IsKnownColor(token))
             return false;
 
         bound = new BoundValue(token, modifier, false, false, 10_000, false);
@@ -318,6 +450,10 @@ public sealed class UtilityEntry
         if (modifier.Length > 2 && modifier[0] == '[' && modifier[modifier.Length - 1] == ']')
             return true;
 
+        // bg-red-500/(--opacity): the opacity comes from a custom property.
+        if (modifier.Length > 2 && modifier[0] == '(' && modifier[modifier.Length - 1] == ')')
+            return UtilityCss.TryUnwrapCssVariable(modifier, out _);
+
         if (modifier.Length == 0)
             return false;
 
@@ -353,6 +489,21 @@ public sealed class UtilityEntry
                 return false;
 
         return true;
+    }
+
+    /// <summary><c>0%</c>, <c>31%</c> or <c>150%</c>: a canonical integer followed by a percent sign.</summary>
+    internal static bool IsCanonicalPercentage(string value)
+        => value.Length > 1 && value[value.Length - 1] == '%' && IsCanonicalNumber(value.Substring(0, value.Length - 1));
+
+    /// <summary><c>3/2</c> or <c>16/9</c>: two canonical integers, the divisor not zero.</summary>
+    internal static bool IsCanonicalRatio(string value)
+    {
+        var slash = value.IndexOf('/');
+        if (slash <= 0 || slash == value.Length - 1)
+            return false;
+
+        var divisor = value.Substring(slash + 1);
+        return IsCanonicalNumber(value.Substring(0, slash)) && IsCanonicalNumber(divisor) && divisor != "0";
     }
 
     internal static bool TryReadArbitrary(string text, out bool isArbitrary, out bool isCssVariable)

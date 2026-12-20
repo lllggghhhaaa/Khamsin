@@ -1,0 +1,19 @@
+@* Shows a project file as it is on disk, so the page never drifts from the real config. *@
+@inject IWebHostEnvironment Environment
+
+<figure class="overflow-hidden rounded-xl border border-line">
+    <figcaption class="border-b border-line bg-muted px-4 py-2 font-mono text-xs text-muted-foreground">@Path</figcaption>
+    <pre class="max-h-[28rem] overflow-auto bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100">@Text</pre>
+</figure>
+
+@code {
+    [Parameter] public string Path { get; set; } = string.Empty;
+
+    private string Text { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        var full = System.IO.Path.Combine(Environment.ContentRootPath, Path);
+        Text = File.Exists(full) ? File.ReadAllText(full) : $"({Path} is not deployed with the app)";
+    }
+}

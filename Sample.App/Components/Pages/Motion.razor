@@ -1,0 +1,75 @@
+@page "/motion"
+
+<PageTitle>Transforms and motion &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Transforms and motion">
+    <p>
+        Translate, scale, rotate and skew compose: several on one element combine into one transform.
+        Transitions and animations take Tailwind's durations and easings; <Mono>ease-snap</Mono> and
+        <Mono>animate-pop</Mono> are configured in <Mono>khamsin.json</Mono>.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Transforms" Note="Hover the tiles: every transform here animates through transition-transform.">
+        <Demo Label="Translate" Khamsin="@("transition-transform hover:translate-x-4 hover:-translate-y-2")"><Box>hover</Box></Demo>
+        <Demo Label="Scale" Khamsin="@("transition-transform hover:scale-125")"><Box>scale-125</Box></Demo>
+        <Demo Label="Scale per axis" Khamsin="@("transition-transform hover:scale-x-150 hover:scale-y-75")"><Box>x and y</Box></Demo>
+        <Demo Label="Rotate any angle" Khamsin="@("flex gap-4")"><Box Khamsin="@("rotate-12")">12</Box><Box Khamsin="@("rotate-45")">45</Box><Box Khamsin="@("-rotate-[0.1turn]")">-0.1turn</Box></Demo>
+        <Demo Label="Skew" Khamsin="@("flex gap-4")"><Box Khamsin="@("skew-x-12")">skew-x</Box><Box Khamsin="@("-skew-y-6")">-skew-y</Box></Demo>
+        <Demo Label="Origin" Khamsin="@("flex gap-6")"><Box Khamsin="@("origin-top-left rotate-12")">top-left</Box><Box Khamsin="@("origin-bottom-right rotate-12")">bottom-right</Box></Demo>
+    </Section>
+
+    <Section Title="3D" Note="perspective on the parent, rotate-x/y/z and translate-z on the child, transform-3d to keep children in 3D space.">
+        <Demo Label="rotate-x / rotate-y" Khamsin="@("flex gap-6 perspective-near")"><Box Khamsin="@("rotate-x-45")">rotate-x</Box><Box Khamsin="@("rotate-y-45")">rotate-y</Box></Demo>
+        <Demo Label="Flip on hover" Khamsin="@("perspective-dramatic")"><Box Khamsin="@("transition-transform duration-700 hover:rotate-y-180 backface-visible")">flip</Box></Demo>
+        <Demo Label="translate-z" Khamsin="@("flex gap-6 perspective-midrange transform-3d")"><Box Khamsin="@("translate-z-0")">z 0</Box><Box Khamsin="@("translate-z-12")">z 12</Box></Demo>
+    </Section>
+
+    <Section Title="Transitions" Note="Hover each bar. Only the duration or easing differs.">
+        <Example Label="Durations" Code='transition-all duration-150 / duration-500 / duration-1000'>
+            <div class="group space-y-2 *:h-3 *:w-1/4 *:rounded-full *:bg-primary *:transition-all group-hover:*:w-full">
+                <div class="duration-150"></div><div class="duration-500"></div><div class="duration-1000"></div>
+            </div>
+        </Example>
+        <Example Label="Easing" Code='ease-linear / ease-in-out / ease-snap (configured)'>
+            <div class="group space-y-2 *:h-3 *:w-1/4 *:rounded-full *:bg-violet-500 *:transition-all *:duration-700 group-hover:*:w-full">
+                <div class="ease-linear"></div><div class="ease-in-out"></div><div class="ease-snap"></div>
+            </div>
+        </Example>
+        <Example Label="Delay" Code='delay-0 / delay-150 / delay-300'>
+            <div class="group space-y-2 *:h-3 *:w-1/4 *:rounded-full *:bg-green-600 *:transition-all *:duration-300 group-hover:*:w-full">
+                <div class="delay-0"></div><div class="delay-150"></div><div class="delay-300"></div>
+            </div>
+        </Example>
+        <Demo Label="Only colors" Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground transition-colors duration-300 hover:bg-violet-600")">transition-colors</Demo>
+        <Demo Label="starting:" Note="Sets the values an element appears from (@@starting-style)." Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground transition-all duration-700 starting:scale-50 starting:opacity-0")">Fades in on load</Demo>
+        <Demo Label="Reduced motion" Note="motion-safe animates only when the OS allows it." Khamsin="@("rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground motion-safe:animate-bounce motion-reduce:ring-4 motion-reduce:ring-amber-400")">motion-safe:</Demo>
+    </Section>
+
+    <Section Title="Animations" Note="Keyframes are emitted only for animations in use.">
+        <Demo Label="animate-spin" Khamsin="@("size-8 animate-spin rounded-full border-4 border-line border-t-primary")"></Demo>
+        <Demo Label="animate-ping" Khamsin="@("relative flex size-4")"><span class="absolute size-full animate-ping rounded-full bg-red-400 opacity-75"></span><span class="relative size-4 rounded-full bg-red-500"></span></Demo>
+        <Demo Label="animate-pulse" Khamsin="@("w-40 animate-pulse space-y-2 *:h-3 *:rounded *:bg-fg/15")"><div></div><div class="w-2/3"></div></Demo>
+        <Demo Label="animate-bounce" Khamsin="@("animate-bounce text-2xl")">&darr;</Demo>
+        <Demo Label="Configured: animate-pop" Khamsin="@("size-12 animate-pop rounded-xl bg-primary")"></Demo>
+        <Demo Label="Arbitrary animation" Khamsin="@("size-10 animate-[spin_3s_linear_infinite] rounded-md bg-violet-500")"></Demo>
+    </Section>
+
+    <Section Title="Enter and exit" Note="animate-in and animate-out compose fade, zoom, slide and spin. Click the summary to open.">
+        <Example Label="Open a details panel" Code='<div class="animate-in fade-in zoom-in-95 slide-in-from-top-2">'>
+            <details class="group">
+                <summary class="cursor-pointer text-sm font-medium text-primary">Show the panel</summary>
+                <div class="mt-3 animate-in rounded-card border border-line bg-surface p-4 text-sm shadow-lg duration-300 fade-in zoom-in-95 slide-in-from-top-2">
+                    Panel content. The enter animation runs every time the panel opens.
+                </div>
+            </details>
+        </Example>
+        <Example Label="Slide from a side" Code='<div class="animate-in slide-in-from-left-8 fade-in duration-500 [animation-iteration-count:infinite]">'>
+            <div class="animate-in rounded-md bg-primary p-3 text-sm text-primary-foreground duration-1000 fade-in slide-in-from-left-8 [animation-iteration-count:infinite]">Sliding in, on repeat</div>
+        </Example>
+        <Example Label="Exit" Code='<div class="animate-out fade-out zoom-out-75 duration-1000 [animation-iteration-count:infinite]">'>
+            <div class="animate-out rounded-md bg-violet-600 p-3 text-sm text-white duration-1000 fade-out zoom-out-75 [animation-iteration-count:infinite]">Leaving, on repeat</div>
+        </Example>
+    </Section>
+</div>

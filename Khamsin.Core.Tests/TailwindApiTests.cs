@@ -97,7 +97,7 @@ public class TailwindApiTests
     public void Scale_and_rotate_use_individual_transform_properties()
     {
         Assert.Contains(
-            "--khamsin-scale-x:1.5;--khamsin-scale-y:1.5;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)",
+            "--khamsin-scale-x:150%;--khamsin-scale-y:150%;--khamsin-scale-z:150%;scale:var(--khamsin-scale-x) var(--khamsin-scale-y)",
             Css("scale-150"));
         Assert.Contains("{rotate:45deg}", Css("rotate-45"));
     }

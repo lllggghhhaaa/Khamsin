@@ -1,0 +1,63 @@
+@page "/components"
+
+<PageTitle>Components &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="C#" Title="Components">
+    <p>
+        A component keeps its own defaults and lets callers adjust them through one <Mono>Khamsin</Mono> parameter.
+        <Mono>Badge</Mono>, <Mono>Card</Mono> and <Mono>PrimaryButton</Mono> come from the <Mono>Sample.Lib</Mono> library.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <section class="grid gap-6 lg:grid-cols-2">
+        <div class="space-y-3 text-sm text-fg-muted">
+            <h2 class="text-xl font-semibold tracking-tight text-fg">The pattern</h2>
+            <ol class="list-decimal space-y-2 ps-5 marker:font-semibold marker:text-primary">
+                <li>Derive from <Mono>KhamsinComponentBase</Mono>, or declare <Mono>[Parameter] public KhamsinClass Khamsin</Mono> yourself.</li>
+                <li>Keep the defaults in a <Mono>[KhamsinClasses]</Mono> constant (or a <Mono>KhamsinClass</Mono> field).</li>
+                <li>Render <Mono>@Snippets.DefaultsPlusKhamsin</Mono>. The <Mono>+</Mono> merges: the caller's class wins each conflict.</li>
+                <li>Callers write <Mono>@Snippets.KhamsinAttribute</Mono>. The analyzer checks every class at build time.</li>
+            </ol>
+        </div>
+        <pre class="overflow-x-auto rounded-xl bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100">@Snippets.Button</pre>
+    </section>
+
+    <Section Title="Defaults and overrides">
+        <Example Label="Badge defaults" Code='<Badge Text="teal" />'><Badge Text="teal" /></Example>
+        <Example Label="Badge recolored" Code="@Snippets.BadgeOverride"><Badge Text="amber" Khamsin="@("bg-amber-100 text-amber-800")" /></Example>
+        <Example Label="Badge resized" Code="@Snippets.BadgeSize"><Badge Text="large" Khamsin="@("px-4 py-1 text-sm")" /></Example>
+        <Example Label="Button variants" Code="@Snippets.ButtonVariants">
+            <div class="flex flex-wrap gap-2">
+                <PrimaryButton>Default</PrimaryButton>
+                <PrimaryButton Khamsin="@("bg-surface text-fg ring-1 ring-line hover:bg-muted active:bg-muted")">Secondary</PrimaryButton>
+                <PrimaryButton Khamsin="@("bg-red-600 hover:bg-red-700 active:bg-red-800")">Delete</PrimaryButton>
+            </div>
+        </Example>
+        <Example Label="Conditional override" Code="@Snippets.ButtonConditional">
+            <PrimaryButton Khamsin="@Kx.When(IsPublished, "bg-green-600 hover:bg-green-700", "bg-amber-600 hover:bg-amber-700")">@(IsPublished ? "Published" : "Draft")</PrimaryButton>
+        </Example>
+    </Section>
+
+    <Section Title="Nesting" Khamsin="@("xl:grid-cols-2")">
+        <Card Title="Card with defaults">Card renders a Badge inside; both carry their own defaults.</Card>
+        <Card Title="Card with p-8 rounded-card" Khamsin="@("rounded-card p-8")">The override replaces p-4 and rounded-lg; border, background and shadow stay.</Card>
+    </Section>
+
+    <section class="space-y-4">
+        <h2 class="text-xl font-semibold tracking-tight">Tree shaking across libraries</h2>
+        <p class="max-w-3xl text-sm text-fg-muted">
+            A library contributes the classes of the components an app renders, not the whole library.
+            <Mono>Sample.Lib</Mono> also contains <Mono>UnusedPanel</Mono>, which no page renders, so its
+            <Mono>rose</Mono> classes are not in the stylesheet. The <a href="pipeline" class="text-primary underline">pipeline page</a> checks this live.
+        </p>
+        <div class="grid gap-3 text-sm sm:grid-cols-2">
+            <div class="rounded-xl border border-green-500/40 bg-green-500/10 p-4"><p class="font-semibold text-green-700 dark:text-green-400">Rendered → included</p><p class="mt-1 text-fg-muted">PrimaryButton, Card, Badge</p></div>
+            <div class="rounded-xl border border-red-500/40 bg-red-500/10 p-4"><p class="font-semibold text-red-700 dark:text-red-400">Never rendered → excluded</p><p class="mt-1 text-fg-muted">UnusedPanel (text-rose-700, border-rose-300)</p></div>
+        </div>
+    </section>
+</div>
+
+@code {
+    private static readonly bool IsPublished = true;
+}

@@ -11,7 +11,7 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 
 // Demonstrates the endpoint fallback alongside the static web asset: same generated stylesheet,
-// served with a content-hash ETag and a one-year immutable cache policy at a custom route.
+// served with a content-hash ETag and a revalidating (no-cache) policy at a custom route.
 app.MapKhamsinCss("/khamsin-endpoint.css");
 
 app.MapRazorComponents<Sample.App.Components.App>().AddInteractiveServerRenderMode();

@@ -1,0 +1,170 @@
+@page "/pipeline"
+@using System.Net
+@using System.Net.Http.Headers
+@inject IHttpClientFactory HttpClientFactory
+@inject NavigationManager Navigation
+
+<PageTitle>Pipeline checks &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Build" Title="Pipeline checks">
+    <p>
+        This page downloads the generated <Mono>khamsin.css</Mono> and checks it: every extraction source made it in,
+        configuration and custom utilities were applied, unused code was left out, and both delivery routes work.
+    </p>
+</PageHeader>
+
+@if (Groups.Count == 0)
+{
+    <p class="text-sm text-fg-muted">Checking…</p>
+}
+else
+{
+    var total = Groups.Sum(g => g.Checks.Count);
+    var passed = Groups.Sum(g => g.Checks.Count(c => c.Passed));
+    <div class="mb-10 flex flex-wrap items-center gap-6 rounded-2xl border border-line bg-surface p-6">
+        <div>
+            <p class="font-mono text-4xl font-bold @Kx.When(passed == total, "text-green-600 dark:text-green-400", "text-red-600 dark:text-red-400")">@passed / @total</p>
+            <p class="text-sm text-fg-muted">checks passed</p>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
+            <dt class="text-fg-muted">Stylesheet</dt><dd class="font-mono">@($"{CssSize:N0}") bytes</dd>
+            <dt class="text-fg-muted">Rules</dt><dd class="font-mono">@($"{RuleCount:N0}")</dd>
+            <dt class="text-fg-muted">Endpoint ETag</dt><dd class="max-w-48 truncate font-mono">@EndpointEtag</dd>
+        </dl>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        @foreach (var group in Groups)
+        {
+            <section class="rounded-xl border border-line bg-surface">
+                <header class="border-b border-line px-4 py-3">
+                    <h2 class="font-semibold">@group.Title</h2>
+                    <p class="text-xs text-fg-muted">@group.Note</p>
+                </header>
+                <ul class="divide-y divide-line">
+                    @foreach (var check in group.Checks)
+                    {
+                        <li class="flex items-start gap-3 px-4 py-2 text-sm">
+                            <span class="@Kx.When(check.Passed, "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300", "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300") mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium">@(check.Passed ? "pass" : "fail")</span>
+                            <span class="min-w-0">
+                                <span class="block">@check.Label</span>
+                                <code class="block truncate font-mono text-xs text-fg-muted">@check.Evidence</code>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private sealed record Check(string Label, string Evidence, bool Passed);
+
+    private sealed record Group(string Title, string Note, IReadOnlyList<Check> Checks);
+
+    private IReadOnlyList<Group> Groups { get; set; } = [];
+    private int CssSize { get; set; }
+    private int RuleCount { get; set; }
+    private string EndpointEtag { get; set; } = "n/a";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var client = HttpClientFactory.CreateClient();
+        client.BaseAddress = new Uri(Navigation.BaseUri);
+
+        using var cssResponse = await client.GetAsync("khamsin.css");
+        var css = cssResponse.IsSuccessStatusCode ? await cssResponse.Content.ReadAsStringAsync() : string.Empty;
+        CssSize = css.Length;
+        RuleCount = css.Count(c => c == '}');
+
+        var compact = css.Replace(" ", string.Empty, StringComparison.Ordinal);
+        Check Has(string label, string needle) => new(label, needle, css.Contains(needle, StringComparison.Ordinal));
+        Check HasCompact(string label, string needle) => new(label, needle, compact.Contains(needle, StringComparison.Ordinal));
+        Check Lacks(string label, string needle) => new(label, "absent: " + needle, !css.Contains(needle, StringComparison.Ordinal));
+
+        var extraction = new Group("Extraction sources", "Each class comes from a different kind of literal.",
+        [
+            Has("Razor class attribute (overview heading)", ".text-balance{"),
+            Has("Khamsin=\"@(\"…\")\" parameter (overview)", ".bg-green-600{"),
+            Has("Library component defaults (Badge)", ".text-teal-800{"),
+            Has("[KhamsinClasses] in an app component (Section)", ".xl\\:grid-cols-3{"),
+            Has("KhamsinClass field (CSharpExamples.Accent)", ".bg-violet-600{"),
+            Has("[KhamsinClasses] constant built with +", ".border-violet-400{"),
+            Has("Kx.When in C#", ".bg-green-50{"),
+            Has("Kx.Variant in C#", ".bg-sky-100{"),
+            Has("Cn.Of in C#", ".border-transparent{"),
+            Has("Kx.When in Razor markup (components page)", ".bg-amber-600{"),
+            Has("Kx.Variant in a Razor @code block (diagnostics)", ".dark\\:bg-sky-950"),
+            Has("[KhamsinManifest] on a type", ".ring-violet-300{"),
+            Has("[KhamsinManifest] palette (built in a loop)", ".bg-ember-950{"),
+        ]);
+
+        var syntax = new Group("Syntax", "Values and variants from the syntax and variant pages.",
+        [
+            Has("Arbitrary value", ".w-\\[180px\\]{"),
+            Has("CSS variable value", "var(--panel)"),
+            Has("Opacity from a variable", "var(--alpha),transparent)"),
+            Has("Data URI with a semicolon", "image/svg+xml;base64,"),
+            Has("Leading important", ".\\!text-yellow-200{"),
+            Has("Trailing important", "bg-primary\\!"),
+            Has("Arbitrary variant", ">li:nth-child(2)"),
+            Has("Named group", ".group\\/card:hover"),
+            Has("Negated group state", ":not(.group:hover *)"),
+            Has("Container query", ".\\@sm\\:grid-cols-2"),
+            HasCompact("Breakpoint", "(min-width:40rem)"),
+            Has("dark: under the configured selector", ".theme-dark .dark\\:bg-indigo-950"),
+        ]);
+
+        var config = new Group("Configuration", "khamsin.json keys, the bundled CSS and the custom utility file.",
+        [
+            Has("colors: token emitted", "--color-primary:var(--primary)"),
+            Has("colors: utility", ".text-fg-muted{"),
+            Has("fonts", ".font-display{"),
+            Has("radius", ".rounded-card{"),
+            Has("shadows", ".shadow-glow{"),
+            Has("textSizes", ".text-display{"),
+            Has("eases", ".ease-snap{"),
+            HasCompact("breakpoints", "(min-width:112rem)"),
+            Has("animations: utility and keyframes", "@keyframes pop"),
+            Has("css: tokens.css appended", ".demo-checker"),
+            Has("utilities: static (frame)", ".frame{"),
+            Has("utilities: spacing scale (stack-2)", "gap:calc(var(--spacing) * 2)"),
+            Has("utilities: with a variant (hover:frame)", ".hover\\:frame:hover"),
+        ]);
+
+        var shaking = new Group("Tree shaking", "Only what is used ships.",
+        [
+            Has("Rendered library component included (PrimaryButton)", ".bg-ocean-600{"),
+            Lacks("UnusedPanel text color excluded", ".text-rose-700{"),
+            Lacks("UnusedPanel border color excluded", ".border-rose-300{"),
+            Has("Used keyframes included", "@keyframes spin"),
+            Lacks("Classes nobody wrote are absent", ".bg-lime-950\\/50{"),
+        ]);
+
+        var delivery = new List<Check>
+        {
+            new("Static web asset /khamsin.css", ((int)cssResponse.StatusCode).ToString(), cssResponse.StatusCode == HttpStatusCode.OK),
+        };
+
+        using var endpoint = await client.GetAsync("khamsin-endpoint.css");
+        var etag = endpoint.Headers.ETag?.Tag ?? string.Empty;
+        EndpointEtag = etag.Length > 0 ? etag : "none";
+        delivery.Add(new("MapKhamsinCss endpoint serves text/css", endpoint.Content.Headers.ContentType?.MediaType ?? "none",
+            endpoint.StatusCode == HttpStatusCode.OK && endpoint.Content.Headers.ContentType?.MediaType == "text/css"));
+        delivery.Add(new("Endpoint sends an ETag", EndpointEtag, etag.Length > 0));
+
+        var revalidated = HttpStatusCode.OK;
+        if (etag.Length > 0)
+        {
+            using var conditional = new HttpRequestMessage(HttpMethod.Get, "khamsin-endpoint.css");
+            conditional.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(etag));
+            using var notModified = await client.SendAsync(conditional);
+            revalidated = notModified.StatusCode;
+        }
+
+        delivery.Add(new("If-None-Match returns 304", ((int)revalidated).ToString(), revalidated == HttpStatusCode.NotModified));
+
+        Groups = [extraction, syntax, config, shaking, new Group("Delivery", "Both ways of serving the stylesheet.", delivery)];
+    }
+}

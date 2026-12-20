@@ -24,6 +24,63 @@ internal static class CssSyntax
         return parts;
     }
 
+    /// <summary>
+    /// True when an arbitrary value could end its declaration or rule: a newline, a comment, a
+    /// brace outside a string, or a semicolon outside a string or <c>url()</c>. Data URIs such as
+    /// <c>url('data:image/svg+xml;utf8,…')</c> keep their semicolons.
+    /// </summary>
+    internal static bool HasUnsafeValueCharacter(string value)
+    {
+        if (value.IndexOf("/*", StringComparison.Ordinal) >= 0)
+            return true;
+
+        var quote = '\0';
+        var depth = 0;
+        var urlDepth = -1;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            if (c is '\r' or '\n')
+                return true;
+
+            if (quote != '\0')
+            {
+                if (c == '\\')
+                    i++;
+                else if (c == quote)
+                    quote = '\0';
+
+                continue;
+            }
+
+            switch (c)
+            {
+                case '\\':
+                    i++;
+                    break;
+                case '"' or '\'':
+                    quote = c;
+                    break;
+                case '(':
+                    if (urlDepth < 0 && i >= 3 && string.Compare(value, i - 3, "url", 0, 3, StringComparison.OrdinalIgnoreCase) == 0)
+                        urlDepth = depth;
+                    depth++;
+                    break;
+                case ')':
+                    depth--;
+                    if (depth == urlDepth)
+                        urlDepth = -1;
+                    break;
+                case '{' or '}':
+                    return true;
+                case ';' when urlDepth < 0:
+                    return true;
+            }
+        }
+
+        return quote != '\0';
+    }
+
     /// <summary>Finds the first separator outside delimiters, quotes and escapes.</summary>
     internal static int IndexOfTopLevel(string text, char separator) => IndexOfTopLevel(text, separator, 0);
 

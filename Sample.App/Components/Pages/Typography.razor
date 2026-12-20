@@ -1,0 +1,53 @@
+@page "/typography"
+
+<PageTitle>Typography &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Typography">
+    <p>Font families, sizes, weights, spacing, decoration, wrapping and lists. <Mono>font-display</Mono> and <Mono>text-display</Mono> come from this app's <Mono>khamsin.json</Mono>.</p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Families and sizes">
+        <Demo Label="Families" Khamsin="@("space-y-1 text-lg")"><p class="font-sans">font-sans</p><p class="font-serif">font-serif</p><p class="font-mono">font-mono</p><p class="font-display">font-display (configured)</p></Demo>
+        <Demo Label="Size scale" Khamsin="@("space-y-0.5")"><p class="text-xs">text-xs</p><p class="text-base">text-base</p><p class="text-2xl">text-2xl</p><p class="text-5xl">text-5xl</p></Demo>
+        <Demo Label="Configured size with line height" Khamsin="@("font-display text-display font-bold")">Display</Demo>
+        <Demo Label="Size with line-height modifier" Khamsin="@("max-w-60 text-lg/6")">text-lg/6 sets size and line height in one class.</Demo>
+        <Demo Label="Weights" Khamsin="@("space-y-0.5")"><p class="font-light">font-light</p><p class="font-medium">font-medium</p><p class="font-bold">font-bold</p><p class="font-black">font-black</p><p class="font-[650]">font-[650]</p></Demo>
+        <Demo Label="Style and stretch" Khamsin="@("space-y-0.5")"><p class="italic">italic</p><p class="font-stretch-condensed">font-stretch-condensed</p><p class="not-italic">not-italic</p></Demo>
+    </Section>
+
+    <Section Title="Spacing and alignment">
+        <Demo Label="Leading" Khamsin="@("grid max-w-72 grid-cols-2 gap-4 text-xs")"><p class="leading-tight">leading-tight keeps lines close together in this paragraph.</p><p class="leading-loose">leading-loose spreads lines apart in this paragraph.</p></Demo>
+        <Demo Label="Tracking" Khamsin="@("space-y-1")"><p class="tracking-tighter">tracking-tighter</p><p class="tracking-widest">tracking-widest</p><p class="-tracking-[0.08em]">-tracking-[0.08em]</p></Demo>
+        <Demo Label="Alignment" Khamsin="@("w-full space-y-1 text-sm")"><p class="text-start">text-start</p><p class="text-center">text-center</p><p class="text-end">text-end</p></Demo>
+        <Demo Label="Indent and vertical align" Khamsin="@("max-w-60 text-sm")"><p class="indent-6">indent-6 indents the first line of this paragraph.</p><p>x<sup class="align-super text-xs">super</sup> and x<span class="align-sub text-xs">sub</span></p></Demo>
+    </Section>
+
+    <Section Title="Decoration and transform">
+        <Demo Label="Underline styles" Khamsin="@("space-y-2")"><p class="underline decoration-primary decoration-wavy">wavy, colored</p><p class="underline decoration-2 underline-offset-4">offset 4, thickness 2</p><p class="line-through decoration-red-500/60">line-through</p></Demo>
+        <Demo Label="Case" Khamsin="@("space-y-1")"><p class="uppercase">uppercase</p><p class="capitalize">capitalize each word</p><p class="normal-case">Normal Case</p><p class="font-medium [font-variant-caps:small-caps]">small caps</p></Demo>
+        <Demo Label="Numeric variants" Khamsin="@("space-y-1 font-mono text-sm")"><p class="tabular-nums">1111 tabular-nums</p><p class="proportional-nums">1111 proportional</p><p class="diagonal-fractions">1/2 3/4</p></Demo>
+        <Demo Label="Text shadow" Khamsin="@("text-3xl font-bold text-primary text-shadow-lg/30")">Shadowed</Demo>
+        <Demo Label="Colored text shadow" Khamsin="@("text-2xl font-bold text-fg text-shadow-lg text-shadow-primary/60")">Glow</Demo>
+        <Demo Label="Gradient text" Khamsin="@("bg-linear-to-r from-orange-500 to-violet-600 bg-clip-text text-3xl font-black text-transparent")">Gradient</Demo>
+    </Section>
+
+    <Section Title="Wrapping and overflow">
+        <Demo Label="truncate" Khamsin="@("w-48 truncate text-sm")">This sentence is too long for its box and ends with an ellipsis.</Demo>
+        <Demo Label="line-clamp-2" Khamsin="@("w-48 line-clamp-2 text-sm")">This paragraph keeps its first two lines and cuts the rest with an ellipsis, however long it is.</Demo>
+        <Demo Label="text-balance" Khamsin="@("max-w-56 text-center text-lg font-semibold text-balance")">Balanced headings avoid a lonely last word</Demo>
+        <Demo Label="whitespace-pre" Khamsin="@("font-mono text-xs whitespace-pre")">keeps   spaces
+and newlines</Demo>
+        <Demo Label="break-all and hyphens" Khamsin="@("w-32 text-sm break-all")">supercalifragilisticexpialidocious</Demo>
+        <Demo Label="wrap-anywhere" Khamsin="@("w-32 text-sm wrap-anywhere")">https://example.com/a/very/long/url</Demo>
+    </Section>
+
+    <Section Title="Lists and generated content">
+        <Demo Label="List styles" Khamsin="@("grid grid-cols-2 gap-6 text-sm")"><ul class="list-inside list-disc"><li>disc</li><li>inside</li></ul><ol class="list-decimal ps-5 marker:font-bold marker:text-primary"><li>decimal</li><li>marker:</li></ol></Demo>
+        <Demo Label="Custom marker" Khamsin="@("list-['→'] ps-5 text-sm")"><li class="ps-1">arbitrary list-style</li><li class="ps-1">list-['→']</li></Demo>
+        <Demo Label="before: and after: content" Khamsin="@("text-sm font-medium before:me-1 before:content-['★'] before:text-amber-500 after:ms-1 after:text-fg-muted after:content-['(required)']")">Name</Demo>
+        <Demo Label="first-letter: and first-line:" Khamsin="@("max-w-60 text-sm first-letter:float-left first-letter:me-1 first-letter:text-4xl first-letter:font-bold first-letter:text-primary first-line:uppercase")">Drop caps and a styled first line come from the first-letter and first-line pseudo-elements.</Demo>
+        <Demo Label="Selection color" Note="Select this text." Khamsin="@("text-sm selection:bg-primary selection:text-primary-foreground")">Highlight me to see selection: at work.</Demo>
+        <Demo Label="Prose-like rhythm with *:" Khamsin="@("space-y-1 text-sm *:text-fg-muted *:first:font-semibold *:first:text-fg")"><p>Title paragraph</p><p>Body copy</p><p>More copy</p></Demo>
+    </Section>
+</div>

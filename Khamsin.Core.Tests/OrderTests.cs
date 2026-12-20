@@ -59,6 +59,6 @@ public class OrderTests
     public void Unit_bearing_negative_enums_keep_the_calc_form()
     {
         Assert.Equal("@layer utilities{.-rotate-45{rotate:calc(45deg * -1)}}", Css("-rotate-45"));
-        Assert.Equal("@layer utilities{.-skew-x-3{transform:skewX(calc(3deg * -1))}}", Css("-skew-x-3"));
+        Assert.Equal("@layer utilities{.-skew-x-3{--khamsin-skew-x:skewX(calc(3deg * -1));transform:var(--khamsin-rotate-x,) var(--khamsin-rotate-y,) var(--khamsin-rotate-z,) var(--khamsin-skew-x,) var(--khamsin-skew-y,)}}", Css("-skew-x-3"));
     }
 }

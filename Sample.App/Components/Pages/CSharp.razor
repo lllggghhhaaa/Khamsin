@@ -1,0 +1,168 @@
+@page "/csharp"
+@rendermode InteractiveServer
+
+<PageTitle>C# API &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="C#" Title="C# API">
+    <p>
+        <Mono>KhamsinClass</Mono> is a class list that merges. Classes reach the stylesheet only from literals,
+        so the API chooses between literals at runtime but never builds class names. This page is interactive.
+    </p>
+</PageHeader>
+
+<div class="space-y-14">
+    <section class="space-y-4">
+        <h2 class="text-xl font-semibold tracking-tight">Merge playground</h2>
+        <p class="max-w-3xl text-sm text-fg-muted">
+            The defaults stay fixed. Each switch adds an override, and <Mono>KhamsinClass.Merge(defaults, overrides)</Mono>
+            drops the default it conflicts with. Classes in a different variant (hover:) or a different group never conflict.
+        </p>
+        <div class="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+            <div class="space-y-2">
+                @foreach (var option in Overrides)
+                {
+                    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface p-3 text-sm has-checked:border-primary has-checked:bg-primary/5">
+                        <input type="checkbox" checked="@option.On" @onchange="@(e => option.On = (bool)e.Value!)" class="mt-0.5 size-4 accent-primary" />
+                        <span><Mono>@option.Classes.Value</Mono> <span class="block text-xs text-fg-muted">@option.Effect</span></span>
+                    </label>
+                }
+            </div>
+            <div class="space-y-3">
+                <div class="flex min-h-40 items-center justify-center rounded-xl border border-line bg-canvas p-6">
+                    <div class="@Merged">Preview</div>
+                </div>
+                <dl class="space-y-2 font-mono text-xs">
+                    <div><dt class="text-fg-muted">defaults</dt><dd class="break-words">@Defaults.Value</dd></div>
+                    <div><dt class="text-fg-muted">overrides</dt><dd class="break-words">@OverrideList.Value</dd></div>
+                    <div><dt class="font-semibold text-primary">merged</dt><dd class="break-words font-semibold">@Merged.Value</dd></div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <Section Title="Choosing classes" Note="Kx and Cn take literals only (KHM001 otherwise), so every branch is extracted and the choice is made at runtime." Khamsin="@("xl:grid-cols-2")">
+        <Example Label="Kx.When(condition, whenTrue, whenFalse)" Code="@Snippets.KxWhen">
+            <button type="button" @onclick="@(() => On = !On)" class="@CSharpExamples.Toggle(On) w-full rounded-lg border-2 px-4 py-3 text-sm font-medium transition-colors">
+                @(On ? "On" : "Off") &middot; click to toggle
+            </button>
+        </Example>
+        <Example Label="Kx.Variant(value, (key, classes)…)" Code="@Snippets.KxVariant">
+            <div class="flex flex-wrap gap-2">
+                @foreach (var severity in Enum.GetValues<Severity>())
+                {
+                    <button type="button" @onclick="@(() => Selected = severity)" class="@CSharpExamples.Status(severity) rounded-full px-3 py-1 text-xs font-medium ring-offset-2 ring-offset-surface @Kx.When(Selected == severity, "ring-2 ring-fg")">@severity</button>
+                }
+            </div>
+        </Example>
+        <Example Label="Cn.Of(…): strings, conditions, merged" Code="@Snippets.CnOf">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="flex items-center gap-1"><input type="checkbox" @bind="Primary" class="accent-primary" />primary</label>
+                <label class="flex items-center gap-1"><input type="checkbox" @bind="Compact" class="accent-primary" />compact</label>
+                <label class="flex items-center gap-1"><input type="checkbox" @bind="Disabled" class="accent-primary" />disabled</label>
+            </div>
+            <div class="mt-3"><button type="button" class="@CSharpExamples.Button(Primary, Compact, Disabled)">Button</button></div>
+            <p class="mt-2 font-mono text-xs break-words text-fg-muted">@CSharpExamples.Button(Primary, Compact, Disabled).Value</p>
+        </Example>
+        <Example Label="CSS variables for continuous values" Code="@Snippets.Variable">
+            <input type="range" min="0" max="100" @bind="Percent" @bind:event="oninput" class="w-full accent-primary" />
+            <div class="mt-2 h-4 w-full rounded-full bg-muted"><div class="h-full w-(--progress) rounded-full bg-primary transition-all" style="--progress: @(Percent)%"></div></div>
+        </Example>
+    </Section>
+
+    <Section Title="Where classes can live" Note="Every form below is extracted at build time and checked for typos. A KhamsinClass field without [KhamsinClasses] is checked but not extracted." Khamsin="@("xl:grid-cols-2")">
+        <Example Label="[KhamsinClasses] on a KhamsinClass field" Code='[KhamsinClasses] public static readonly KhamsinClass Accent = "rounded-lg bg-violet-600 …";'>
+            <span class="@CSharpExamples.Accent inline-block">CSharpExamples.Accent</span>
+        </Example>
+        <Example Label="[KhamsinClasses] on a string constant" Code='[KhamsinClasses] public const string Outline = "…" + "…";'>
+            <span class="@CSharpExamples.Outline inline-block">CSharpExamples.Outline</span>
+        </Example>
+        <Example Label="[KhamsinManifest] on a type" Code='[KhamsinManifest(Classes = "ring-4 ring-violet-300 bg-violet-50")]'>
+            <div class="rounded-lg bg-violet-50 p-3 text-sm text-violet-900 ring-4 ring-violet-300">Classes listed, never written in markup.</div>
+        </Example>
+        <Example Label="Component parameter" Code="@Snippets.Parameter">
+            <Badge Text="Khamsin parameter" Khamsin="@("bg-violet-100 text-violet-800")" />
+        </Example>
+    </Section>
+
+    <Section Title="KhamsinClass reference" Khamsin="@("sm:grid-cols-1 xl:grid-cols-1")">
+        <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+            <table class="w-full text-start text-sm">
+                <thead class="bg-muted text-xs text-muted-foreground"><tr class="*:px-4 *:py-2 *:text-start *:font-medium"><th>Expression</th><th>Result</th></tr></thead>
+                <tbody class="divide-y divide-line font-mono text-xs">
+                    @foreach (var (expression, result) in Reference)
+                    {
+                        <tr class="*:px-4 *:py-2"><td>@expression</td><td class="text-primary">@result</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </Section>
+</div>
+
+@code {
+    private sealed class Override(KhamsinClass classes, string effect, bool on)
+    {
+        public KhamsinClass Classes { get; } = classes;
+        public string Effect { get; } = effect;
+        public bool On { get; set; } = on;
+    }
+
+    [KhamsinClasses]
+
+    private static readonly KhamsinClass Defaults = "rounded-md border border-line bg-surface px-4 py-2 text-sm text-fg shadow-sm";
+
+    // Each override is a [KhamsinClasses] field, so its literal is extracted. A string passed
+    // straight to a constructor would not be: extraction reads marked members, Kx and Cn.
+    [KhamsinClasses]
+    private static readonly KhamsinClass PadAll = "p-6";
+    [KhamsinClasses]
+    private static readonly KhamsinClass PadX = "px-8";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Pill = "rounded-full";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Brand = "bg-primary text-primary-foreground";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Hover = "hover:bg-violet-600 hover:text-white";
+    [KhamsinClasses]
+    private static readonly KhamsinClass Flat = "shadow-none border-0";
+
+    private readonly Override[] Overrides =
+    [
+        new(PadAll, "p shadows px and py: both defaults go.", false),
+        new(PadX, "Replaces px-4, keeps py-2.", true),
+        new(Pill, "Replaces rounded-md.", false),
+        new(Brand, "Configured colors replace bg-surface and text-fg.", true),
+        new(Hover, "Another variant: nothing is replaced.", true),
+        new(Flat, "Replaces shadow-sm and the border width; border-line stays.", false),
+    ];
+
+    private KhamsinClass OverrideList => KhamsinClass.Join(Overrides.Where(o => o.On).Select(o => o.Classes).ToArray());
+    private KhamsinClass Merged => KhamsinClass.Merge(Defaults, OverrideList);
+
+    private bool On { get; set; } = true;
+    private Severity Selected { get; set; } = Severity.Info;
+    private bool Primary { get; set; } = true;
+    private bool Compact { get; set; }
+    private bool Disabled { get; set; }
+    private int Percent { get; set; } = 60;
+
+    [KhamsinClasses]
+
+    private static readonly KhamsinClass A = "p-4 text-sm";
+    [KhamsinClasses]
+    private static readonly KhamsinClass B = "p-8 font-bold";
+    [KhamsinClasses]
+    private static readonly KhamsinClass C = "p-4 text-sm";
+
+    private static readonly (string, string)[] Reference =
+    [
+        ("KhamsinClass x = \"p-4 text-sm\"", A.Value),
+        ("a + b  // \"p-4 text-sm\" + \"p-8 font-bold\"", (A + B).Value),
+        ("KhamsinClass.Merge(a, b)", KhamsinClass.Merge(A, B).Value),
+        ("KhamsinClass.Join(a, b)", KhamsinClass.Join(A, B).Value),
+        ("a == c", (A == C).ToString()),
+        ("KhamsinClass.Empty.IsEmpty", KhamsinClass.Empty.IsEmpty.ToString()),
+        ("(KhamsinClass)null + a", ((KhamsinClass)(string?)null + A).Value),
+        ("a.ToString()", A.ToString()),
+    ];
+}

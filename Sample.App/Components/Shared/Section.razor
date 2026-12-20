@@ -1,0 +1,33 @@
+@inherits KhamsinComponentBase
+@*
+    A titled group of examples. The grid is a default that pages override through Khamsin, for
+    example Khamsin="@("xl:grid-cols-2")": the later class wins its conflict group.
+*@
+
+<section id="@Id" class="scroll-mt-24 space-y-4">
+    <div>
+        <h2 class="text-xl font-semibold tracking-tight text-fg">
+            <a href="@($"{Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0]}#{Id}")" class="hover:underline hover:decoration-primary hover:underline-offset-4">@Title</a>
+        </h2>
+        @if (Note is { Length: > 0 })
+        {
+            <p class="mt-1 max-w-3xl text-sm text-fg-muted">@Note</p>
+        }
+    </div>
+    <div class="@(Grid + Khamsin)">@ChildContent</div>
+</section>
+
+@code {
+    [KhamsinClasses]
+    private const string Grid = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Id => new string(Title.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+}

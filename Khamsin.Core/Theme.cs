@@ -113,14 +113,17 @@ public sealed class Theme
 
     public bool IsKnownColor(string token) => _colors.ContainsKey(token);
 
+    /// <summary>The empty token key is the bare utility (<c>rounded</c>), named without a suffix.</summary>
+    internal static string TokenName(string prefix, string key) => key.Length == 0 ? prefix : $"{prefix}-{key}";
+
     private List<KeyValuePair<string, string>> BuildVariables()
     {
         List<KeyValuePair<string, string>> variables =
         [
             new("--spacing", Spacing),
             .. _colors.Select(pair => new KeyValuePair<string, string>($"--color-{pair.Key}", pair.Value)),
-            .. _radius.Select(pair => new KeyValuePair<string, string>($"--radius-{pair.Key}", pair.Value)),
-            .. _shadows.Select(pair => new KeyValuePair<string, string>($"--shadow-{pair.Key}", pair.Value))
+            .. _radius.Select(pair => new KeyValuePair<string, string>(TokenName("--radius", pair.Key), pair.Value)),
+            .. _shadows.Select(pair => new KeyValuePair<string, string>(TokenName("--shadow", pair.Key), pair.Value))
         ];
 
         foreach (var pair in _textSizes)

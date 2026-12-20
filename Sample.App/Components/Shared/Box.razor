@@ -1,0 +1,11 @@
+@inherits KhamsinComponentBase
+@* A numbered tile for layout demos. Pages resize or recolor it through Khamsin. *@
+
+<div class="@(Defaults + Khamsin)">@ChildContent</div>
+
+@code {
+    [KhamsinClasses]
+    private const string Defaults = "flex items-center justify-center rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

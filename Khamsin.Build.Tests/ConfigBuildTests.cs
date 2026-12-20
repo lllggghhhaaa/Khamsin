@@ -101,6 +101,7 @@ public class ConfigBuildTests
         var rebuild = fixture.Build("normal");
 
         Assert.Equal(0, rebuild.ExitCode);
+        Assert.Contains("KHM010", rebuild.AllOutput, StringComparison.Ordinal);
         Assert.DoesNotContain(".brand-removed", fixture.Css, StringComparison.Ordinal);
         Assert.DoesNotContain("Skipping target \"KhamsinGenerateCss\"", rebuild.AllOutput, StringComparison.Ordinal);
     }

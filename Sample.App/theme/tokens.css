@@ -1,0 +1,33 @@
+/* Appended to khamsin.css through khamsin.json "css".
+   The semantic colors in khamsin.json point at these variables; .theme-dark flips them, and
+   "dark": ".theme-dark" makes the dark: variant follow the same switch. */
+:root {
+    --canvas: #f6f7f8;
+    --surface: #ffffff;
+    --line: #e3e6ea;
+    --fg: #16191d;
+    --fg-muted: #5f6b7a;
+    --primary: #c2410c;
+    --primary-foreground: #fff8f3;
+    --muted: #eef0f2;
+    --muted-foreground: #5f6b7a;
+}
+
+.theme-dark {
+    color-scheme: dark;
+    --canvas: #0f1113;
+    --surface: #181b1f;
+    --line: #2a2f35;
+    --fg: #eef1f4;
+    --fg-muted: #98a2ae;
+    --primary: #f07a4a;
+    --primary-foreground: #1e1209;
+    --muted: #23272c;
+    --muted-foreground: #a3adb8;
+}
+
+/* A checkerboard behind demo previews makes transparency, blending and masks visible. */
+.demo-checker {
+    background-image: conic-gradient(var(--line) 25%, transparent 0 50%, var(--line) 0 75%, transparent 0);
+    background-size: 16px 16px;
+}

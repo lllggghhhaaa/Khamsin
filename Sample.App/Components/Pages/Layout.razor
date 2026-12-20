@@ -1,0 +1,90 @@
+@page "/layout"
+
+<PageTitle>Layout and sizing &middot; Khamsin</PageTitle>
+
+<PageHeader Eyebrow="Utilities" Title="Layout and sizing">
+    <p>Display, position, flexbox, grid, alignment, spacing and sizing. The orange tiles are a small <Mono>Box</Mono> component.</p>
+</PageHeader>
+
+<div class="space-y-14">
+    <Section Title="Flexbox">
+        <Demo Label="Row with gap" Khamsin="@("flex w-full gap-2")"><Box>1</Box><Box>2</Box><Box>3</Box></Demo>
+        <Demo Label="Space between, centered" Khamsin="@("flex w-full items-center justify-between")"><Box>1</Box><Box Khamsin="@("h-16")">2</Box><Box>3</Box></Demo>
+        <Demo Label="Column, reversed" Khamsin="@("flex flex-col-reverse gap-1")"><Box>1</Box><Box>2</Box><Box>3</Box></Demo>
+        <Demo Label="Grow, shrink, basis" Khamsin="@("flex w-full gap-2")"><Box Khamsin="@("basis-16 shrink-0")">16</Box><Box Khamsin="@("grow")">grow</Box><Box Khamsin="@("flex-1/3")">1/3</Box></Demo>
+        <Demo Label="Wrap" Khamsin="@("flex w-44 flex-wrap gap-1")"><Box>1</Box><Box>2</Box><Box>3</Box><Box>4</Box><Box>5</Box><Box>6</Box></Demo>
+        <Demo Label="Order" Note="order-first, order-3, -order-1." Khamsin="@("flex gap-2")"><Box Khamsin="@("order-3")">A</Box><Box Khamsin="@("order-first")">B</Box><Box>C</Box><Box Khamsin="@("-order-1")">D</Box></Demo>
+    </Section>
+
+    <Section Title="Grid">
+        <Demo Label="Columns and spans" Khamsin="@("grid w-full grid-cols-4 gap-2")"><Box Khamsin="@("col-span-2")">span 2</Box><Box>1</Box><Box>1</Box><Box Khamsin="@("col-span-full")">full</Box></Demo>
+        <Demo Label="Arbitrary template" Khamsin="@("grid w-full grid-cols-[auto_1fr_auto] gap-2")"><Box>auto</Box><Box>1fr</Box><Box>auto</Box></Demo>
+        <Demo Label="Start and end lines" Khamsin="@("grid w-full grid-cols-6 gap-2")"><Box Khamsin="@("col-start-2 col-end-5")">2 → 5</Box><Box Khamsin="@("col-start-1 -col-end-1")">1 → -1</Box></Demo>
+        <Demo Label="Rows and flow" Khamsin="@("grid grid-flow-col grid-rows-2 gap-2")"><Box>1</Box><Box>2</Box><Box>3</Box><Box>4</Box><Box>5</Box></Demo>
+        <Demo Label="Dense packing" Khamsin="@("grid w-full grid-flow-dense grid-cols-3 gap-2")"><Box Khamsin="@("col-span-2")">wide</Box><Box Khamsin="@("col-span-2")">wide</Box><Box>fills gap</Box></Demo>
+        <Example Label="Subgrid" Code='<div class="grid grid-cols-3"> <div class="col-span-3 grid grid-cols-subgrid">'>
+            <div class="grid grid-cols-3 gap-2"><Box>1</Box><Box>2</Box><Box>3</Box>
+                <div class="col-span-3 grid grid-cols-subgrid gap-2 rounded-md bg-primary/15 p-1"><Box Khamsin="@("col-start-2")">aligned</Box></div></div>
+        </Example>
+    </Section>
+
+    <Section Title="Alignment" Note="justify-* and items-* for the main and cross axis, place-* for both, *-self for one child.">
+        <Demo Label="place-items-center" Khamsin="@("grid h-24 w-full place-items-center rounded-md border border-dashed border-line")"><Box>center</Box></Demo>
+        <Demo Label="justify-items-end + justify-self-start" Khamsin="@("grid w-full justify-items-end gap-1")"><Box>end</Box><Box Khamsin="@("justify-self-start")">self start</Box></Demo>
+        <Demo Label="items-baseline" Khamsin="@("flex items-baseline gap-2")"><span class="text-3xl">Aa</span><span class="text-sm">baseline</span></Demo>
+        <Demo Label="self-end, content-between" Khamsin="@("flex h-24 w-full flex-wrap content-between gap-2")"><Box>1</Box><Box Khamsin="@("self-end")">self-end</Box><Box>3</Box><Box>4</Box></Demo>
+        <Demo Label="Safe alignment" Note="justify-center-safe keeps overflow reachable." Khamsin="@("flex w-28 justify-center-safe gap-2 overflow-x-auto")"><Box>1</Box><Box>2</Box><Box>3</Box></Demo>
+        <Demo Label="justify-evenly" Khamsin="@("flex w-full justify-evenly")"><Box>1</Box><Box>2</Box><Box>3</Box></Demo>
+    </Section>
+
+    <Section Title="Spacing" Note="Padding, margin, gap and space between children all use the spacing scale. Logical sides (ps, pe, ms, me) follow text direction.">
+        <Demo Label="Padding per side" Checker Khamsin="@("bg-primary/20 pt-2 pr-8 pb-4 pl-1")"><Box>pt-2 pr-8 pb-4 pl-1</Box></Demo>
+        <Demo Label="Auto margins" Khamsin="@("flex w-full")"><Box Khamsin="@("ms-auto")">ms-auto</Box></Demo>
+        <Demo Label="Negative margin" Khamsin="@("flex")"><Box>1</Box><Box Khamsin="@("-ml-3 bg-fg text-canvas")">-ml-3</Box></Demo>
+        <Demo Label="space-x between children" Khamsin="@("flex space-x-6")"><Box>1</Box><Box>2</Box><Box>3</Box></Demo>
+        <Demo Label="space-y between children" Khamsin="@("space-y-1")"><Box>1</Box><Box>2</Box></Demo>
+        <Demo Label="Gap per axis" Khamsin="@("grid grid-cols-2 gap-x-6 gap-y-1")"><Box>1</Box><Box>2</Box><Box>3</Box><Box>4</Box></Demo>
+    </Section>
+
+    <Section Title="Sizing" Note="w, h and size take the spacing scale, fractions, theme containers (max-w-md), viewport units and keywords.">
+        <Demo Label="size-*" Khamsin="@("flex items-end gap-2")"><Box Khamsin="@("size-6")"></Box><Box Khamsin="@("size-10")"></Box><Box Khamsin="@("size-16")"></Box></Demo>
+        <Demo Label="Fractions" Khamsin="@("w-full space-y-1")"><Box Khamsin="@("w-1/4")">1/4</Box><Box Khamsin="@("w-1/2")">1/2</Box><Box Khamsin="@("w-5/6")">5/6</Box></Demo>
+        <Demo Label="Container sizes" Khamsin="@("w-full max-w-3xs rounded-md bg-primary/15 p-2 text-xs")">max-w-3xs is 16rem, from the theme container scale.</Demo>
+        <Demo Label="min/max and fit" Khamsin="@("flex w-full gap-2")"><Box Khamsin="@("w-fit")">w-fit</Box><Box Khamsin="@("min-w-24 max-w-1/2")">min-w-24</Box></Demo>
+        <Demo Label="Viewport units" Khamsin="@("h-[20dvh] w-[30vw] max-w-full rounded-md bg-primary/20")"></Demo>
+        <Demo Label="Aspect ratio" Khamsin="@("flex items-start gap-2")"><Box Khamsin="@("aspect-square w-12")">1:1</Box><Box Khamsin="@("aspect-video w-20")">16:9</Box><Box Khamsin="@("aspect-3/4 w-12")">3:4</Box></Demo>
+    </Section>
+
+    <Section Title="Position and stacking">
+        <Example Label="Absolute inside relative" Code='<div class="relative"> <span class="absolute -top-2 -right-2">'>
+            <div class="relative mx-auto size-20 rounded-lg bg-primary/20">
+                <span class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-red-600 text-xs text-white">3</span>
+            </div>
+        </Example>
+        <Example Label="inset and z-index" Code='<div class="absolute inset-x-4 bottom-2 z-10">  <div class="-z-10">'>
+            <div class="relative isolate h-24 rounded-lg bg-primary/10">
+                <div class="absolute inset-x-4 bottom-2 z-10 rounded bg-primary p-1 text-center text-xs text-primary-foreground">z-10</div>
+                <div class="absolute inset-4 -z-10 rounded bg-fg/20"></div>
+            </div>
+        </Example>
+        <Example Label="Sticky" Code='<div class="h-24 overflow-y-auto"> <p class="sticky top-0">'>
+            <div class="h-24 overflow-y-auto rounded-lg border border-line text-sm">
+                <p class="sticky top-0 bg-primary px-3 py-1 text-primary-foreground">Sticky header</p>
+                <p class="p-3 text-fg-muted">Scroll this box. The header stays at the top while the rest of the content moves under it.</p>
+                <p class="p-3 text-fg-muted">More content.</p>
+            </div>
+        </Example>
+        <Demo Label="Overflow" Khamsin="@("h-20 w-full overflow-auto rounded-md border border-line p-2 text-sm")"><p class="w-[150%]">overflow-auto scrolls both ways when content is wider or taller than the box.</p></Demo>
+        <Demo Label="Float and clear" Khamsin="@("w-full text-xs")"><Box Khamsin="@("float-left me-2")">float</Box>Text wraps around a floated box until clear-both ends it.<div class="clear-both"></div></Demo>
+        <Demo Label="Visibility" Khamsin="@("flex gap-2")"><Box>1</Box><Box Khamsin="@("invisible")">2</Box><Box>3</Box></Demo>
+    </Section>
+
+    <Section Title="Columns, containers and objects">
+        <Demo Label="Multi-column text" Khamsin="@("columns-2 gap-6 text-xs text-fg-muted")">CSS columns flow text across several columns. columns-2 makes two; columns-3xs makes as many 16rem columns as fit. Breaks are automatic.</Demo>
+        <Demo Label="container" Note="Width follows the breakpoints, like Tailwind's container." Khamsin="@("container mx-auto rounded-md bg-primary/15 p-2 text-center text-xs")">container</Demo>
+        <Demo Label="place-content-center" Khamsin="@("grid h-24 w-full grid-cols-[repeat(2,3rem)] place-content-center gap-1 rounded-md border border-dashed border-line")"><Box>1</Box><Box>2</Box><Box>3</Box><Box>4</Box></Demo>
+        <Demo Label="box-border vs box-content" Khamsin="@("flex gap-2")"><Box Khamsin="@("box-border size-14 border-4 border-fg")">border</Box><Box Khamsin="@("box-content size-14 border-4 border-fg")">content</Box></Demo>
+        <Demo Label="Display" Khamsin="@("text-sm")"><span class="block">block</span><span class="inline-block rounded bg-muted px-1">inline-block</span> <span class="hidden">hidden</span><span class="contents">contents</span></Demo>
+        <Demo Label="sr-only" Note="The button has a label only screen readers hear." Khamsin="@("rounded-md border border-line px-3 py-2")"><button type="button">&times;<span class="sr-only">Close</span></button></Demo>
+    </Section>
+</div>
