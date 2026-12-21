@@ -14,7 +14,7 @@ Not affiliated with Tailwind CSS.
 Requires .NET 10.
 
 ```xml
-<PackageReference Include="Khamsin" Version="0.5.0" />
+<PackageReference Include="Khamsin" Version="0.6.0" />
 ```
 
 Add it to every project with Khamsin classes. Libraries get class manifests; the app gets
